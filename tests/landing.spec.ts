@@ -421,6 +421,23 @@ test.describe('landing @online', () => {
 		expect((await page.request.get('/en/support')).status()).toBe(200);
 	});
 
+	test('readers can email the controller and find the retention period', async ({ page }) => {
+		for (const [lang, heading, period, recovery] of [
+			['pl', 'Korespondencja', 'Po 30 dniach', 'kolejne 25 dni'],
+			['en', 'Email correspondence', 'after 30 days', 'another 25 days']
+		]) {
+			await page.goto(`/${lang}/support`);
+			const address = page.getByRole('link', { name: 'contact@scrutabor.org', exact: true });
+			await expect(address).toHaveAttribute('href', 'mailto:contact@scrutabor.org');
+			await page.locator(`a[href="/${lang}/privacy#email"]`).click();
+			const email = page.getByRole('region', { name: heading, exact: true });
+			await expect(email).toContainText('Jakub Stefański');
+			await expect(email.locator('a[href="mailto:contact@scrutabor.org"]')).toBeVisible();
+			await expect(email).toContainText(period);
+			await expect(email).toContainText(recovery);
+		}
+	});
+
 	test('the landing subpages stand centered on a wide screen', async ({ page }) => {
 		// Both subpages cap their column at 34rem inside a wider stretch-flex
 		// page; without margin-inline auto the block hugs the left and the

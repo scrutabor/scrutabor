@@ -5,6 +5,7 @@
 	import PageNav from '$lib/components/PageNav.svelte';
 	import type { Lang } from '$lib/i18n';
 	import { bindProse } from '$lib/polish';
+	import { CONTACT_EMAIL } from '$lib/site';
 
 	let { data } = $props();
 	const lang = $derived(data.lang as Lang);
@@ -14,6 +15,13 @@
 		description: string;
 		lede: string;
 		points: string[];
+		emailHeading: string;
+		controller: string;
+		purpose: string;
+		provider: string;
+		terms: string;
+		retention: string;
+		rights: string;
 		contact: string;
 		back: string;
 	}
@@ -32,6 +40,18 @@
 				'Cloudflare Pages dostarcza pliki strony. Gdy przeglądarka pobiera plik, Cloudflare otrzymuje Twój adres IP oraz adres żądanego pliku. Scrutabor nie prowadzi własnych dzienników odwiedzin. Zainstalowana aplikacja pobiera książkę na urządzenie do czytania bez internetu.',
 				'Jeśli zgłosisz błąd na GitHubie, treść zgłoszenia i nazwa Twojego konta będą widoczne publicznie.'
 			],
+			emailHeading: 'Korespondencja',
+			controller:
+				'Administratorem danych jest Jakub Stefański. W sprawach prywatności możesz do mnie napisać na adres',
+			purpose:
+				'Gdy do mnie piszesz, korzystam z Twojego adresu e-mail i informacji, które mi przesyłasz. Odpowiadanie na pytania czytelników i rozpatrywanie ich zgłoszeń to mój prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).',
+			provider:
+				'Pocztę obsługuje Google Workspace. Wiadomości mogą być przetwarzane poza Europejskim Obszarem Gospodarczym. Zabezpieczenia stosowane przy przekazywaniu danych opisuje',
+			terms: 'umowa Google o przetwarzaniu danych',
+			retention:
+				'Po zakończeniu zwykłej sprawy przenoszę cały wątek do kosza. Po 30 dniach Gmail usuwa go ze skrzynki. Przez kolejne 25 dni można jeszcze awaryjnie odzyskać usunięte wiadomości w konsoli administratora.',
+			rights:
+				'Możesz poprosić mnie o dostęp do swoich danych, ich sprostowanie, usunięcie lub ograniczenie przetwarzania. Możesz też wnieść sprzeciw wobec przetwarzania opartego na prawnie uzasadnionym interesie. Masz prawo złożyć skargę do organu ochrony danych. W Polsce jest nim Prezes Urzędu Ochrony Danych Osobowych.',
 			contact: 'Kontakt z redakcją',
 			back: 'wróć na stronę główną'
 		}),
@@ -48,6 +68,18 @@
 				'Cloudflare Pages serves the site’s files. When your browser requests a file, Cloudflare receives your IP address and the address of that file. Scrutabor keeps no visit logs of its own. The installed app downloads the book to your device for offline reading.',
 				'If you report a problem on GitHub, your report and your account name are public.'
 			],
+			emailHeading: 'Email correspondence',
+			controller:
+				'I’m Jakub Stefański, the data controller. For privacy questions or requests, email me at',
+			purpose:
+				'When you write to me, I use your email address and the information you send to answer your question or look into your report. My legitimate interest is in corresponding with readers about Scrutabor (Article 6(1)(f) GDPR).',
+			provider:
+				'I use Google Workspace for email. Messages may be processed outside the European Economic Area. Google describes the safeguards for these transfers in its',
+			terms: 'Cloud Data Processing Addendum',
+			retention:
+				'When a routine inquiry is resolved, I move the whole conversation to the trash. Gmail removes it from the mailbox after 30 days. A Workspace administrator can recover deleted messages for another 25 days.',
+			rights:
+				'You can ask me to give you access to your data, correct it, erase it, or restrict its use. You can also object to processing based on legitimate interests. You have the right to lodge a complaint with a data protection authority. In Poland, this is the President of the Personal Data Protection Office.',
 			contact: 'Contact the editors',
 			back: 'go to the home page'
 		}
@@ -72,6 +104,19 @@
 		{#each t.points as point (point)}
 			<p class="point">{point}</p>
 		{/each}
+		<section aria-labelledby="email">
+			<h2 id="email">{t.emailHeading}</h2>
+			<p class="point">{t.controller} <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.</p>
+			<p class="point">{t.purpose}</p>
+			<p class="point">
+				{t.provider}
+				<a href="https://cloud.google.com/terms/data-processing-addendum" rel="external"
+					>{t.terms}</a
+				>.
+			</p>
+			<p class="point">{t.retention}</p>
+			<p class="point">{t.rights}</p>
+		</section>
 		<!-- jscpd:ignore-start — the way to the sources and the way home,
 		     spelled the same as the landing's footer on purpose. -->
 		<p class="contact">
@@ -101,6 +146,11 @@
 	.point {
 		margin: 1.1rem 0 0;
 		line-height: 1.65;
+		text-align: left;
+	}
+
+	h2 {
+		margin: 2rem 0 0;
 		text-align: left;
 	}
 

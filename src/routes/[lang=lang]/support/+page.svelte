@@ -1,13 +1,10 @@
 <script lang="ts">
-	// The support page: the live contact door the app stores require
-	// (Apple's reviewers visit the Support URL and reject pages without a
-	// real contact mechanism), and the honest description of how this
-	// project answers — through its public issue trackers.
 	// jscpd:ignore-start — the same scaffolding as the privacy page,
 	// deliberately: landing subpages share one shape.
 	import PageNav from '$lib/components/PageNav.svelte';
 	import type { Lang } from '$lib/i18n';
 	import { bindProse } from '$lib/polish';
+	import { CONTACT_EMAIL } from '$lib/site';
 
 	let { data } = $props();
 	const lang = $derived(data.lang as Lang);
@@ -17,6 +14,8 @@
 		title: string;
 		description: string;
 		lede: string;
+		mailLead: string;
+		privacy: string;
 		appIssues: string;
 		appLink: string;
 		corpusIssues: string;
@@ -29,7 +28,9 @@
 	const T: Record<Lang, Copy> = {
 		pl: bindProse({
 			title: 'Kontakt',
-			description: 'Gdzie zgłosić błąd w aplikacji lub poprawkę do tekstu.',
+			description: 'Jak napisać do redakcji lub zgłosić poprawkę do aplikacji albo tekstu.',
+			mailLead: 'Do redakcji możesz napisać na adres',
+			privacy: 'Jak przechowujemy korespondencję',
 			lede: 'Błąd lub propozycję zmiany możesz zgłosić na GitHubie.',
 			appIssues: 'błędy i propozycje dotyczące aplikacji',
 			appLink: 'zgłoszenia do aplikacji',
@@ -41,7 +42,10 @@
 		}),
 		en: {
 			title: 'Contact',
-			description: 'Where to report an app problem or suggest a correction to a text.',
+			description:
+				'How to email the editors, report an app problem, or suggest a correction to a text.',
+			mailLead: 'You can email the editors at',
+			privacy: 'How we handle email',
 			lede: 'Use GitHub to report a problem or suggest a change.',
 			appIssues: 'bugs and suggestions about the app',
 			appLink: 'app issues',
@@ -68,6 +72,8 @@
 	<main>
 		<h1 class="smallcaps">{t.title}</h1>
 		<!-- jscpd:ignore-end -->
+		<p class="lede">{t.mailLead} <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.</p>
+		<p class="note"><a href="/{lang}/privacy#email">{t.privacy}</a></p>
 		<p class="lede">{t.lede}</p>
 		<ul class="channels">
 			<li>
