@@ -182,7 +182,7 @@
 		font-size: min(0.75rem, 14px);
 	}
 	.page.reading .verse:not(.glossed):has(+ .seg-extra) {
-		margin-bottom: 0.16em;
+		margin-bottom: 0.24em;
 	}
 	.page.reading .rubric {
 		padding-inline-start: 0.7rem;
