@@ -1,4 +1,4 @@
-import { dayOn, isCivilDate } from './kalendarium';
+import { dayOn, firstDayFrom, isCivilDate } from './kalendarium';
 import { PROPER_DAYS, dayByCalendarKey } from './proprium';
 
 /** The date is always present. A null Mass explicitly requests the Ordinary alone. */
@@ -9,6 +9,12 @@ export interface OrdoChoice {
 
 export const DAY_PARAM = 'dies';
 export const MASS_PARAM = 'missa';
+
+/** Only the start page looks ahead. Explicit Ordo dates always keep their meaning. */
+export function nextMass(today: string): OrdoChoice | null {
+	const day = firstDayFrom(today, (key) => !!dayByCalendarKey(key));
+	return day ? resolveOrdoChoice(day.when) : null;
+}
 
 /** Only Masses belonging to this occurrence, never the preceding Sunday's Mass. */
 export function massesOn(date: string) {

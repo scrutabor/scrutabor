@@ -51,6 +51,12 @@ export default defineConfig({
 				if (options.dir?.replaceAll('\\', '/').endsWith('/client')) {
 					options.codeSplitting = {
 						groups: [
+							// These small, dependency-free link helpers otherwise each cost
+							// a separate request in the offline shell.
+							{
+								name: 'reader-links',
+								test: /\/src\/lib\/(?:site|url|lemma-url|text-anchor)\.ts$/
+							},
 							{
 								name: 'corpus-texts',
 								test: /\/src\/lib\/data\/(?:texts|bibliography\/texts|languages\/[^/]+\/(?:texts|bibliography\/texts))\//,

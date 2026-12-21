@@ -1,8 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { massesOn, resolveOrdoChoice, writeOrdoChoice } from './ordo-choice';
+import { massesOn, nextMass, resolveOrdoChoice, writeOrdoChoice } from './ordo-choice';
 import { DATE_MAX, DATE_MIN } from './kalendarium';
 
 describe('a dated Ordo occurrence', () => {
+	it.each([
+		['2026-12-20', '2026-12-20', 'dominica-iv-adventus'],
+		['2026-12-21', '2026-12-21', 'sancti-thomae-apostoli'],
+		['2026-12-22', '2026-12-24', 'vigilia-nativitatis'],
+		['2026-12-24', '2026-12-24', 'vigilia-nativitatis'],
+		['2026-12-25', '2026-12-25', 'nativitas-domini-in-die'],
+		['2026-12-31', '2027-01-01', 'in-octava-nativitatis']
+	])('offers the first available Mass on or after %s', (today, date, mass) => {
+		expect(nextMass(today)).toEqual({ date, mass });
+	});
+
+	it('does not wrap to a past Mass or extrapolate beyond the calendar', () => {
+		for (const date of [DATE_MAX, '1970-01-01', '2200-01-01', '2026-02-31']) {
+			expect(nextMass(date)).toBeNull();
+		}
+	});
+
 	it('resolves a date without requiring a feast name', () => {
 		expect(resolveOrdoChoice('2026-12-13')).toEqual({
 			date: '2026-12-13',

@@ -1,4 +1,18 @@
 import { test, expect, setHelp, settled } from './fixtures';
+import type { Locator } from '@playwright/test';
+
+async function expectCentredClose(menu: Locator) {
+	const offset = await menu.locator('header').evaluate((header) => {
+		const centre = (element: Element) => {
+			const box = element.getBoundingClientRect();
+			return box.top + box.height / 2;
+		};
+		return Math.abs(
+			centre(header.querySelector('button svg')!) - centre(header.querySelector('h2')!)
+		);
+	});
+	expect(offset).toBeLessThan(1);
+}
 
 test('psalm numbers and words keep separate targets when numbers are switched off and on', async ({
 	page
@@ -54,6 +68,10 @@ test('appearance owns its accent, follows the system on Auto and resets with rea
 	const open = page.getByRole('button', { name: 'Reading preferences' });
 	const dialog = page.getByRole('dialog', { name: 'Reading preferences' });
 	await open.click();
+	await expect(dialog).toBeVisible();
+	await expect
+		.poll(() => dialog.evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor))
+		.toBe('rgba(0, 0, 0, 0)');
 	await expect(dialog.locator('legend')).toHaveText(['Appearance', 'Text size', 'Line spacing']);
 	await expect(dialog.getByText(/accent/i)).toHaveCount(0);
 	await expect(dialog.getByRole('button', { name: 'Auto' })).toHaveAttribute(
@@ -88,26 +106,128 @@ test('appearance owns its accent, follows the system on Auto and resets with rea
 		await expect(html).toHaveAttribute('data-' + key, value);
 	expect(await number()).not.toBe('none');
 });
-test('Library holds global search and saved readings on the phone', async ({ page }) => {
+test('The menu holds global search and saved readings on the phone', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 720 });
 	await page.goto('/app/en/orationes/signum-crucis');
 	await expect(page.locator('.book-top .search-trigger')).toHaveCount(0);
 	await expect(page.locator('.book-rail')).toBeHidden();
 	await page.getByRole('button', { name: 'Bookmark this reading' }).click();
 	await page.goto('/app/en/ordo');
-	await page.locator('.mobile-library').click();
-	const library = page.getByRole('dialog', { name: 'Library' });
-	await expect(library.locator('.search-trigger')).toBeVisible();
-	await library.getByText('Bookmarks', { exact: true }).click();
-	await library.getByRole('link', { name: /Signum crucis/ }).click();
+	await page.getByRole('button', { name: 'Menu', exact: true }).click();
+	const menu = page.getByRole('dialog', { name: 'Menu' });
+	await expectCentredClose(menu);
+	await expect(menu.locator('.search-trigger')).toHaveText('Search');
+	await expect(menu.locator('.search-trigger')).toBeVisible();
+	await menu.getByText('Bookmarks', { exact: true }).click();
+	await menu.getByRole('link', { name: /Signum crucis/ }).click();
 	await expect(page.locator('h1')).toHaveText('Signum crucis');
 	await expect(page.locator('.save')).toHaveAttribute('aria-pressed', 'true');
 	await page.locator('.save').click();
 	await expect(page.locator('.save')).toHaveAttribute('aria-pressed', 'false');
-	await page.locator('.mobile-library').click();
-	await library.locator('.search-trigger').click();
+	await page.getByRole('button', { name: 'Menu', exact: true }).click();
+	await menu.locator('.search-trigger').click();
 	await expect(page.getByRole('searchbox')).toBeFocused();
 });
+test('the desktop menu extends the permanent rail and switches sections in place', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1024, height: 810 });
+	await page.goto('/app/pl/orationes/te-deum');
+	await page.evaluate(() => localStorage.setItem('scrutabor-rail', 'closed'));
+	await page.reload();
+	await settled(page);
+	const rail = page.locator('.book-rail');
+	await expect(rail).toBeVisible();
+	await expect(page.locator('.book-top .collapse')).toHaveCount(0);
+	const prayers = rail.getByRole('button', { name: 'Modlitwy' });
+	const psalms = rail.getByRole('button', { name: 'Psalmy' });
+	await prayers.click();
+	const panel = page.getByRole('dialog', { name: 'Modlitwy' });
+	await expectCentredClose(panel);
+	await expect(panel.getByRole('link', { name: /Te Deum/ }).first()).toBeVisible();
+	await expect(panel.getByRole('heading', { name: /^modlitwy$/i })).toHaveCount(1);
+	await expect(panel.getByRole('heading', { name: /^litanie$/i })).toHaveCount(1);
+	const rect = (await rail.boundingBox())!;
+	expect(await panel.boundingBox()).toMatchObject({ x: rect.x + rect.width, y: 0, height: 810 });
+	await expect(prayers).toHaveAttribute('aria-expanded', 'true');
+	await psalms.click();
+	await expect(prayers).toHaveAttribute('aria-expanded', 'false');
+	await expect(
+		page.getByRole('dialog', { name: 'Psalmy' }).locator('.listing a').first()
+	).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(psalms).toBeFocused();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await prayers.click();
+	await prayers.click();
+	await expect(panel).toHaveCount(0);
+	await expect(rail).toBeVisible();
+	await prayers.click();
+	await page.mouse.click(975, 430);
+	await expect(panel).toHaveCount(0);
+	await expect(rail).toBeVisible();
+});
+
+test('the Mass index lists movements, reserving reading modes for the texts', async ({ page }) => {
+	await page.goto('/app/en/ordo?dies=2026-12-20');
+	await expect(page.locator('.reader-tabs, .help .option')).toHaveCount(0);
+	const rows = page.locator('a.movement');
+	await expect(rows).toHaveCount(6);
+	await expect(rows.first().locator('.movement-carried')).toBeHidden();
+	await page.getByRole('button', { name: 'Show details' }).click();
+	await expect(rows.first().locator('.movement-carried')).toBeVisible();
+	await page.getByRole('button', { name: 'Hide details' }).click();
+	await rows.nth(1).click();
+	const trail = page.locator('.trail');
+	await expect(trail.locator('li')).toHaveText([
+		'Scrutabor',
+		'Mass',
+		'Ordo Missæ',
+		'Missa Catechumenórum'
+	]);
+	await expect(trail.locator('[aria-current=page]')).toHaveAttribute('lang', 'la');
+	await expect(trail.getByRole('link', { name: 'Ordo Missæ' })).toHaveAttribute(
+		'href',
+		/\/ordo\?dies=2026-12-20/
+	);
+	await expect(page.locator('.reader-tabs')).toBeVisible();
+	const proper = page.locator('.part-head .mark').first();
+	await expect(proper).toBeVisible();
+	expect(await proper.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(80);
+	await trail.getByRole('button', { name: 'Mass' }).click();
+	const menu = page.getByRole('dialog', { name: 'Mass', exact: true });
+	await expect(menu.locator('a').first()).toHaveAttribute('href', /\/ordo\?dies=2026-12-20/);
+	await expect(menu.getByRole('link', { name: 'Mass formularies' })).toHaveAttribute(
+		'href',
+		'/app/en/formularium'
+	);
+	await page.keyboard.press('Escape');
+	await page.setViewportSize({ width: 375, height: 720 });
+	await trail.getByRole('link', { name: 'Ordo Missæ' }).click();
+	await expect(page.locator('a.movement')).toHaveCount(6);
+	await expect(page).toHaveURL(/\/ordo\?dies=2026-12-20/);
+});
+
+test('prayers include both the litanies and the prayers for the dead', async ({ page }) => {
+	await page.goto('/app/en/orationes/te-deum');
+	const rail = page.locator('.rail-items');
+	await expect(rail.locator('button')).toHaveText(['Prayers', 'Mass', 'Psalms', 'Bookmarks']);
+	await rail.getByRole('button', { name: 'Prayers' }).click();
+	const menu = page.getByRole('dialog', { name: 'Prayers' });
+	await expect(menu.getByRole('heading', { name: /^for the dead$/i })).toBeVisible();
+	await expect(menu.getByRole('heading', { name: /^litanies$/i })).toBeVisible();
+	await menu.locator('a[href*="/defunctorum/"]').first().click();
+	await expect(rail.getByRole('button', { name: 'Prayers' })).toHaveAttribute(
+		'aria-current',
+		'true'
+	);
+	await page.setViewportSize({ width: 375, height: 720 });
+	await page.locator('.mobile-menu').click();
+	const phone = page.getByRole('dialog', { name: 'Menu' });
+	await expect(phone.locator('.sections [aria-pressed=true]')).toHaveText('Prayers');
+	await expect(phone.locator('a[href*="/defunctorum/"][aria-current=page]')).toHaveCount(1);
+});
+
 test('Mass stays bilingual as the screen narrows and the jump list follows the day', async ({
 	page
 }) => {

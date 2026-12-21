@@ -16,54 +16,94 @@ const LANGUAGE_TITLES = {
 	en: new Map(englishManifest.texts.map((text) => [text.id.replace('.', '/'), text.title]))
 };
 
-test('the catalogue becomes a balanced book spread from laptop width up', async ({ page }) => {
-	const shape = async () =>
-		page.evaluate(() => {
-			const spread = document.querySelector('.catalog-spread')!.getBoundingClientRect();
-			const hero = document.querySelector('.catalog-hero')!.getBoundingClientRect();
-			const flow = document.querySelector('a.flow')!.getBoundingClientRect();
-			const primary = document.querySelector('.catalog-primary')!.getBoundingClientRect();
-			const secondary = document.querySelector('.catalog-secondary')!.getBoundingClientRect();
-			const cards = [...document.querySelectorAll('.catalog-spread .card')].map((card) =>
-				card.getBoundingClientRect()
-			);
-			return {
-				spreadWidth: spread.width,
-				heroTop: hero.top,
-				// The way into the Mass stands above the spread, on its centre
-				// line — not at the head of either column.
-				flowBottom: flow.bottom,
-				flowOffCentre: Math.abs((flow.left + flow.right) / 2 - (spread.left + spread.right) / 2),
-				spreadTop: spread.top,
-				primaryLeft: primary.left,
-				secondaryLeft: secondary.left,
-				primaryRight: primary.right,
-				cardOverflow: cards.some(
-					(card) => card.left < spread.left - 0.5 || card.right > spread.right + 0.5
-				)
-			};
-		});
-
-	// Below the breakpoint the columns stack, and nothing changes.
-	await page.setViewportSize({ width: 1180, height: 1000 });
+test('the next Mass leads the start page above the two reading lists', async ({ page }) => {
 	await page.goto('/app/pl');
-	const narrow = await shape();
-	expect(narrow.secondaryLeft).toBeCloseTo(narrow.primaryLeft, 0);
-
-	for (const width of [1280, 1512, 1920]) {
+	const lists = page.locator('.shortcuts section');
+	await expect(lists).toHaveCount(2);
+	for (const width of [320, 390, 768, 1024, 1280, 1920, 3840]) {
 		await page.setViewportSize({ width, height: 1000 });
-		await page.goto('/app/pl');
-		const wide = await shape();
-		expect(wide.secondaryLeft).toBeGreaterThan(wide.primaryRight + 30);
-		expect(wide.cardOverflow).toBe(false);
-		expect(wide.flowBottom).toBeLessThanOrEqual(wide.spreadTop);
-		expect(wide.flowOffCentre).toBeLessThan(1);
+		const lead = (await page.locator('a.flow').boundingBox())!;
+		const hero = (await page.locator('.catalog-hero').boundingBox())!;
+		const primary = (await lists.first().boundingBox())!;
+		const secondary = (await lists.last().boundingBox())!;
+		expect(hero.y).toBeLessThan(120);
+		expect(lead.y + lead.height).toBeLessThanOrEqual(primary.y);
+		expect(lead.x).toBeCloseTo(primary.x, 0);
+		if (width < 650) {
+			expect(secondary.x).toBeCloseTo(primary.x, 0);
+			expect(secondary.y).toBeGreaterThan(primary.y + primary.height);
+		} else {
+			expect(secondary.x).toBeGreaterThan(primary.x + primary.width + 20);
+			expect(secondary.y).toBeCloseTo(primary.y, 0);
+		}
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+			width
+		);
 	}
+});
 
-	await page.setViewportSize({ width: 3840, height: 2160 });
-	await page.goto('/app/pl');
-	const fourK = await shape();
-	expect(fourK.heroTop).toBeLessThan(120);
+test.describe('the local Mass on the start page', () => {
+	test.use({ timezoneId: 'Europe/Warsaw' });
+	test('a local feast outranks the previous Sunday and an earlier visit', async ({ page }) => {
+		await page.clock.setFixedTime(new Date('2026-12-20T23:15:00Z'));
+		await page.goto('/app/en/ordo?dies=2026-12-20');
+		await page.goto('/app/en');
+		await expect(page.locator('.catalog-hero h1')).toHaveText('Saint Thomas the Apostle');
+		await expect(page.locator('.mass-date')).toContainText('21 December 2026');
+		await expect(page.locator('a.flow')).toHaveAttribute('href', '/app/en/ordo?dies=2026-12-21');
+		await page.locator('a.flow').click();
+		await expect(page).toHaveURL(atRoute('/app/en/ordo', '?dies=2026-12-21'));
+		await expect(page.locator('.choice-title')).toContainText('Saint Thomas');
+	});
+	test('the local date rolls over and a resumed page catches up', async ({ page }) => {
+		await page.clock.install({ time: new Date('2026-12-21T22:59:45Z') });
+		await page.goto('/app/en');
+		const date = page.locator('.mass-date time');
+		await expect(date).toHaveAttribute('datetime', '2026-12-21');
+		await page.clock.fastForward(20000);
+		await expect(date).toHaveAttribute('datetime', '2026-12-24');
+		await expect(page.locator('.catalog-hero h1')).toHaveText('Vigil of the Nativity of the Lord');
+		await page.clock.setSystemTime(new Date('2026-12-24T23:10:00Z'));
+		await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+		await expect(date).toHaveAttribute('datetime', '2026-12-25');
+		await page.locator('.mass-date').click();
+		await page.locator('input[value="nativitas-domini-in-nocte"]').check();
+		await page.locator('.confirm-actions .primary').click();
+		await expect(page).toHaveURL(
+			atRoute('/app/en/ordo', '?dies=2026-12-25&missa=nativitas-domini-in-nocte')
+		);
+	});
+});
+
+test.describe('west of UTC', () => {
+	test.use({ timezoneId: 'America/Los_Angeles' });
+	test('the start page keeps the Vigil until local midnight', async ({ page }) => {
+		await page.clock.setFixedTime(new Date('2026-12-25T06:00:00Z'));
+		await page.goto('/app/pl');
+		await expect(page.locator('.mass-date time')).toHaveAttribute('datetime', '2026-12-24');
+		await expect(page.locator('.catalog-hero h1')).toContainText('Wigilia Narodzenia Pańskiego');
+		await page.locator('.rail-items button').nth(1).click();
+		await expect(page.locator('dialog .mass-entry.ordo')).toHaveAttribute(
+			'href',
+			'/app/pl/ordo?dies=2026-12-24'
+		);
+	});
+});
+
+test('the start page opens the lists and reflects changes to saved prayers', async ({ page }) => {
+	await page.goto('/app/en');
+	await expect(page.locator('.shortcuts section').last()).toContainText('For reflection');
+	await page.locator('.shortcuts button').first().click();
+	await page.locator('dialog .listing a[href$="/ave-maria"]').click();
+	await page.locator('.book-top .save').click();
+	await page.locator('.trail .home').click();
+	const marks = page.locator('.shortcuts section').last();
+	await expect(marks).toContainText('Bookmarks');
+	await expect(marks.locator('a')).toHaveAttribute('href', '/app/en/orationes/ave-maria');
+	await marks.locator('button').click();
+	await page.locator('dialog .saved-row button').click();
+	await page.keyboard.press('Escape');
+	await expect(marks).toContainText('For reflection');
 });
 
 // The frame is the book's binding: a reader leaving a prayer for the index,
@@ -123,7 +163,7 @@ test('every page holds the same frame, and prose the same measure', async ({ pag
 
 test('the catalogue motto cites the psalm and opens it', async ({ page }) => {
 	await page.goto('/app/pl');
-	const cite = page.locator('.catalog-hero .motto-ref a');
+	const cite = page.locator('.motto-ref a');
 	await expect(cite).toHaveAttribute('href', /psalmi\/118-he(?:\.html)?\?v=34$/);
 	await cite.click();
 	await expect(page).toHaveURL(atRoute('/app/pl/psalmi/118-he', '?v=34'));
@@ -285,7 +325,8 @@ test('the prayer-book trail uses one stable local home', async ({ page }) => {
 	// The name of the book is not a navigation control and does not move.
 	await page.goto('/app/pl/grammatica/nominativus');
 	const trail = page.locator('nav .trail');
-	await expect(trail.locator('li')).toHaveCount(2);
+	await expect(trail.locator('li')).toHaveCount(3);
+	await expect(trail.locator('[aria-current=page]')).toHaveText('Mianownik');
 	await expect(trail.locator('a.home')).toHaveAttribute('href', '/app/pl');
 	await expect(trail.locator('a.home')).toHaveAttribute('aria-label', 'strona główna modlitewnika');
 	await expect(trail.locator('a').last()).toHaveText('Gramatyka');
@@ -294,7 +335,7 @@ test('the prayer-book trail uses one stable local home', async ({ page }) => {
 	await trail.locator('a').last().click();
 	await expect(page).toHaveURL(atRoute('/app/pl/grammatica'));
 	await expect(page.locator('nav .trail a')).toHaveCount(1);
-	await expect(page.locator('nav .trail button')).toBeVisible();
+	await expect(page.locator('nav .trail button')).toHaveCount(0);
 	await expect(page.locator('nav .trail a.home')).toHaveAttribute('href', '/app/pl');
 
 	// The Ordo's movements are the other page one level down, and they used
@@ -305,7 +346,9 @@ test('the prayer-book trail uses one stable local home', async ({ page }) => {
 	// line is governed by from the nearest [lang].
 	await page.goto('/app/pl/ordo/offertorium');
 	const ordo = page.locator('nav .trail');
-	await expect(ordo.locator('li')).toHaveCount(2);
+	await expect(ordo.locator('li')).toHaveCount(4);
+	await expect(ordo.locator('button')).toHaveText('Msza');
+	await expect(ordo.locator('[aria-current=page]')).toHaveText('Offertórium');
 	await expect(ordo.locator('a').last()).toHaveText('Ordo Missæ');
 	await expect(ordo.locator('a').last()).toHaveAttribute('lang', 'la');
 	// The new navigation uses the proper name in mixed case.
@@ -329,7 +372,9 @@ test('the home control keeps its place and centres every crumb', async ({ page }
 		await page.goto(url);
 		const home = await box('nav .trail a.home');
 		const separator = await box('nav .trail .sep');
-		const parent = await box('nav .trail li:nth-child(2) a');
+		const parent = await box('nav .trail li a:not(.home)');
+		const current = await box('nav .trail [aria-current=page]');
+		expect(Math.abs(centre(current) - centre(home))).toBeLessThan(1);
 
 		expect(home.x).toBeCloseTo(plainHome.x, 1);
 		expect(home.y).toBeCloseTo(plainHome.y, 1);
@@ -429,7 +474,7 @@ test('static page links request documents and never route data sidecars @online'
 	});
 	await page.goto('/app/pl');
 	requests.length = 0;
-	await page.locator('a.card[href="/app/pl/orationes/pater-noster"]').click();
+	await page.locator('.shortcuts a[href="/app/pl/orationes/pater-noster"]').click();
 	await expect(page.locator('h1')).toHaveText('Pater noster');
 
 	expect(requests.some(({ path }) => path.endsWith('/__data.json'))).toBe(false);
@@ -480,6 +525,7 @@ test('landing shows the catalog and separates reference pages from edition statu
 	page
 }) => {
 	await page.goto('/app/pl');
+	await page.locator('details.catalog > summary').click();
 	// exactly the catalog, nothing dropped and nothing invented
 	const texts = CATALOG_ORDER.flatMap((section) =>
 		section.texts.map((slug) => ({ category: section.category, slug }))
@@ -534,7 +580,7 @@ test('landing shows the catalog and separates reference pages from edition statu
 			};
 		});
 		expect(typography.titleSize).toBe(prayerTitleSize);
-		expect(typography.noteAlign).toBe('right');
+		expect(typography.noteAlign).toBe('start');
 	}
 	await expect(page.locator('.motto')).toContainText('scrutabor legem tuam');
 

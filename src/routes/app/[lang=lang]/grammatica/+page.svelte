@@ -21,7 +21,7 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} />
+	<PageNav {lang} current={msgs.grammarPageTitle} />
 	<main>
 		<h1 class="minor">{msgs.grammarPageTitle}</h1>
 		{#each groups as group (group.id)}

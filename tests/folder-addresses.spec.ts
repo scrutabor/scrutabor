@@ -16,7 +16,7 @@ test('empty and malformed folder addresses keep their recovery and word controls
 			await page.locator('.errorpage a').click();
 		}
 		await expect(page).toHaveURL(atRoute(`/app/${language}`));
-		await expect(page.locator('h1')).toHaveText('Scrutabor');
+		await expect(page.locator('.catalog-hero .flow-title')).toHaveText('Ordo Missæ');
 		expect(errors, hash).toEqual([]);
 	}
 	await page.goto('/app/en/orationes/pater-noster?w=w001');

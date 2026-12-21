@@ -17,7 +17,7 @@
 	aria-label={copy.preferences}
 	aria-haspopup="dialog"
 	aria-expanded={open}
-	onclick={() => (open = true)}><span class="aa">Aa</span></button
+	onclick={() => (open = true)}><Icon name="settings" size={20} /></button
 >
 {#if open}
 	<ReaderDialog {lang} title={copy.preferences} placement="preferences" onclose={close}>
@@ -74,16 +74,6 @@
 {/if}
 
 <style>
-	.aa {
-		transform: translateY(0.03em);
-	}
-	.preferences-button {
-		font:
-			500 min(1.4rem, 25px)/1 'EB Garamond Variable',
-			Georgia,
-			serif;
-		letter-spacing: -0.04em;
-	}
 	fieldset {
 		border: none;
 		margin: 0;

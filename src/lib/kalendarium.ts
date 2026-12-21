@@ -77,6 +77,13 @@ export function dayOn(iso: string): Kalendar | null {
 	return row ? shape(row) : null;
 }
 
+/** Search the dated occurrences in civil order, including the requested day. */
+export function firstDayFrom(iso: string, available: (key: string) => boolean): Kalendar | null {
+	if (!calendarCovers(iso)) return null;
+	const row = DAYS.find(([date, key]) => date >= iso && available(calendar.formularies[key]));
+	return row ? shape(row) : null;
+}
+
 /** Validate the civil date separately from the edition's calendar coverage. */
 export function isCivilDate(iso: string): boolean {
 	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);

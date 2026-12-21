@@ -1,8 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { catalogFor, type CatalogSection } from '$lib/catalog';
-	import SurfaceNav from '$lib/components/SurfaceNav.svelte';
+	import { catalogFor, textFor, type CatalogText } from '$lib/catalog';
+	import BookNav from '$lib/components/BookNav.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import DayPickerDialog from '$lib/components/DayPickerDialog.svelte';
+	import type { Bookmark } from '$lib/bookmarks';
 	import { M, type Lang } from '$lib/i18n';
+	import { isoDate } from '$lib/kalendarium';
+	import { nextMass, ordoHref, type OrdoChoice } from '$lib/ordo-choice';
+	import { dayById } from '$lib/proprium';
+	import { openPage } from '$lib/page-navigation';
 	import { bindProse } from '$lib/polish';
 	import { pageUrl } from '$lib/url';
 
@@ -10,20 +17,69 @@
 	const lang = $derived(data.lang as Lang);
 	const msgs = $derived(M[lang]);
 	const available = $derived(new Set(data.available as string[]));
-	let offlineFallback = $state(false);
+	const shelves = $derived(catalogFor(available).filter((section) => section.texts.length));
+	const prayers = $derived(
+		shelves.find((s) => s.category === 'orationes')?.texts.slice(0, 3) ?? []
+	);
+	const reflection = $derived(
+		['orationes/angelus-domini', 'orationes/magnificat', 'psalmi/118-he']
+			.filter((key) => available.has(key))
+			.map((key) => {
+				const [category, slug] = key.split('/');
+				return textFor(category, slug)!;
+			})
+	);
 
-	// If the requested page is unavailable offline, the worker serves the
-	// cached shelf while leaving the requested address in the browser.
+	let book: ReturnType<typeof BookNav>;
+	let bookmarks = $state<Bookmark[]>([]);
+	let offlineFallback = $state(false);
+	let today = $state('');
+	let picker = $state(false);
+	const choice = $derived(today ? nextMass(today) : null);
+	const mass = $derived(choice?.mass ? dayById(choice.mass) : undefined);
+	const date = $derived(choice?.date ?? today);
+	const ordo = $derived('/app/' + lang + '/ordo');
+	const startOrdo = $derived(
+		choice ? ordoHref(ordo, choice) : today ? ordoHref(ordo, { date: today, mass: null }) : ordo
+	);
+	const dateLabel = $derived(
+		date
+			? new Intl.DateTimeFormat(lang === 'pl' ? 'pl-PL' : 'en-GB', {
+					dateStyle: 'full'
+				}).format(new Date(date + 'T12:00:00'))
+			: ''
+	);
+
+	function openChoice(selected: OrdoChoice) {
+		picker = false;
+		openPage(ordoHref(ordo, selected));
+	}
+
 	onMount(() => {
+		// The service worker can return this page at an uncached reading address.
 		const path = pageUrl().pathname.replace(/\/$/, '');
 		offlineFallback = path !== `/app/${lang}` && path !== `/${lang}`;
+
+		// Static copies have no local clock. Recheck on resume as mobile browsers
+		// may suspend timers overnight, and schedule civil midnight even across DST.
+		let timer: ReturnType<typeof setTimeout>;
+		function refresh() {
+			const now = new Date();
+			today = isoDate(now);
+			const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+			clearTimeout(timer);
+			timer = setTimeout(refresh, midnight.getTime() - now.getTime());
+		}
+		refresh();
+		window.addEventListener('pageshow', refresh);
+		document.addEventListener('visibilitychange', refresh);
+		return () => {
+			clearTimeout(timer);
+			window.removeEventListener('pageshow', refresh);
+			document.removeEventListener('visibilitychange', refresh);
+		};
 	});
-	// A section may be declared with no texts — `proprium` is, because the
-	// day's own texts are reached through the Ordo and not through a shelf
-	// (see lib/catalog). Declared-but-empty must not print a bare heading.
-	const shelves = $derived(catalogFor(available).filter((section) => section.texts.length > 0));
-	const primarySections = $derived(shelves.filter((section) => section.category === 'orationes'));
-	const secondarySections = $derived(shelves.filter((section) => section.category !== 'orationes'));
+
 	const footerCopy = $derived(
 		lang === 'pl'
 			? bindProse({
@@ -43,18 +99,38 @@
 	);
 </script>
 
-{#snippet shelf(section: CatalogSection)}
-	<section>
-		<h2 class="smallcaps">{section.label[lang]}</h2>
-		<div class="cards">
-			{#each section.texts as t (t.slug)}
-				<a class="card" href="/app/{lang}/{t.category}/{t.slug}">
-					<span class="card-title" lang="la">{t.title}</span>
-					<span class="hung-note">{t.localizedTitle[lang] ?? t.title}</span>
-				</a>
-			{/each}
-		</div>
-	</section>
+{#snippet item(href: string, title: string, subtitle?: string)}
+	<a class="entry" {href}>
+		<span class="names"
+			><span lang="la">{title}</span>
+			{#if subtitle && subtitle !== title}<small>{subtitle}</small>{/if}
+		</span>
+		<Icon name="next" size={15} />
+	</a>
+{/snippet}
+
+{#snippet entries(list: CatalogText[])}
+	{#each list as t (t.slug)}
+		{@render item(`/app/${lang}/${t.category}/${t.slug}`, t.title, t.localizedTitle[lang])}
+	{/each}
+{/snippet}
+
+{#snippet all(section: 'prayers' | 'bookmarks')}
+	<button
+		class="all requires-script"
+		type="button"
+		aria-haspopup="dialog"
+		aria-label={lang === 'pl'
+			? section === 'prayers'
+				? 'Wszystkie modlitwy'
+				: 'Wszystkie zakładki'
+			: section === 'prayers'
+				? 'All prayers'
+				: 'All bookmarks'}
+		onclick={(event) => book.openSection(section, event.currentTarget)}
+	>
+		{lang === 'pl' ? 'Wszystkie' : 'All'}<Icon name="next" size={14} />
+	</button>
 {/snippet}
 
 <svelte:head>
@@ -64,8 +140,8 @@
 	<meta name="description" content={msgs.catalogDescription} />
 </svelte:head>
 
-<div class="page centered landing">
-	<SurfaceNav {lang} />
+<div class="page landing">
+	<BookNav {lang} {startOrdo} bind:this={book} bind:items={bookmarks} />
 	<main>
 		{#if offlineFallback}
 			<p class="offline-fallback" role="status">
@@ -77,50 +153,96 @@
 			</p>
 		{/if}
 		<header class="catalog-hero">
-			<h1 class="smallcaps">Scrutabor</h1>
-			<p class="tagline">{msgs.tagline}</p>
+			{#if date}
+				<button
+					class="mass-date"
+					type="button"
+					aria-haspopup="dialog"
+					aria-expanded={picker}
+					aria-label={msgs.dayPicker.open + ' — ' + dateLabel}
+					onclick={() => (picker = true)}
+				>
+					<Icon name="day" size={18} /><time datetime={date}>{dateLabel}</time><Icon
+						name="down"
+						size={15}
+					/>
+				</button>
+			{/if}
+			<h1>{mass?.title[lang] ?? 'Scrutabor'}</h1>
+			{#if mass?.partial}<p class="availability">{msgs.dayPicker.partial}</p>
+			{:else if today && !choice}<p class="availability">{msgs.dayPicker.dateOnly}</p>{/if}
+			<div class="actions">
+				<a class="flow" href={startOrdo}>
+					<Icon name="lecta" size={19} /><span class="flow-title" lang="la">Ordo Missæ</span>
+					<span class="sr-only">{msgs.ordoLead}</span>
+					<Icon name="forward" size={18} />
+				</a>
+				<a class="formulary-catalog" href="/app/{lang}/formularium">
+					<Icon name="day" size={18} />{msgs.dayPicker.catalogTitle}
+				</a>
+			</div>
+		</header>
+
+		<div class="shortcuts">
+			<section>
+				<div class="list-head">
+					<h2><Icon name="book" size={17} />{msgs.reader.prayers}</h2>
+					{@render all('prayers')}
+				</div>
+				{@render entries(prayers)}
+			</section>
+			<section>
+				{#if bookmarks.length}
+					<div class="list-head">
+						<h2><Icon name="bookmark" size={17} />{msgs.reader.bookmarks}</h2>
+						{@render all('bookmarks')}
+					</div>
+					{#each bookmarks.slice(0, 3) as b (b.path)}
+						{@const [, language, category, slug] = b.path.split('/')}
+						{@render item(
+							'/app' + b.path,
+							b.title,
+							language === lang
+								? textFor(category, slug)?.localizedTitle[lang]
+								: language.toUpperCase()
+						)}
+					{/each}
+				{:else}
+					<div class="list-head">
+						<h2>
+							<Icon name="psalm" size={17} />{lang === 'pl' ? 'Do rozważania' : 'For reflection'}
+						</h2>
+					</div>
+					{@render entries(reflection)}
+				{/if}
+			</section>
+		</div>
+
+		<div class="epigraph">
 			<p class="motto" lang="la">
 				{lang === 'pl' ? '„' : '“'}Da mihi intellectum, et scrutabor legem tuam, et custodiam illam
 				in toto corde meo.”
 			</p>
-			<!-- The citation is a door, as it is on the landing: the verse the
-			     edition is named from is IN the book, and the reader who
-			     wonders where the motto comes from should be able to open it
-			     rather than hunt for the psalm shelf at the foot of the page. -->
-			<p class="motto-ref smallcaps">
-				<a href="/app/{lang}/psalmi/118-he?v=34">{msgs.mottoRef}</a>
-			</p>
-		</header>
-
-		<!-- Two ways to use the book, and they are not used together:
-		     following the whole Mass, or opening one text. The flow is a way
-		     IN, not another text — so it stands apart from the shelves, above
-		     the spread and on the page's own centre line rather than at the
-		     head of one of two columns. -->
-		<a class="flow" href="/app/{lang}/ordo">
-			<span class="flow-title" lang="la">Ordo Missæ</span>
-			<span class="flow-lead">{msgs.ordoLead}</span>
-		</a>
-
-		<div class="formulary-catalog">
-			<a class="secondary-nav-link" href="/app/{lang}/formularium">
-				{msgs.dayPicker.catalogTitle}
-			</a>
-		</div>
-		<div class="catalog-spread">
-			<div class="catalog-column catalog-primary">
-				{#each primarySections as section (section.category)}
-					{@render shelf(section)}
-				{/each}
-			</div>
-
-			<div class="catalog-column catalog-secondary">
-				{#each secondarySections as section (section.category)}
-					{@render shelf(section)}
-				{/each}
-			</div>
+			<p class="motto-ref"><a href="/app/{lang}/psalmi/118-he?v=34">{msgs.mottoRef}</a></p>
 		</div>
 
+		<!-- The complete index stays available even if the script cannot load. -->
+		<details class="catalog">
+			<summary>{msgs.reader.home}<Icon name="down" size={14} /></summary>
+			<div class="catalog-spread">
+				{#each shelves as section (section.category)}
+					<section>
+						<h2>{section.label[lang]}</h2>
+						{#each section.texts as t (t.slug)}
+							<a class="card" href="/app/{lang}/{t.category}/{t.slug}">
+								<span class="card-title" lang="la">{t.title}</span>
+								<span class="hung-note">{t.localizedTitle[lang] ?? t.title}</span>
+							</a>
+						{/each}
+					</section>
+				{/each}
+			</div>
+		</details>
 		<footer class="catalog-footer">
 			<nav class="footer-links" aria-label={footerCopy.aria}>
 				<a class="card footer-link" href="/app/{lang}/grammatica">
@@ -138,220 +260,324 @@
 			     and nowhere in the reading chrome. In the downloaded folder
 			     the link opens the live site (see offline/shims/navigation):
 			     "is there a new version" is a network question. -->
-			<p class="working smallcaps">
+			<p class="working">
 				<a href="/app/{lang}/editio">{footerCopy.edition} · {footerCopy.status}</a>
 			</p>
-			<p class="colophon smallcaps">
+			<p class="colophon">
 				Scrutabor · {msgs.edition}&nbsp;v{data.version} · <a href="/{lang}">scrutabor.org</a>
 			</p>
 		</footer>
 	</main>
 </div>
 
+{#if picker}
+	<DayPickerDialog
+		{lang}
+		chosen={choice?.mass ?? ''}
+		selectedDate={date}
+		todayDate={today}
+		onpick={openChoice}
+		onclose={() => (picker = false)}
+	/>
+{/if}
+
 <style>
-	.offline-fallback {
-		max-width: 30rem;
-		margin: 1rem auto 0;
-		color: var(--rubric);
+	main {
+		container: start / inline-size;
+		overflow-wrap: anywhere;
 	}
-
-	.formulary-catalog {
-		margin-block-start: 0.7rem;
-	}
-
-	/* The nav row, .tagline, .motto and .motto-ref are shared furniture
-	   (app.css): the same objects on the landing and the routers. */
-	.catalog-hero,
-	.catalog-column,
-	.catalog-footer {
-		display: flex;
-		width: 100%;
-		flex-direction: column;
-		align-items: center;
-	}
-
-	.catalog-spread {
-		width: 100%;
-	}
-
-	/* The book's own mark for a link that is not a card: the dotted rule
-	   under the ink, as on the colophon below and on the landing. */
-	.motto-ref a {
+	a,
+	button,
+	summary {
 		color: inherit;
 		text-decoration: none;
-		border-bottom: 1px dotted var(--border);
 	}
-
-	.motto-ref a:hover {
-		color: var(--ink);
+	button,
+	.formulary-catalog,
+	.flow,
+	h2 {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
 	}
-
-	section {
-		margin: 2.6rem 0 0;
-		width: 100%;
-		max-width: 30rem;
-	}
-
-	.card-title {
-		font-size: 1.35rem;
-	}
-
-	/* The way into the Mass: set apart from the cards by its rubric rule
-	   and its lead, so it reads as a door rather than as an entry in a
-	   list. It is NOT set apart by size — a card's padding and barely more
-	   than a card's title. Standing alone above the spread is emphasis
-	   enough, and a box built to twice a card's height only shouted. */
-	.flow {
-		display: block;
-		width: 100%;
-		max-width: 30rem;
-		margin: 2.8rem 0 0;
-		padding: 0.8rem 1.4rem 0.9rem;
-		text-align: left;
-		text-decoration: none;
-		border: 1px solid var(--rubric);
-		border-radius: 0.6rem;
-		background: var(--surface);
-	}
-
-	.flow:hover {
-		background: var(--wash);
-	}
-
-	.flow-title {
-		display: block;
-		font-size: 1.45rem;
+	button,
+	.formulary-catalog,
+	summary {
+		border: 0;
+		background: none;
 		color: var(--rubric);
+		font: 500 min(0.875rem, 16px)/1.35 var(--ui);
+		padding: 0;
+		cursor: pointer;
+		min-height: 44px;
 	}
-
-	.flow-lead {
-		display: block;
-		margin-top: 0.15rem;
-		font-size: 0.95rem;
-		color: var(--ink-soft);
+	button:hover,
+	.formulary-catalog:hover,
+	summary:hover,
+	.working a:hover,
+	.colophon a:hover,
+	.motto-ref a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
-
-	.catalog-footer {
-		max-width: 44rem;
-		margin: 4rem auto 0;
-		padding-top: 1.15rem;
-		border-top: 1px solid var(--border);
+	.offline-fallback,
+	.availability {
+		color: var(--rubric);
+		margin: 0.4rem 0;
 	}
-
+	.mass-date {
+		text-align: start;
+	}
+	time::first-letter {
+		text-transform: uppercase;
+	}
+	h1 {
+		font-size: clamp(2rem, 5.5cqi, 3rem);
+		letter-spacing: -0.025em;
+		line-height: 1.07;
+		font-weight: 500;
+		margin: 0.18rem 0 0;
+		text-align: start;
+		text-wrap: balance;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 2rem;
+		align-items: center;
+		margin-top: 1.45rem;
+	}
+	.flow {
+		justify-content: center;
+		padding: 0.54rem 1.15rem;
+		min-height: 48px;
+		color: var(--bg);
+		background: var(--accent);
+		border-radius: 6px;
+		font-size: 1.32rem;
+		font-weight: 500;
+		line-height: 1.2;
+		gap: 12px;
+	}
+	.flow :global(svg:last-child) {
+		margin-left: 8px;
+	}
+	.flow:hover {
+		background: var(--word-ink);
+	}
+	.shortcuts,
 	.footer-links {
 		display: grid;
-		width: 100%;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.7rem;
+		column-gap: 6cqi;
 	}
-
-	.working {
-		margin: 0.85rem 0 0;
-		font-size: 0.75rem;
+	.shortcuts {
+		margin-top: clamp(1.45rem, 4cqi, 2.1rem);
+		row-gap: 0.8rem;
+	}
+	.list-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0 6px;
+	}
+	h2 {
+		color: var(--rubric);
+		text-transform: uppercase;
+		letter-spacing: 0.115em;
+		font: 620 min(0.74rem, 14px)/1.35 var(--ui);
+		min-height: 44px;
+		margin: 0;
+	}
+	.all {
+		color: var(--ink-soft);
+		gap: 3px;
+		font-size: min(0.81rem, 15px);
+		min-width: 44px;
+		justify-content: flex-end;
+	}
+	.entry {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 0.63rem 0;
+		border-top: 1px solid var(--border);
+		min-height: 4rem;
+	}
+	.names {
+		display: flex;
+		flex-direction: column;
+		gap: 0.17rem;
+		font:
+			500 1.32rem/1.1 'EB Garamond Variable',
+			Georgia,
+			serif;
+		letter-spacing: -0.01em;
+	}
+	small,
+	.hung-note {
+		color: var(--ink-soft);
+		font: 400 0.82rem/1.3 var(--ui);
+		letter-spacing: normal;
+	}
+	.entry :global(svg) {
 		color: var(--ink-soft);
 	}
-
-	.working a {
-		color: inherit;
-		text-decoration: none;
+	.entry:hover,
+	.card:hover,
+	.all:hover,
+	.entry:hover :global(svg) {
+		color: var(--rubric);
 	}
-
-	.working a:hover {
-		color: var(--ink);
+	.epigraph {
+		border-top: 1px solid var(--border);
+		margin-top: 1.4rem;
+		text-align: center;
+		padding: 1.25rem 0;
 	}
-
+	.motto {
+		margin: 0 auto;
+		font-size: 1.1rem;
+		line-height: 1.32;
+		color: var(--ink-soft);
+		text-wrap: balance;
+	}
+	.motto-ref {
+		margin: 0.48rem 0 0;
+		color: var(--rubric);
+		font: 520 0.72rem/1.35 var(--ui);
+		text-transform: uppercase;
+		letter-spacing: 0.09em;
+	}
+	.catalog {
+		border-block: 1px solid var(--border);
+	}
+	summary {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 7px;
+		list-style: none;
+		line-height: 44px;
+		color: var(--ink-soft);
+		text-align: center;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	.catalog[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	.catalog-spread {
+		padding: 0 0 1.3rem;
+		columns: 2;
+		column-gap: 6cqi;
+	}
+	.catalog-spread section {
+		break-inside: avoid;
+	}
+	.card {
+		background: none;
+		border: 0;
+		border-radius: 0;
+		padding: 0.62rem 0;
+		gap: 0.12rem 0.75rem;
+		line-height: 1.18;
+		align-items: baseline;
+		min-height: 44px;
+	}
+	.catalog-spread .card {
+		border-top: 1px solid var(--border);
+	}
+	.card-title {
+		font-size: 1.18rem;
+		font-weight: 500;
+	}
+	.footer-link {
+		flex-direction: column;
+		gap: 0.24rem;
+	}
+	.footer-link .hung-note {
+		margin: 0;
+		text-align: start;
+	}
+	.catalog-footer {
+		padding-top: 0.6rem;
+	}
+	.working,
 	.colophon {
-		margin: 0.4rem 0 0;
-		font-size: 0.75rem;
 		color: var(--ink-soft);
+		font: 400 0.75rem/1.4 var(--ui);
+		text-align: center;
+		text-wrap: balance;
+		margin: 0.75rem 0 0;
 	}
-
-	.colophon a {
-		color: inherit;
-		text-decoration: none;
-		border-bottom: 1px dotted var(--border);
+	.colophon {
+		margin-top: 0.18rem;
 	}
-
-	.colophon a:hover {
-		color: var(--ink);
-	}
-
-	@media (max-width: 34rem) {
+	@container start (max-width:32rem) {
+		.shortcuts,
 		.footer-links {
-			grid-template-columns: minmax(0, 1fr);
+			grid-template-columns: 1fr;
+		}
+		.catalog-spread {
+			columns: 1;
+		}
+		.shortcuts {
+			margin-top: 0.9rem;
+			row-gap: 0.55rem;
+		}
+		.actions {
+			gap: 0.15rem 1rem;
+			margin-top: 1.12rem;
+		}
+		.entry {
+			padding: 0.44rem 0;
+			min-height: 3.05rem;
+		}
+		.names {
+			flex: 1;
+			flex-direction: row;
+			align-items: baseline;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			gap: 0.12rem 0.5rem;
+			font-size: 1.2rem;
+		}
+		.names small {
+			font-size: 0.78rem;
+		}
+		.epigraph {
+			margin-top: 0.75rem;
+			padding: 1rem 0;
 		}
 	}
-
-	/* At laptop width the catalogue becomes an open spread: the prayer
-	   shelf on the left, the Ordinary and Psalms on the right, with the way
-	   into the Mass centred above both. 80rem is a 1280px laptop with its
-	   browser chrome, and below it the columns stack.
-
-	   INSIDE THE SHARED FRAME (owner, 2026-08-16). It first widened the
-	   page to 88rem, which made the catalogue the one surface in the book
-	   that did not agree with the others: a reader leaving a prayer for the
-	   index watched the whole page jump 460 pixels wider. A spread is a way
-	   of using the frame, not a reason to break it — so the two columns
-	   divide the same measure every reading page holds. */
-	@media (min-width: 80rem) {
-		.page.landing main {
-			justify-content: flex-start;
-		}
-
-		.catalog-hero {
-			padding-top: 2rem;
-		}
-
-		.flow {
-			margin: 2.8rem auto 0;
-		}
-
-		.catalog-spread {
-			position: relative;
+	@container start (max-width:23rem) {
+		.actions {
 			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 2.6rem;
-			margin: 3.2rem auto 0;
-			text-align: left;
+			justify-items: stretch;
 		}
-
-		.catalog-spread::before {
-			position: absolute;
-			top: 0;
-			bottom: 0;
-			left: 50%;
-			width: 1px;
-			content: '';
-			background: var(--border);
+		.formulary-catalog {
+			justify-content: center;
 		}
-
-		.catalog-column {
+		h1 {
+			font-size: min(2rem, 10cqi);
+		}
+	}
+	@container start (max-width:18rem) {
+		.flow {
+			padding-inline: 10px;
+			gap: 8px;
+			font-size: min(1.32rem, 11cqi);
+		}
+		.flow :global(svg:last-child) {
+			margin-left: 0;
+		}
+		.names {
+			flex-direction: column;
 			align-items: stretch;
-		}
-
-		.catalog-primary {
-			padding-right: 0.3rem;
-		}
-
-		.catalog-secondary {
-			padding-left: 0.3rem;
-		}
-
-		section {
-			max-width: none;
-		}
-
-		.catalog-column section:first-child {
-			margin-top: 0;
-		}
-
-		.card {
-			min-height: 4.15rem;
-			padding-block: 0.95rem;
-		}
-
-		.catalog-footer {
-			margin-top: 2.6rem;
 		}
 	}
 </style>

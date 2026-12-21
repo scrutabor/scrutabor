@@ -49,7 +49,15 @@
 
 <div class="page">
 	<header>
-		<PageNav {lang} parent="/app/{lang}/ordo" parentLabel="Ordo Missæ" parentLang="la" />
+		<PageNav
+			{lang}
+			category="commemoratio"
+			current={data.title.la}
+			currentLang="la"
+			parent="/app/{lang}/ordo"
+			parentLabel="Ordo Missæ"
+			parentLang="la"
+		/>
 		<h1 lang="la">{data.title.la}</h1>
 		<p class="subtitle">
 			{data.day === 'vigilia-ascensionis-impedita' ? msgs.impededVigilHeading : data.title[lang]}

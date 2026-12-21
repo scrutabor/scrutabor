@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures';
 import { PageSizes, PDFDocument } from 'pdf-lib';
+import { M } from '../src/lib/i18n';
 
 async function readingSize(page: import('@playwright/test').Page) {
 	return page
@@ -219,6 +220,9 @@ test('print preserves manually opened repeated prayers and leaves the others fol
 
 test('print preserves the current Ordo folds and keeps prayer units intact', async ({ page }) => {
 	await page.goto('/app/pl/ordo/canon');
+	// The day's Canon may still be replacing its placeholders after hydration.
+	await expect(page.locator('.picker.day .states')).toContainText(M.pl.dayInPlace);
+	await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
 	const folded = page.locator('.part.folded');
 	expect(await folded.count(), 'the pew view has silent prayers to expand').toBeGreaterThan(8);
 	await expect(folded.first().locator('.part-text')).toHaveCount(0);

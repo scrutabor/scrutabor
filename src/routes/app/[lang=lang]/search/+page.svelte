@@ -149,7 +149,7 @@
 </svelte:head>
 
 <div class="page search-page">
-	<PageNav {lang} />
+	<PageNav {lang} current={msgs.searchTitle} />
 	<main>
 		<header class="search-head">
 			<h1 class="minor">{msgs.searchTitle}</h1>

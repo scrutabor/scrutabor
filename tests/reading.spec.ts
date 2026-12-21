@@ -1146,6 +1146,7 @@ test.describe('keeping the screen awake', () => {
 		await expect(page.locator('button.wake')).toHaveCount(0);
 
 		// opening a text takes the lock without being asked
+		await page.locator('details.catalog > summary').click();
 		await page.locator('a[href="/app/pl/ordinarium/credo"]').click();
 		await expect
 			.poll(() => page.evaluate(() => (window as unknown as { calls: string[] }).calls.length))
@@ -1187,6 +1188,7 @@ test('the book keeps a ribbon: reopening a text resumes the position', async ({ 
 	// leave for the catalog and come back — the ribbon holds
 	await page.getByRole('link', { name: 'strona główna modlitewnika' }).click();
 	await expect(page).toHaveURL(atRoute('/app/pl'));
+	await page.locator('details.catalog > summary').click();
 	await page.locator('a[href="/app/pl/ordinarium/credo"]').click();
 	await expect(page).toHaveURL(/credo/);
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
@@ -1217,6 +1219,7 @@ test('the book keeps a ribbon: reopening a text resumes the position', async ({ 
 	// already present in browser history may restore that history entry's
 	// scroll before SvelteKit can process the expired ribbon, making this
 	// browser-restoration test instead of a ribbon-expiry test.
+	await page.locator('details.catalog > summary').click();
 	await page.locator('a[href="/app/pl/ordinarium/credo"]').click();
 	await expect(page).toHaveURL(/credo/);
 	// Processing the expired entry is the signal. A fixed wait could inspect

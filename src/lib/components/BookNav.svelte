@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { M, type Lang } from '$lib/i18n';
-	import { readStored, writeStored } from '$lib/storage';
 	import { where } from '$lib/where.svelte';
 	import { readBookmarks, bookmarkKey, updateBookmarks, type Bookmark } from '$lib/bookmarks';
 	import favicon from '$lib/assets/favicon.svg';
@@ -9,44 +8,40 @@
 	import ReadingPreferences from './ReadingPreferences.svelte';
 	import Icon from './Icon.svelte';
 	import Search from './Search.svelte';
-	import Library, { categories, keys, type Section } from './Library.svelte';
+	import Library, { categories, keys, sectionFor, type Section } from './Library.svelte';
 	let {
 		lang,
 		parent,
 		parentLabel,
 		parentLang,
 		title,
-		category
+		current,
+		currentLang,
+		category,
+		items = $bindable([]),
+		startOrdo
 	}: {
 		lang: Lang;
 		parent?: string;
 		parentLabel?: string;
 		parentLang?: string;
 		title?: string;
+		current?: string;
+		currentLang?: string;
 		category?: string;
+		items?: Bookmark[];
+		startOrdo?: string;
 	} = $props();
 	const copy = $derived(M[lang].reader);
 	const group = $derived(category ?? where.path.split('/')[1]);
-	const active = $derived<Section | undefined>(
-		['ordinarium', 'ordo', 'formularium', 'commemoratio', 'proprium'].includes(group)
-			? 'mass'
-			: group === 'psalmi'
-				? 'psalms'
-				: group === 'defunctorum'
-					? 'departed'
-					: ['orationes', 'litaniae'].includes(group)
-						? 'prayers'
-						: undefined
-	);
+	const active = $derived(sectionFor(group));
+	const label = $derived(current ?? title);
 	let section = $state<Section | null>(null);
-	let collapsed = $state(false);
-	let items = $state<Bookmark[]>([]);
+	let opener: HTMLButtonElement;
 	const path = $derived(bookmarkKey(lang, where.path));
 	const marked = $derived(items.some((x) => x.path === path));
 	function refresh() {
 		items = readBookmarks();
-		collapsed = readStored('scrutabor-rail') === 'closed';
-		document.documentElement.dataset.rail = collapsed ? 'closed' : 'open';
 	}
 	onMount(() => {
 		refresh();
@@ -57,17 +52,20 @@
 			window.removeEventListener('pageshow', refresh);
 		};
 	});
-	function toggle() {
-		collapsed = !collapsed;
-		document.documentElement.dataset.rail = collapsed ? 'closed' : 'open';
-		writeStored('scrutabor-rail', document.documentElement.dataset.rail);
+	export function openSection(key: Section, trigger: HTMLButtonElement) {
+		opener = trigger;
+		section = section === key ? null : key;
+	}
+	function closePanel() {
+		section = null;
+		opener.focus({ preventScroll: true });
 	}
 	function remove(key: string) {
 		items = updateBookmarks(items, key);
 	}
 </script>
 
-<nav class="book-nav" aria-label={copy.library}>
+<nav class="book-nav" aria-label={copy.menu}>
 	<div class="book-rail">
 		<a class="brand" href="/app/{lang}" aria-label="Scrutabor"
 			><img src={favicon} alt="" width="31" height="31" /></a
@@ -78,8 +76,9 @@
 				<button
 					type="button"
 					aria-haspopup="dialog"
+					aria-expanded={section === key}
 					aria-current={key === active ? 'true' : undefined}
-					onclick={() => (section = key)}
+					onclick={(event) => openSection(key, event.currentTarget)}
 				>
 					<Icon name={categories[key]} size={21} />{copy[key]}
 				</button>
@@ -88,39 +87,45 @@
 	</div>
 	<div class="book-top">
 		<button
+			class="mobile-menu requires-script"
 			type="button"
-			class="icon-action collapse requires-script"
-			aria-label={copy.sidebar}
-			aria-expanded={!collapsed}
-			onclick={toggle}><Icon name="panel" size={20} /></button
+			aria-haspopup="dialog"
+			aria-expanded={section !== null}
+			aria-label={copy.menu}
+			onclick={(event) => openSection(active ?? 'prayers', event.currentTarget)}
+			><Icon name="menu" size={23} /></button
 		>
-		<ol class="trail">
+		<ol class="trail" class:start={!!startOrdo} aria-label={copy.trail}>
 			<li><a class="home" href="/app/{lang}" aria-label={M[lang].bookHome}>Scrutabor</a></li>
-			{#if parent && parentLabel}
-				<li>
-					<span class="sep" aria-hidden="true"></span><a href={parent} lang={parentLang}
-						>{parentLabel}</a
-					>
-				</li>
-			{:else}
-				<li class="requires-script">
+			{#if active}
+				{@const key = active}
+				<li class="section requires-script">
 					<span class="sep" aria-hidden="true"></span><button
 						type="button"
 						aria-haspopup="dialog"
-						onclick={() => (section = active ?? 'prayers')}
-						>{active ? copy[active] : copy.library} <Icon name="down" size={15} /></button
+						aria-expanded={section === active}
+						onclick={(event) => openSection(key, event.currentTarget)}>{copy[active]}</button
 					>
 				</li>
 			{/if}
+			{#if parent && parentLabel}
+				<li class="parent">
+					{#if active}<Icon name="next" size={13} />{:else}<span class="sep" aria-hidden="true"
+						></span>{/if}
+					<a href={parent} lang={parentLang}>{parentLabel}</a>
+				</li>
+			{/if}
+			{#if label}
+				<li class="current" aria-current="page" lang={currentLang ?? (title ? 'la' : lang)}>
+					{#if parent || active}<Icon name="next" size={13} />{:else}<span
+							class="sep"
+							aria-hidden="true"
+						></span>{/if}
+					<span>{label}</span>
+				</li>
+			{/if}
 		</ol>
-		<button
-			class="mobile-library requires-script"
-			type="button"
-			aria-haspopup="dialog"
-			onclick={() => (section = active ?? 'prayers')}
-			><Icon name="grid" />{copy.library}<Icon name="down" size={13} /></button
-		>
-		<noscript><a href="/app/{lang}">{copy.library}</a></noscript>
+		<noscript><a href="/app/{lang}">{copy.home}</a></noscript>
 		<div class="nav-right">
 			{#if title}
 				<button
@@ -133,9 +138,9 @@
 					<Icon name="bookmark" filled={marked} />
 				</button>
 			{/if}
-			<ReadingPreferences {lang} />
-			<span class="sep"></span>
 			<LangMenu {lang} />
+			<span class="sep"></span>
+			<ReadingPreferences {lang} />
 		</div>
 	</div>
 </nav>
@@ -145,8 +150,11 @@
 		{parent}
 		{parentLang}
 		{parentLabel}
+		{startOrdo}
 		{section}
+		onselect={(key) => (section = key)}
 		{items}
+		onreturn={closePanel}
 		onremove={remove}
 		onclose={() => (section = null)}
 	/>
@@ -222,7 +230,8 @@
 		color: var(--ink-soft);
 		overflow-wrap: anywhere;
 	}
-	.rail-items button[aria-current] {
+	.rail-items:not(:has([aria-expanded='true'])) button[aria-current],
+	.rail-items button[aria-expanded='true'] {
 		background: var(--surface);
 		color: var(--rubric);
 		font-weight: 610;
@@ -238,9 +247,6 @@
 		color: var(--rubric);
 		background: var(--surface);
 	}
-	:global(html[data-rail='closed']) .book-rail {
-		display: none;
-	}
 	.book-top,
 	.nav-right,
 	.trail,
@@ -250,6 +256,7 @@
 		min-width: 0;
 	}
 	.book-top {
+		container: toolbar / inline-size;
 		height: var(--bar-height);
 		left: var(--rail-width);
 		right: 0;
@@ -267,14 +274,43 @@
 		list-style: none;
 		padding: 0;
 	}
-	.trail li:first-child {
+	.trail li:first-child,
+	.trail .section,
+	.trail .parent {
 		flex: none;
 	}
-	.trail li:last-child a {
+	.trail li {
+		white-space: nowrap;
+	}
+	.trail a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: none;
+	}
+	.trail .current span:last-child {
 		overflow: hidden;
 		text-overflow: ellipsis;
-		white-space: nowrap;
-		line-height: 2.5;
+		color: var(--ink-soft);
+		font-weight: 400;
+	}
+	.trail :global(svg) {
+		color: var(--ink-soft);
+		margin-inline: clamp(6px, 0.8vw, 13px);
+	}
+	@container toolbar (max-width: 39rem) {
+		.trail:has(.parent) .current {
+			display: none;
+		}
+		.trail .parent {
+			flex: 0 1 auto;
+		}
+		.trail .parent a {
+			display: block;
+			line-height: 44px;
+			text-overflow: ellipsis;
+			overflow: hidden;
+		}
 	}
 	.trail .home {
 		font:
@@ -282,11 +318,11 @@
 			Georgia,
 			serif;
 		letter-spacing: -0.03em;
+		padding-bottom: 0.12em;
 	}
 	.trail a:hover,
 	.trail button:hover,
-	.mobile-library:hover,
-	.mobile-library :global(svg:first-child),
+	.mobile-menu:hover,
 	.save[aria-pressed='true'] {
 		color: var(--accent);
 	}
@@ -301,29 +337,34 @@
 	.nav-right .sep {
 		margin-inline: 10px;
 	}
-	.mobile-library {
+	.mobile-menu {
 		display: none;
 	}
 	@media (max-width: 649px) {
 		.book-rail,
-		.trail,
-		.collapse,
+		.trail:not(.start):not(:has(.parent)),
+		.trail:not(.start) li:not(.parent),
 		.nav-right .sep {
 			display: none;
 		}
+		.trail .parent :global(svg) {
+			transform: rotate(180deg);
+			margin-left: 2px;
+		}
+		.trail .parent a {
+			color: var(--ink-soft);
+		}
+		.trail.start .home {
+			font-size: min(1.45rem, 26px);
+		}
 		.book-top {
-			padding: 0 10px 0 16px;
+			padding: 0 10px;
 			gap: 0;
 			font-size: min(0.85rem, 14px);
 		}
-		.mobile-library {
+		.mobile-menu {
 			display: inline-flex;
-			gap: 6px;
-		}
-	}
-	@media (max-height: 460px) {
-		.brand {
-			min-height: 46px;
+			min-width: 44px;
 		}
 	}
 	@media print {

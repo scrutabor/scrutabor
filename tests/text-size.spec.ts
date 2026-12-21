@@ -133,29 +133,50 @@ test('the control is wherever the reader is', async ({ page }) => {
 	}
 });
 
-test('the mark is optically centred in its pill', async ({ page }) => {
-	// EB Garamond's ascent is taller than its em, so a line box of it
-	// centres visibly high inside a round button. app.css first normalises
-	// those metrics; the capitals' ink still carries slightly more weight
-	// above the middle, so the mark receives one small downward optical
-	// correction. Keep that correction proportional as reading size grows.
+test('the settings icon and language label have centred touch targets', async ({ page }) => {
 	await page.goto('/app/en/ordinarium/credo');
-	const alignment = await page.evaluate(() => {
-		const btn = [...document.querySelectorAll('button')].find((b) =>
-			(b.getAttribute('aria-label') || '').startsWith('Reading preferences')
-		)!;
-		const mark = btn.querySelector<HTMLElement>('.aa')!;
-		const b = btn.getBoundingClientRect();
-		const m = mark.getBoundingClientRect();
-		return {
-			displacement: m.top + m.height / 2 - (b.top + b.height / 2),
-			expected: parseFloat(getComputedStyle(mark).fontSize) * 0.03
-		};
-	});
-	expect(alignment.displacement, 'the mark lost its optical correction').toBeCloseTo(
-		alignment.expected,
-		1
-	);
+	const language = page.locator('.book-nav .menu > button');
+	await expect(language).toHaveText('EN');
+	await expect(language.locator('svg')).toHaveCount(0);
+	await expect(trigger(page)).toHaveText('');
+	await expect(trigger(page).locator('svg')).toBeVisible();
+	const bar = page.locator('.book-top');
+	for (const prop of ['font-family', 'font-size', 'font-weight']) {
+		await expect(language).toHaveCSS(
+			prop,
+			await bar.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop)
+		);
+	}
+	for (const width of [320, 1024]) {
+		await page.setViewportSize({ width, height: 800 });
+		const a = (await trigger(page).boundingBox())!;
+		const b = (await language.boundingBox())!;
+		expect(a.x).toBeGreaterThanOrEqual(b.x + b.width);
+		expect(Math.min(a.width, a.height, b.width, b.height)).toBeGreaterThanOrEqual(44);
+		expect(a.y + a.height / 2).toBeCloseTo(b.y + b.height / 2, 0);
+	}
+});
+
+test('the long Mass movement name wraps only between words at the largest size', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	for (const [path, selector] of [
+		['/app/en/ordo', '.movement-title'],
+		['/app/en/ordo/catechumenorum', '.titles h1']
+	]) {
+		await page.goto(path);
+		await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');
+		const title = page.locator(selector).filter({ hasText: 'Missa Catechumenórum' });
+		const lines = await title.evaluate((el) => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			range.setStart(el.firstChild!, 'Missa '.length);
+			return range.getClientRects().length;
+		});
+		expect(lines, path).toBe(1);
+	}
 });
 
 test('largest print on the smallest phone still holds together', async ({ page }) => {

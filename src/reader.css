@@ -45,12 +45,13 @@
 		display: block;
 	}
 	.book-nav .menu > button {
-		font: 600 0.91em var(--ui);
+		font: inherit;
+		min-width: 44px;
 		height: 44px;
 		border: 0;
 		padding: 0 0.4em;
 		border-radius: 6px;
-		color: var(--ink-soft);
+		color: var(--ink);
 	}
 	.book-nav .menu-row {
 		font-size: 1em;
@@ -143,7 +144,7 @@
 	}
 }
 @media screen and (min-width: 650px) {
-	html:not([data-rail='closed']):has(.book-nav) {
+	html:has(.book-nav) {
 		--rail-width: clamp(84px, 8.9vw, 100px);
 	}
 	:root {

@@ -10,12 +10,8 @@ import { expect, test } from './fixtures';
 
 const AA = 4.5;
 const INK = ['--ink', '--ink-soft', '--rubric'];
-// --wash-strong is the tapped word's highlight, and the only text that
-// ever sits on it is the word itself and its gloss — both primary ink,
-// which is why TextBody overrides the gloss there. Checking --rubric
-// against it too would fail on a pair the design never puts together, and
-// a guard that demands impossible pairs drives real colours somewhere
-// worse. What is actually painted is covered by the axe sweep.
+// The active menu row uses primary ink on the strong neutral wash.
+// Word selection has its own pair, tested on the rendered text below.
 const SURFACES = ['--bg', '--surface', '--wash'];
 const STRONG_WASH_INK = ['--ink'];
 
@@ -36,6 +32,37 @@ function expandHex(token: string) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
+	test(`selected Latin and gloss share the accent on a tinted surface — ${theme}`, async ({
+		page
+	}) => {
+		await page.emulateMedia({ colorScheme: theme });
+		await page.addInitScript(() => localStorage.setItem('scrutabor-help', '1'));
+		for (const url of [
+			'/app/pl/orationes/te-deum?w=w003',
+			'/app/en/ordinarium/praefatio-communis?w=w053'
+		]) {
+			await page.goto(url);
+			const word = page.locator('button.word.selected');
+			await expect(word.locator('rt')).toBeVisible();
+			const { ink, gloss, wash } = await word.evaluate((element) => {
+				const ctx = document.createElement('canvas').getContext('2d')!;
+				const hex = (colour: string) => {
+					ctx.fillStyle = colour;
+					return ctx.fillStyle;
+				};
+				return {
+					ink: hex(getComputedStyle(element.querySelector('.base')!).color),
+					gloss: hex(getComputedStyle(element.querySelector('rt')!).color),
+					wash: hex(getComputedStyle(element.parentElement!, '::before').backgroundColor)
+				};
+			});
+			expect(gloss).toBe(ink);
+			expect(ink).toBe(theme === 'light' ? '#80202b' : '#efb58f');
+			expect(wash).toBe(theme === 'light' ? '#faf4f5' : '#2a2625');
+			expect(contrast(ink, wash)).toBeGreaterThanOrEqual(AA);
+		}
+	});
+
 	test(`every text colour clears AA on every surface — ${theme}`, async ({ page }) => {
 		await page.goto('/app/pl/ordinarium/gloria');
 		const tokens = await page.evaluate(

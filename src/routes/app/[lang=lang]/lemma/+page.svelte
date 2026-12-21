@@ -73,7 +73,7 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} />
+	<PageNav {lang} current={headword} currentLang="la" />
 
 	{#if loading}
 		<span class="sr-only requires-script" role="status" aria-live="polite">{msgs.lemmaLoading}</span

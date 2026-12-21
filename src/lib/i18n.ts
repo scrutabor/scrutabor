@@ -35,16 +35,17 @@ export interface Messages {
 		numbers: string;
 		defaults: string;
 		done: string;
-		library: string;
+		menu: string;
 		prayers: string;
 		mass: string;
 		psalms: string;
-		departed: string;
+		trail: string;
+		showDetails: string;
+		hideDetails: string;
 		bookmarks: string;
 		save: string;
 		remove: string;
 		empty: string;
-		sidebar: string;
 		order: string;
 		edition: string;
 		massSettings: string;
@@ -332,16 +333,17 @@ const MESSAGES: Record<Lang, Messages> = {
 			numbers: 'Numery wierszy',
 			defaults: 'Domyślne',
 			done: 'Gotowe',
-			library: 'Biblioteka',
+			menu: 'Menu',
 			prayers: 'Modlitwy',
-			mass: 'Teksty Mszy',
+			mass: 'Msza',
 			psalms: 'Psalmy',
-			departed: 'Za zmarłych',
+			trail: 'Ścieżka nawigacji',
+			showDetails: 'Pokaż szczegóły',
+			hideDetails: 'Ukryj szczegóły',
 			bookmarks: 'Zakładki',
 			save: 'Dodaj zakładkę',
 			remove: 'Usuń zakładkę',
 			empty: 'Brak zakładek.',
-			sidebar: 'Pokaż lub ukryj pasek boczny',
 			order: 'Porządek Mszy',
 			edition: 'Zakres wydania',
 			massSettings: 'Ustawienia Mszy',
@@ -355,9 +357,9 @@ const MESSAGES: Record<Lang, Messages> = {
 			paired: 'Przekład',
 			line: 'Zaznacz wiersz',
 			unline: 'Odznacz wiersz',
-			find: 'Szukaj w bibliotece',
+			find: 'Szukaj',
 			home: 'Wszystkie działy',
-			failed: 'Nie udało się otworzyć biblioteki.'
+			failed: 'Nie udało się wczytać listy.'
 		},
 		langMenuAria: 'wybór języka',
 		searchLabel: 'szukaj',
@@ -659,16 +661,17 @@ const MESSAGES: Record<Lang, Messages> = {
 			numbers: 'Line numbers',
 			defaults: 'Defaults',
 			done: 'Done',
-			library: 'Library',
+			menu: 'Menu',
 			prayers: 'Prayers',
-			mass: 'Mass texts',
+			mass: 'Mass',
 			psalms: 'Psalms',
-			departed: 'For the dead',
+			trail: 'Breadcrumbs',
+			showDetails: 'Show details',
+			hideDetails: 'Hide details',
 			bookmarks: 'Bookmarks',
 			save: 'Bookmark this reading',
 			remove: 'Remove bookmark',
 			empty: 'No bookmarks yet.',
-			sidebar: 'Toggle sidebar',
 			order: 'Order of Mass',
 			edition: 'About this edition',
 			massSettings: 'Mass settings',
@@ -682,9 +685,9 @@ const MESSAGES: Record<Lang, Messages> = {
 			paired: 'Bilingual',
 			line: 'Mark line',
 			unline: 'Unmark line',
-			find: 'Search the library',
+			find: 'Search',
 			home: 'All sections',
-			failed: 'Unable to open the library.'
+			failed: 'Unable to load the list.'
 		},
 		langMenuAria: 'language selection',
 		searchLabel: 'search',

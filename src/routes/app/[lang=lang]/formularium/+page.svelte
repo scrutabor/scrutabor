@@ -30,7 +30,7 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} />
+	<PageNav {lang} category="formularium" current={msgs.dayPicker.catalogTitle} />
 	<main>
 		<h1>{msgs.dayPicker.catalogTitle}</h1>
 		<p class="lead">{msgs.dayPicker.catalogDescription}</p>

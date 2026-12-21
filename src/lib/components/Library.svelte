@@ -3,14 +3,23 @@
 		prayers: 'book',
 		mass: 'church',
 		psalms: 'psalm',
-		departed: 'cross',
 		bookmarks: 'bookmark'
 	} as const;
 	export type Section = keyof typeof categories;
 	export const keys = Object.keys(categories) as Section[];
+	const sections: Record<Exclude<Section, 'bookmarks'>, string[]> = {
+		prayers: ['orationes', 'litaniae', 'defunctorum'],
+		mass: ['ordinarium', 'proprium'],
+		psalms: ['psalmi']
+	};
+	export function sectionFor(group: string) {
+		if (['ordo', 'formularium', 'commemoratio'].includes(group)) return 'mass';
+		return keys.find((key) => key !== 'bookmarks' && sections[key].includes(group));
+	}
 </script>
 
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
 	import { M, type Lang } from '$lib/i18n';
 	import type { Bookmark } from '$lib/bookmarks';
 	import { where } from '$lib/where.svelte';
@@ -22,7 +31,10 @@
 		parent,
 		parentLang,
 		parentLabel,
-		section,
+		startOrdo,
+		section: selected,
+		onselect,
+		onreturn,
 		items,
 		onremove,
 		onclose
@@ -31,97 +43,183 @@
 		parent?: string;
 		parentLang?: string;
 		parentLabel?: string;
+		startOrdo?: string;
 		section: Section;
+		onselect: (key: Section) => void;
+		onreturn: () => void;
 		items: Bookmark[];
 		onremove: (path: string) => void;
 		onclose: () => void;
 	} = $props();
 	const copy = $derived(M[lang].reader);
-	const sections: Record<Exclude<Section, 'bookmarks'>, string[]> = {
-		prayers: ['orationes', 'litaniae'],
-		mass: ['ordinarium', 'proprium'],
-		psalms: ['psalmi'],
-		departed: ['defunctorum']
-	};
-	let selected = $derived(section);
-	const catalog = import('$lib/catalog');
-	let list: HTMLDivElement;
-	function switchTo(value: Section) {
-		selected = value;
-		list.scrollTop = 0;
+	const desktop = new MediaQuery('(min-width: 650px)');
+	let panel = $state<HTMLDialogElement>();
+
+	// Keep the rail operable while a section is open. The phone instead
+	// uses the modal sheet, with its own focus and dismissal handling.
+	$effect(() => {
+		panel?.querySelector('button')?.focus({ preventScroll: true });
+	});
+
+	function outside(event: PointerEvent | FocusEvent) {
+		const target = event.target;
+		if (!panel || !(target instanceof Element) || panel.contains(target)) return;
+		if (!target.closest('.rail-items, .trail button')) onclose();
+	}
+
+	function escape(event: KeyboardEvent) {
+		if (panel && event.key === 'Escape') onreturn();
 	}
 </script>
 
-<ReaderDialog {lang} title={copy.library} {onclose} placement="library">
-	<div class="links">
-		<Search {lang} {onclose} />
-		<a href="/app/{lang}" onclick={onclose}>{copy.home}</a>
-	</div>
-	{#if parent && parentLabel && !parent.startsWith('/app/' + lang + '/ordo') && !parent.endsWith('/formularium')}
-		<a class="parent" href={parent} lang={parentLang} onclick={onclose}>{parentLabel}</a>
-	{/if}
-	<div class="sections">
-		{#each keys as key (key)}
-			<button type="button" aria-pressed={selected === key} onclick={() => switchTo(key)}
-				>{copy[key]}</button
-			>
-		{/each}
-	</div>
-	<div class="listing" bind:this={list}>
-		{#if selected === 'bookmarks'}
-			{#each items as item (item.path)}
-				<div class="saved-row">
-					<a href={'/app' + item.path} onclick={onclose}
-						><span lang="la">{item.title}</span><small>{item.path.slice(1, 3).toUpperCase()}</small
-						></a
-					>
-					<button
-						class="icon-action"
-						type="button"
-						aria-label={copy.remove + ' · ' + item.title}
-						onclick={() => onremove(item.path)}><Icon name="bookmark" filled /></button
-					>
-				</div>
-			{:else}
-				<p>{copy.empty}</p>
-			{/each}
-		{:else}
-			{#if selected === 'mass'}
-				<a
-					href={parent?.startsWith('/app/' + lang + '/ordo') ? parent : '/app/' + lang + '/ordo'}
-					onclick={onclose}><span lang="la">Ordo Missæ</span><small>{copy.order}</small></a
-				>
-				<a href="/app/{lang}/formularium" onclick={onclose}>{M[lang].dayPicker.catalogTitle}</a>
-			{/if}
-			{#await catalog}
-				<p role="status">…</p>
-			{:then library}
-				{#each library.shelves(lang) as shelf (shelf.category)}
-					{#if sections[selected].includes(shelf.category)}
-						{#if selected === 'prayers' || selected === 'mass'}<h3>{shelf.label[lang]}</h3>{/if}
-						{#each shelf.texts as t (t.slug)}
-							{@const path = '/' + shelf.category + '/' + t.slug}
-							<a
-								href={'/app/' + lang + path}
-								aria-current={where.path === path ? 'page' : undefined}
-								onclick={onclose}
-							>
-								<span lang="la">{t.title}</span>
-								{#if t.localizedTitle[lang] && t.localizedTitle[lang] !== t.title}<small
-										>{t.localizedTitle[lang]}</small
-									>{/if}
-							</a>
-						{/each}
-					{/if}
+<svelte:window onpointerdown={outside} onfocusin={outside} onkeydown={escape} />
+
+{#snippet listing()}
+	{#key selected}
+		<div class="listing">
+			{#if selected === 'bookmarks'}
+				{#each items as item (item.path)}
+					<div class="saved-row">
+						<a href={'/app' + item.path} onclick={onclose}
+							><span lang="la">{item.title}</span><small
+								>{item.path.slice(1, 3).toUpperCase()}</small
+							></a
+						>
+						<button
+							class="icon-action"
+							type="button"
+							aria-label={copy.remove + ' · ' + item.title}
+							onclick={() => onremove(item.path)}><Icon name="bookmark" filled /></button
+						>
+					</div>
+				{:else}
+					<p>{copy.empty}</p>
 				{/each}
-			{:catch}
-				<p role="status">{copy.failed}</p>
-			{/await}
+			{:else}
+				{#if selected === 'mass'}
+					<a
+						class="mass-entry ordo"
+						href={startOrdo ??
+							(parent?.startsWith('/app/' + lang + '/ordo') ? parent : '/app/' + lang + '/ordo')}
+						onclick={onclose}
+					>
+						<Icon name="lecta" size={25} />
+						<span lang="la">Ordo Missæ</span>
+						<small>{copy.order}</small>
+						<Icon name="forward" size={19} />
+					</a>
+					<a class="mass-entry" href="/app/{lang}/formularium" onclick={onclose}>
+						<Icon name="day" size={20} />
+						<span>{M[lang].dayPicker.catalogTitle}</span>
+						<Icon name="next" size={15} />
+					</a>
+				{/if}
+				{#await import('$lib/catalog')}
+					<p role="status">…</p>
+				{:then library}
+					{#each library.shelves(lang) as shelf (shelf.category)}
+						{#if sections[selected].includes(shelf.category)}
+							{#if (selected === 'prayers' || selected === 'mass') && (!desktop.current || shelf.category !== 'orationes')}
+								<h3>{shelf.label[lang]}</h3>
+							{/if}
+							{#each shelf.texts as t (t.slug)}
+								{@const path = '/' + shelf.category + '/' + t.slug}
+								<a
+									href={'/app/' + lang + path}
+									aria-current={where.path === path ? 'page' : undefined}
+									onclick={onclose}
+								>
+									<span lang="la">{t.title}</span>
+									{#if t.localizedTitle[lang] && t.localizedTitle[lang] !== t.title}<small
+											>{t.localizedTitle[lang]}</small
+										>{/if}
+								</a>
+							{/each}
+						{/if}
+					{/each}
+				{:catch}
+					<p role="status">{copy.failed}</p>
+				{/await}
+			{/if}
+		</div>
+	{/key}
+{/snippet}
+
+{#if desktop.current}
+	<dialog bind:this={panel} open aria-label={copy[selected]} class="section-panel">
+		<header>
+			<h2>{copy[selected]}</h2>
+			<button type="button" class="icon-action" aria-label={M[lang].close} onclick={onreturn}>
+				<Icon name="close" />
+			</button>
+		</header>
+		{@render listing()}
+	</dialog>
+{:else}
+	<ReaderDialog {lang} title={copy.menu} {onclose}>
+		<div class="links">
+			<Search {lang} {onclose} />
+			<a href="/app/{lang}" onclick={onclose}>{copy.home}</a>
+		</div>
+		{#if parent && parentLabel && !parent.startsWith('/app/' + lang + '/ordo') && !parent.endsWith('/formularium')}
+			<a class="parent" href={parent} lang={parentLang} onclick={onclose}>{parentLabel}</a>
 		{/if}
-	</div>
-</ReaderDialog>
+		<div class="sections">
+			{#each keys as key (key)}
+				<button type="button" aria-pressed={selected === key} onclick={() => onselect(key)}
+					>{copy[key]}</button
+				>
+			{/each}
+		</div>
+		{@render listing()}
+	</ReaderDialog>
+{/if}
 
 <style>
+	.section-panel {
+		position: fixed;
+		inset: 0 auto 0 var(--rail-width);
+		z-index: 11;
+		display: flex;
+		flex-direction: column;
+		width: min(23rem, 100vw - var(--rail-width) - 3rem);
+		height: 100dvh;
+		padding: 0;
+		margin: 0;
+		background: var(--surface);
+		color: var(--ink);
+		border: none;
+		border-right: 1px solid var(--border);
+		box-shadow: 12px 0 28px -20px rgb(0 0 0 / 28%);
+		font: 500 min(0.85rem, 16px)/1.35 var(--ui);
+	}
+	.section-panel header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex: none;
+		min-height: var(--bar-height);
+		padding: 0 10px 0 22px;
+		border-bottom: 1px solid var(--border);
+	}
+	.section-panel h2 {
+		margin: 0;
+		color: var(--ink);
+		font:
+			500 min(1.63rem, 30px)/1.1 'EB Garamond Variable',
+			Georgia,
+			serif;
+		letter-spacing: -0.02em;
+	}
+	.section-panel .listing {
+		max-height: none;
+		padding: 0.4rem 12px max(16px, env(safe-area-inset-bottom));
+	}
+	@media print {
+		.section-panel {
+			display: none;
+		}
+	}
 	.links,
 	.sections,
 	.saved-row {
@@ -196,6 +294,40 @@
 	.listing a[aria-current] {
 		background: var(--wash);
 		color: var(--rubric);
+	}
+	.listing .mass-entry {
+		grid-template-columns: 26px minmax(0, 1fr) 20px;
+		align-items: center;
+		column-gap: 13px;
+		padding: 14px 15px;
+		min-height: 56px;
+	}
+	.mass-entry :global(svg) {
+		color: var(--rubric);
+		justify-self: center;
+	}
+	.listing .ordo {
+		background: var(--word-wash);
+		color: var(--word-ink);
+		border-radius: 8px;
+		border-bottom: 0;
+		margin: 6px 0 2px;
+		padding-block: 18px;
+	}
+	.listing .ordo:hover {
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
+	.ordo :global(svg) {
+		grid-row: 1 / 3;
+	}
+	.ordo :global(svg:last-child) {
+		grid-column: 3;
+	}
+	.listing .ordo span {
+		font-size: min(1.65rem, 30px);
+	}
+	.ordo small {
+		grid-column: 2;
 	}
 	.saved-row button {
 		color: var(--accent);

@@ -183,7 +183,7 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} />
+	<PageNav {lang} current={msgs.bibliographyPageTitle} />
 
 	<main>
 		<h1 class="minor">{msgs.bibliographyPageTitle}</h1>

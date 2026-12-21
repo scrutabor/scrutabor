@@ -1305,30 +1305,24 @@
 		z-index: -1;
 	}
 
-	.token-group:has(button.word.selected)::before {
-		background: var(--wash-strong);
-	}
-
 	.token-group:has(button.word:focus-visible)::before {
 		outline: 2px solid var(--rubric);
 		outline-offset: -2px;
 	}
 
+	/* Keep one accent wash on the whole reading unit, even while a tap
+	   leaves hover active. Unselected words keep the neutral hover wash. */
+	.token-group:has(button.word.selected)::before,
 	.token.word-selected::before {
-		/* Persistent selection outranks transient hover and focus. `:where()`
-		   deliberately keeps the shared surface rule less specific: otherwise
-		   desktop hover and the sticky hover left by a phone tap dilute this
-		   strong wash back to the ordinary affordance colour. */
-		background: var(--wash-strong);
+		background: var(--word-wash);
 	}
 
-	/* On the word under analysis the gloss is the thing being read, and the
-	   strong wash is too close to the soft ink for text this size (4.0:1).
-	   Primary ink both clears AA and matches where the reader is looking.
-	   Guarded by tests/contrast.spec and the axe sweep. */
-	button.word.selected rt,
-	.token-group:has(button.word.selected) rt {
-		color: var(--ink);
+	@media screen {
+		button.word.selected,
+		button.word.selected rt,
+		button.word.selected .initial {
+			color: var(--word-ink);
+		}
 	}
 
 	/* The ring belongs to the same permanent token surface as its wash, not
@@ -1567,11 +1561,6 @@
 		.token::before,
 		.token-group::before {
 			display: none;
-		}
-
-		button.word.selected rt,
-		.token-group:has(button.word.selected) rt {
-			color: var(--ink-soft);
 		}
 
 		button.mark,

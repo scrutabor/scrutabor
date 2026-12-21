@@ -33,9 +33,13 @@ One origin, one build, two surfaces:
 
 ## Reading model
 
-- **Help slider** with three verbosity levels: bare Latin · word-by-word
-  interlinear glosses · everything, adding per-verse translations and
-  rubric narratives as quiet hairline-marked text.
+- **Today** opens with the first Mass in this edition on or after the
+  device's local date. The date opens the calendar. Ordo Missæ follows
+  the displayed date. A short prayer list sits beside recent bookmarks
+  or a selection for reflection. All sections opens the full index.
+- **Reading modes** offer Latin, bilingual text or interlinear glosses.
+  Translations sit below the Latin on a narrow screen. The settings
+  button opens text size, spacing, line numbers and appearance.
 - **Tap any word** at any level for the full three-layer analysis: the
   dictionary entry (head, senses, lemma notes), the parse rendered from
   structured morphology, and the contextual note for this sentence.

@@ -32,7 +32,7 @@
 	.page.reading .verse.marked:has(> .mark:not(.verse-number)) {
 		text-indent: calc(var(--reading) * -1.25);
 	}
-	.page.reading .mark:not(.verse-number) {
+	.page.reading .verse > .mark:not(.verse-number) {
 		width: calc(var(--reading) * 1.25);
 	}
 	.page.reading .who {

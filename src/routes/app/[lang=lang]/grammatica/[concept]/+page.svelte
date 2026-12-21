@@ -22,7 +22,12 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} parent="/app/{lang}/grammatica" parentLabel={msgs.grammarPageTitle} />
+	<PageNav
+		{lang}
+		current={concept ? pageTitle : undefined}
+		parent="/app/{lang}/grammatica"
+		parentLabel={msgs.grammarPageTitle}
+	/>
 
 	{#if !concept}
 		<main>

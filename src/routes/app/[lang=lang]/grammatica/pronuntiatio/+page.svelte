@@ -63,7 +63,12 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} parent="/app/{lang}/grammatica" parentLabel={msgs.grammarPageTitle} />
+	<PageNav
+		{lang}
+		current={pageTitle}
+		parent="/app/{lang}/grammatica"
+		parentLabel={msgs.grammarPageTitle}
+	/>
 
 	<main>
 		<h1 class="minor">{pageTitle}</h1>

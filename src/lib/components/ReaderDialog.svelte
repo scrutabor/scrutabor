@@ -15,7 +15,7 @@
 		children: Snippet;
 		footer?: Snippet;
 		onclose: () => void;
-		placement?: 'preferences' | 'library' | 'center' | 'bottom';
+		placement?: 'preferences' | 'center' | 'bottom';
 	} = $props();
 	let frame: HTMLDialogElement;
 	const heading = $props.id();
@@ -83,7 +83,7 @@
 		background: rgb(0 0 0 / 15%);
 	}
 	.preferences::backdrop {
-		background: rgb(0 0 0 / 4%);
+		background: transparent;
 	}
 	header,
 	footer {
@@ -125,12 +125,6 @@
 	}
 	.bottom {
 		margin-bottom: 1rem;
-	}
-	@media screen and (min-width: 650px) {
-		.library {
-			margin-left: calc(var(--rail-width, 0px) + 1rem);
-			max-width: calc(100% - var(--rail-width, 0px) - 2rem);
-		}
 	}
 	@media screen and (max-width: 649px) {
 		dialog {

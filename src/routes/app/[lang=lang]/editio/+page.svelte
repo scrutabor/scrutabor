@@ -13,7 +13,7 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} />
+	<PageNav {lang} current={lang === 'pl' ? 'O\u00a0wydaniu' : 'About this edition'} />
 
 	<main>
 		<h1 class="minor">{lang === 'pl' ? 'O\u00a0wydaniu' : 'About this edition'}</h1>

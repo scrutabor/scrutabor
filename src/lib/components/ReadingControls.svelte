@@ -79,6 +79,12 @@
 			font-weight: 500;
 			line-height: 1.13;
 		}
+		/* Keep Catechumenórum whole even with large type on a narrow phone. */
+		@container heading (max-width:15rem) {
+			.titles:not(.with-info) h1 {
+				font-size: 13cqi;
+			}
+		}
 		.subtitle::first-letter {
 			text-transform: uppercase;
 		}

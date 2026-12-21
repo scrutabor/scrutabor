@@ -20,9 +20,6 @@
 	import { radiogroupKeydown } from '$lib/radio-nav';
 	import { writeStored } from '$lib/storage';
 
-	// The fallback is the stored mode itself, read at init (above) — the
-	// Ordo index renders this control unbound, and every bound page passes
-	// the same initialHelp(), so there is exactly one first render.
 	let {
 		lang,
 		value = $bindable(initialHelp()),

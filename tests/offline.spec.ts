@@ -70,7 +70,7 @@ for (const lang of ['pl', 'en'] as const) {
 
 		await context.setOffline(true);
 		await page.goto(`/app/${lang}/ordinarium/credo`);
-		await expect(page.locator('h1')).toHaveText('Scrutabor');
+		await expect(page.locator('.catalog-hero .flow-title')).toHaveText('Ordo Missæ');
 		await expect(page.locator('.offline-fallback')).toHaveText(
 			lang === 'pl'
 				? 'Ta strona jest niedostępna w zapisanej kopii. Odśwież ją po odzyskaniu połączenia.'
@@ -268,6 +268,7 @@ test('walking the book after a dwell does not drag old positions along @folder',
 	// book's own home, exactly as a reader browses.
 	for (const slug of ['sanctus', 'agnus-dei']) {
 		await page.getByRole('link', { name: 'strona główna modlitewnika' }).click();
+		await page.locator('details.catalog > summary').click();
 		await page.locator(`a[href="/app/pl/ordinarium/${slug}"]`).click();
 		await expect(page.locator('.page.reading h1')).toBeVisible();
 		// A followed link opens the new page at its top; the Credo's stale

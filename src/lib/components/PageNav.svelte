@@ -12,6 +12,8 @@
 		parent?: string;
 		parentLabel?: string;
 		parentLang?: string;
+		current?: string;
+		currentLang?: string;
 		base?: string;
 		title?: string;
 		category?: string;
