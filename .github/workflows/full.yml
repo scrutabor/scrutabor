@@ -1,0 +1,52 @@
+name: full
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
+  push:
+    branches: [main, '*-gate']
+    tags: ['v*']
+    paths: &sensitive
+      - '.github/**'
+      - 'package*.json'
+      - '.nvmrc'
+      - '*config.*'
+      - 'playwright.config.ts'
+      - 'scripts/**'
+      - 'offline/**'
+      - 'src/service-worker*'
+      - 'src/lib/loaders*'
+      - 'tests/fixtures.ts'
+  pull_request:
+    paths: *sensitive
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  plan:
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/full.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.total_count')
+            if [ "$prior" -gt 0 ]; then run=false; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+  complete:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      full: true

@@ -123,7 +123,7 @@ for (const lang of ['pl', 'en'] as const) {
 	] as const) {
 		test(
 			`${lang} ${id} remains unconfirmed reference until actual omission and preserves canonical word intent @online`,
-			{ tag: '@reader' },
+			{ tag: id === 'iudica-me' ? ['@reader', '@commit'] : '@reader' },
 			async ({ page }) => {
 				await prepare(page);
 				const pattern = `**/artifacts/dismissal/${lang}.json*`;
@@ -314,43 +314,45 @@ for (const lang of ['pl', 'en'] as const) {
 		}
 	);
 
-	test(`${lang} genuine resolved ordinary, Paschal and Requiem keep their own titles and visible body states @reader`, async ({
-		page
-	}) => {
-		await prepare(page);
-		// The Paschal body names its singers for a sung Mass only; at this low Mass it names nobody.
-		for (const [date, slug, title, count, named] of [
-			['2026-04-12', 'ite-missa-est', 'Ite, missa est', 11, true],
-			['2026-04-04', 'ite-missa-est-paschale', 'Ite, missa est, allelúia, allelúia', 15, false],
-			['2026-11-02', 'ite-missa-est-defunctorum', 'Requiéscant in pace', 10, true]
-		] as const) {
-			await page.goto(`/app/${lang}/ordo/conclusio?dies=${date}`);
-			const section = part(page, 'ite-missa-est');
-			await expect(section.locator(`[id^="${slug}.w"]`)).toHaveCount(count);
-			await expect(section.locator('.part-title')).toHaveText(title);
-			await expect(section.locator('.part-title')).toHaveAttribute('lang', 'la');
-			await expect(section.locator('.part-note').first()).not.toContainText(referenceNote(lang));
-			if (named) await expect(section.locator('.who-name').first()).toBeVisible();
-			else await expect(section.locator('.who-name')).toHaveCount(0);
-			if (slug === 'ite-missa-est-defunctorum') {
-				await expect(section.locator('[id="ite-missa-est-defunctorum.w010"]')).toContainText(
-					'Amen'
-				);
-				await expect(part(page, 'benedictio').locator('.word')).toHaveCount(0);
-			} else {
-				await expect(section.locator('.part-note').first()).toContainText(
-					date === '2026-04-04'
-						? lang === 'pl'
-							? 'De Tempore'
-							: 'temporal Masses'
-						: lang === 'pl'
-							? 'zwraca się do ludu'
-							: 'turns to the people'
-				);
-				await expect(part(page, 'benedictio').locator('[id="benedictio.w001"]')).toBeVisible();
+	test(
+		`${lang} genuine resolved ordinary, Paschal and Requiem keep their own titles and visible body states @reader`,
+		{ tag: '@commit' },
+		async ({ page }) => {
+			await prepare(page);
+			// The Paschal body names its singers for a sung Mass only; at this low Mass it names nobody.
+			for (const [date, slug, title, count, named] of [
+				['2026-04-12', 'ite-missa-est', 'Ite, missa est', 11, true],
+				['2026-04-04', 'ite-missa-est-paschale', 'Ite, missa est, allelúia, allelúia', 15, false],
+				['2026-11-02', 'ite-missa-est-defunctorum', 'Requiéscant in pace', 10, true]
+			] as const) {
+				await page.goto(`/app/${lang}/ordo/conclusio?dies=${date}`);
+				const section = part(page, 'ite-missa-est');
+				await expect(section.locator(`[id^="${slug}.w"]`)).toHaveCount(count);
+				await expect(section.locator('.part-title')).toHaveText(title);
+				await expect(section.locator('.part-title')).toHaveAttribute('lang', 'la');
+				await expect(section.locator('.part-note').first()).not.toContainText(referenceNote(lang));
+				if (named) await expect(section.locator('.who-name').first()).toBeVisible();
+				else await expect(section.locator('.who-name')).toHaveCount(0);
+				if (slug === 'ite-missa-est-defunctorum') {
+					await expect(section.locator('[id="ite-missa-est-defunctorum.w010"]')).toContainText(
+						'Amen'
+					);
+					await expect(part(page, 'benedictio').locator('.word')).toHaveCount(0);
+				} else {
+					await expect(section.locator('.part-note').first()).toContainText(
+						date === '2026-04-04'
+							? lang === 'pl'
+								? 'De Tempore'
+								: 'temporal Masses'
+							: lang === 'pl'
+								? 'zwraca się do ludu'
+								: 'turns to the people'
+					);
+					await expect(part(page, 'benedictio').locator('[id="benedictio.w001"]')).toBeVisible();
+				}
 			}
 		}
-	});
+	);
 }
 
 const genericEntries = [
@@ -439,7 +441,7 @@ async function selectGuideMode(page: Page, requiem: boolean) {
 for (const lang of ['pl', 'en'] as const) {
 	test(
 		`${lang} explicit Ordinary guide survives cold hydration, held selection and real failure @online`,
-		{ tag: '@reader' },
+		{ tag: ['@reader', '@commit'] },
 		async ({ page, browser, baseURL }) => {
 			await prepare(page);
 			// The cold page is the prerendered document before any script runs. Scripting is

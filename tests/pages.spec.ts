@@ -16,95 +16,117 @@ const LANGUAGE_TITLES = {
 	en: new Map(englishManifest.texts.map((text) => [text.id.replace('.', '/'), text.title]))
 };
 
-test('the next Mass leads the start page above the two reading lists', async ({ page }) => {
-	await page.goto('/app/pl');
-	const lists = page.locator('.shortcuts section');
-	await expect(lists).toHaveCount(2);
-	for (const width of [320, 390, 768, 1024, 1280, 1920, 3840]) {
-		await page.setViewportSize({ width, height: 1000 });
-		const lead = (await page.locator('a.flow').boundingBox())!;
-		const hero = (await page.locator('.catalog-hero').boundingBox())!;
-		const primary = (await lists.first().boundingBox())!;
-		const secondary = (await lists.last().boundingBox())!;
-		expect(hero.y).toBeLessThan(120);
-		expect(lead.y + lead.height).toBeLessThanOrEqual(primary.y);
-		expect(lead.x).toBeCloseTo(primary.x, 0);
-		if (width < 650) {
-			expect(secondary.x).toBeCloseTo(primary.x, 0);
-			expect(secondary.y).toBeGreaterThan(primary.y + primary.height);
-		} else {
-			expect(secondary.x).toBeGreaterThan(primary.x + primary.width + 20);
-			expect(secondary.y).toBeCloseTo(primary.y, 0);
+test(
+	'the next Mass leads the start page above the two reading lists',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/pl');
+		const lists = page.locator('.shortcuts section');
+		await expect(lists).toHaveCount(2);
+		for (const width of [320, 390, 768, 1024, 1280, 1920, 3840]) {
+			await page.setViewportSize({ width, height: 1000 });
+			const lead = (await page.locator('a.flow').boundingBox())!;
+			const hero = (await page.locator('.catalog-hero').boundingBox())!;
+			const primary = (await lists.first().boundingBox())!;
+			const secondary = (await lists.last().boundingBox())!;
+			expect(hero.y).toBeLessThan(120);
+			expect(lead.y + lead.height).toBeLessThanOrEqual(primary.y);
+			expect(lead.x).toBeCloseTo(primary.x, 0);
+			if (width < 650) {
+				expect(secondary.x).toBeCloseTo(primary.x, 0);
+				expect(secondary.y).toBeGreaterThan(primary.y + primary.height);
+			} else {
+				expect(secondary.x).toBeGreaterThan(primary.x + primary.width + 20);
+				expect(secondary.y).toBeCloseTo(primary.y, 0);
+			}
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+				width
+			);
 		}
-		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-			width
-		);
 	}
-});
+);
 
 test.describe('the local Mass on the start page', () => {
 	test.use({ timezoneId: 'Europe/Warsaw' });
-	test('a local feast outranks the previous Sunday and an earlier visit', async ({ page }) => {
-		await page.clock.setFixedTime(new Date('2026-12-20T23:15:00Z'));
-		await page.goto('/app/en/ordo?dies=2026-12-20');
-		await page.goto('/app/en');
-		await expect(page.locator('.catalog-hero h1')).toHaveText('Saint Thomas the Apostle');
-		await expect(page.locator('.mass-date')).toContainText('21 December 2026');
-		await expect(page.locator('a.flow')).toHaveAttribute('href', '/app/en/ordo?dies=2026-12-21');
-		await page.locator('a.flow').click();
-		await expect(page).toHaveURL(atRoute('/app/en/ordo', '?dies=2026-12-21'));
-		await expect(page.locator('.choice-title')).toContainText('Saint Thomas');
-	});
-	test('the local date rolls over and a resumed page catches up', async ({ page }) => {
-		await page.clock.install({ time: new Date('2026-12-21T22:59:45Z') });
-		await page.goto('/app/en');
-		const date = page.locator('.mass-date time');
-		await expect(date).toHaveAttribute('datetime', '2026-12-21');
-		await page.clock.fastForward(20000);
-		await expect(date).toHaveAttribute('datetime', '2026-12-24');
-		await expect(page.locator('.catalog-hero h1')).toHaveText('Vigil of the Nativity of the Lord');
-		await page.clock.setSystemTime(new Date('2026-12-24T23:10:00Z'));
-		await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
-		await expect(date).toHaveAttribute('datetime', '2026-12-25');
-		await page.locator('.mass-date').click();
-		await page.locator('input[value="nativitas-domini-in-nocte"]').check();
-		await page.locator('.confirm-actions .primary').click();
-		await expect(page).toHaveURL(
-			atRoute('/app/en/ordo', '?dies=2026-12-25&missa=nativitas-domini-in-nocte')
-		);
-	});
+	test(
+		'a local feast outranks the previous Sunday and an earlier visit',
+		{ tag: '@commit' },
+		async ({ page }) => {
+			await page.clock.setFixedTime(new Date('2026-12-20T23:15:00Z'));
+			await page.goto('/app/en/ordo?dies=2026-12-20');
+			await page.goto('/app/en');
+			await expect(page.locator('.catalog-hero h1')).toHaveText('Saint Thomas the Apostle');
+			await expect(page.locator('.mass-date')).toContainText('21 December 2026');
+			await expect(page.locator('a.flow')).toHaveAttribute('href', '/app/en/ordo?dies=2026-12-21');
+			await page.locator('a.flow').click();
+			await expect(page).toHaveURL(atRoute('/app/en/ordo', '?dies=2026-12-21'));
+			await expect(page.locator('.choice-title')).toContainText('Saint Thomas');
+		}
+	);
+	test(
+		'the local date rolls over and a resumed page catches up',
+		{ tag: '@commit' },
+		async ({ page }) => {
+			await page.clock.install({ time: new Date('2026-12-21T22:59:45Z') });
+			await page.goto('/app/en');
+			const date = page.locator('.mass-date time');
+			await expect(date).toHaveAttribute('datetime', '2026-12-21');
+			await page.clock.fastForward(20000);
+			await expect(date).toHaveAttribute('datetime', '2026-12-24');
+			await expect(page.locator('.catalog-hero h1')).toHaveText(
+				'Vigil of the Nativity of the Lord'
+			);
+			await page.clock.setSystemTime(new Date('2026-12-24T23:10:00Z'));
+			await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+			await expect(date).toHaveAttribute('datetime', '2026-12-25');
+			await page.locator('.mass-date').click();
+			await page.locator('input[value="nativitas-domini-in-nocte"]').check();
+			await page.locator('.confirm-actions .primary').click();
+			await expect(page).toHaveURL(
+				atRoute('/app/en/ordo', '?dies=2026-12-25&missa=nativitas-domini-in-nocte')
+			);
+		}
+	);
 });
 
 test.describe('west of UTC', () => {
 	test.use({ timezoneId: 'America/Los_Angeles' });
-	test('the start page keeps the Vigil until local midnight', async ({ page }) => {
-		await page.clock.setFixedTime(new Date('2026-12-25T06:00:00Z'));
-		await page.goto('/app/pl');
-		await expect(page.locator('.mass-date time')).toHaveAttribute('datetime', '2026-12-24');
-		await expect(page.locator('.catalog-hero h1')).toContainText('Wigilia Narodzenia Pańskiego');
-		await page.locator('.rail-items button').nth(1).click();
-		await expect(page.locator('dialog .mass-entry.ordo')).toHaveAttribute(
-			'href',
-			'/app/pl/ordo?dies=2026-12-24'
-		);
-	});
+	test(
+		'the start page keeps the Vigil until local midnight',
+		{ tag: '@commit' },
+		async ({ page }) => {
+			await page.clock.setFixedTime(new Date('2026-12-25T06:00:00Z'));
+			await page.goto('/app/pl');
+			await expect(page.locator('.mass-date time')).toHaveAttribute('datetime', '2026-12-24');
+			await expect(page.locator('.catalog-hero h1')).toContainText('Wigilia Narodzenia Pańskiego');
+			await page.locator('.rail-items button').nth(1).click();
+			await expect(page.locator('dialog .mass-entry.ordo')).toHaveAttribute(
+				'href',
+				'/app/pl/ordo?dies=2026-12-24'
+			);
+		}
+	);
 });
 
-test('the start page opens the lists and reflects changes to saved prayers', async ({ page }) => {
-	await page.goto('/app/en');
-	await expect(page.locator('.shortcuts section').last()).toContainText('For reflection');
-	await page.locator('.shortcuts button').first().click();
-	await page.locator('dialog .listing a[href$="/ave-maria"]').click();
-	await page.locator('.book-top .save').click();
-	await page.locator('.trail .home').click();
-	const marks = page.locator('.shortcuts section').last();
-	await expect(marks).toContainText('Bookmarks');
-	await expect(marks.locator('a')).toHaveAttribute('href', '/app/en/orationes/ave-maria');
-	await marks.locator('button').click();
-	await page.locator('dialog .saved-row button').click();
-	await page.keyboard.press('Escape');
-	await expect(marks).toContainText('For reflection');
-});
+test(
+	'the start page opens the lists and reflects changes to saved prayers',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/en');
+		await expect(page.locator('.shortcuts section').last()).toContainText('For reflection');
+		await page.locator('.shortcuts button').first().click();
+		await page.locator('dialog .listing a[href$="/ave-maria"]').click();
+		await page.locator('.book-top .save').click();
+		await page.locator('.trail .home').click();
+		const marks = page.locator('.shortcuts section').last();
+		await expect(marks).toContainText('Bookmarks');
+		await expect(marks.locator('a')).toHaveAttribute('href', '/app/en/orationes/ave-maria');
+		await marks.locator('button').click();
+		await page.locator('dialog .saved-row button').click();
+		await page.keyboard.press('Escape');
+		await expect(marks).toContainText('For reflection');
+	}
+);
 
 // The frame is the book's binding: a reader leaving a prayer for the index,
 // the grammar or the bibliography must not watch the page change width. It
@@ -318,7 +340,7 @@ test('reference-page titles consistently begin with a capital letter', async ({ 
 	}
 });
 
-test('the prayer-book trail uses one stable local home', async ({ page }) => {
+test('the prayer-book trail uses one stable local home', { tag: '@commit' }, async ({ page }) => {
 	// The corner held ONE link, the way back — so the grammar pages, whose
 	// way back is their own index, relabelled it, and on those pages the
 	// book appeared to have been renamed "gramatyka" (owner, 2026-08-07).
@@ -357,40 +379,48 @@ test('the prayer-book trail uses one stable local home', async ({ page }) => {
 	await expect(page).toHaveURL(atRoute('/app/pl/ordo'));
 });
 
-test('the home control keeps its place and centres every crumb', async ({ page }) => {
-	const box = async (selector: string) => {
-		const rect = await page.locator(selector).boundingBox();
-		expect(rect).not.toBeNull();
-		return rect!;
-	};
-	const centre = (rect: { y: number; height: number }) => rect.y + rect.height / 2;
+test(
+	'the home control keeps its place and centres every crumb',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		const box = async (selector: string) => {
+			const rect = await page.locator(selector).boundingBox();
+			expect(rect).not.toBeNull();
+			return rect!;
+		};
+		const centre = (rect: { y: number; height: number }) => rect.y + rect.height / 2;
 
-	await page.goto('/app/pl/orationes/gloria-patri');
-	const plainHome = await box('nav .trail a.home');
+		await page.goto('/app/pl/orationes/gloria-patri');
+		const plainHome = await box('nav .trail a.home');
 
-	for (const url of ['/app/pl/grammatica/nominativus', '/app/pl/ordo/offertorium']) {
-		await page.goto(url);
-		const home = await box('nav .trail a.home');
-		const separator = await box('nav .trail .sep');
-		const parent = await box('nav .trail li a:not(.home)');
-		const current = await box('nav .trail [aria-current=page]');
-		expect(Math.abs(centre(current) - centre(home))).toBeLessThan(1);
+		for (const url of ['/app/pl/grammatica/nominativus', '/app/pl/ordo/offertorium']) {
+			await page.goto(url);
+			const home = await box('nav .trail a.home');
+			const separator = await box('nav .trail .sep');
+			const parent = await box('nav .trail li a:not(.home)');
+			const current = await box('nav .trail [aria-current=page]');
+			expect(Math.abs(centre(current) - centre(home))).toBeLessThan(1);
 
-		expect(home.x).toBeCloseTo(plainHome.x, 1);
-		expect(home.y).toBeCloseTo(plainHome.y, 1);
-		expect(Math.abs(centre(separator) - centre(home))).toBeLessThan(1);
-		expect(Math.abs(centre(parent) - centre(home))).toBeLessThan(1);
+			expect(home.x).toBeCloseTo(plainHome.x, 1);
+			expect(home.y).toBeCloseTo(plainHome.y, 1);
+			expect(Math.abs(centre(separator) - centre(home))).toBeLessThan(1);
+			expect(Math.abs(centre(parent) - centre(home))).toBeLessThan(1);
+		}
 	}
-});
+);
 
-test('the home control opens the catalogue in every edition', async ({ page }) => {
-	await page.goto('/app/pl/lemma?l=scrutor');
-	const home = page.locator('nav .trail a.home');
-	await expect(home).toHaveAttribute('href', '/app/pl');
-	await home.click();
-	await expect(page).toHaveURL(atRoute('/app/pl'));
-	await expect(page.locator('.flow-title')).toHaveText('Ordo Missæ');
-});
+test(
+	'the home control opens the catalogue in every edition',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/pl/lemma?l=scrutor');
+		const home = page.locator('nav .trail a.home');
+		await expect(home).toHaveAttribute('href', '/app/pl');
+		await home.click();
+		await expect(page).toHaveURL(atRoute('/app/pl'));
+		await expect(page.locator('.flow-title')).toHaveText('Ordo Missæ');
+	}
+);
 
 test('the downloaded copy is dressed before its script runs @folder', async ({
 	browser

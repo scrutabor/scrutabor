@@ -1,10 +1,5 @@
-// Deployment gate: refuse to build for production unless this commit's
-// CI concluded green. CI marks each green main commit with a ref
-// (refs/ci-green/<sha>, pushed by the workflow's last step); this gate
-// polls for that ref over git's smart-HTTP protocol, which - unlike
-// the REST API - is not rate-limited on the shared build IP pool.
-// A commit whose CI failed never gets the ref, so the gate times out
-// and the build fails: fail-closed by design.
+// Only staging can use the shorter commit checks. Production always requires
+// the complete suite for the exact object being deployed.
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
@@ -19,9 +14,24 @@ const POLL_MS = 20 * 1000;
  * build". The other CF_PAGES_* variables are the witnesses that it is one.
  */
 export function decide(env = process.env) {
-	if (env.CF_PAGES_COMMIT_SHA) return { mode: 'gate', sha: env.CF_PAGES_COMMIT_SHA };
-	if (env.CF_PAGES || env.CF_PAGES_BRANCH || env.CF_PAGES_URL) return { mode: 'fail' };
-	return { mode: 'skip' };
+	if (!Object.keys(env).some((name) => name.startsWith('CF_PAGES'))) return { mode: 'skip' };
+	const sha = env.CF_PAGES_COMMIT_SHA;
+	const branch = env.CF_PAGES_BRANCH;
+	if (!sha || !/^[0-9a-f]{40}$/.test(sha) || !['staging', 'release'].includes(branch)) {
+		return { mode: 'fail' };
+	}
+	const refs = [`refs/ci-green/${sha}`];
+	if (branch === 'staging') refs.push(`refs/ci-stage/${sha}`);
+	return { mode: 'gate', sha, refs };
+}
+
+export function verified(decision, output) {
+	return (
+		decision.mode === 'gate' &&
+		output
+			.split(/\r?\n/)
+			.some((line) => decision.refs.some((ref) => line === decision.sha + '\t' + ref))
+	);
 }
 
 // The gate runs only as the entry script — decide() is imported by its
@@ -37,7 +47,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	}
 	if (decision.mode === 'fail') {
 		console.error(
-			'ci-gate: a Pages environment with no CF_PAGES_COMMIT_SHA - there is no commit to verify, failing closed'
+			'ci-gate: a Pages environment without an exact commit and recognized branch - there is no commit to verify, failing closed'
 		);
 		process.exit(1);
 	}
@@ -47,24 +57,24 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	for (;;) {
 		let out = '';
 		try {
-			out = execFileSync('git', ['ls-remote', REPO_URL, `refs/ci-green/${sha}`], {
+			out = execFileSync('git', ['ls-remote', REPO_URL, ...decision.refs], {
 				encoding: 'utf8',
 				timeout: 30_000
 			});
 		} catch {
 			// transient network/remote failure - retry until the deadline
 		}
-		if (out.includes(`refs/ci-green/${sha}`)) {
-			console.log(`ci-gate: ci-green ref present for ${sha}`);
+		if (verified(decision, out)) {
+			console.log(`ci-gate: verified ref present for ${sha}`);
 			process.exit(0);
 		}
 		if (Date.now() - started > TIMEOUT_MS) {
 			console.error(
-				`ci-gate: no ci-green ref for ${sha} within ${TIMEOUT_MS / 60000} min - failing closed`
+				`ci-gate: no verified ref for ${sha} within ${TIMEOUT_MS / 60000} min - failing closed`
 			);
 			process.exit(1);
 		}
-		console.log('ci-gate: waiting for the ci-green ref...');
+		console.log('ci-gate: waiting for a verified ref...');
 		await new Promise((resolve) => setTimeout(resolve, POLL_MS));
 	}
 }

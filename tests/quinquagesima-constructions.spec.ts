@@ -87,51 +87,62 @@ const cases = [
 ] as const;
 
 for (const [language, part, first, lemmata, gloss] of cases) {
-	test(`${language} Quinquagesima ${part} ${first} retains its construction @reader`, async ({
-		page
-	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
-		const members = lemmata.split(' ').map((lemma, offset) => {
-			const cardId = `w${String(first + offset).padStart(3, '0')}`;
-			return { id: `${day}-${part}.${cardId}`, cardId, href: `/app/${language}/lemma?l=${lemma}` };
-		});
-		for (const width of [320, 1280]) {
-			for (const theme of ['light', 'dark'] as const) {
-				await page.setViewportSize({ width, height: 900 });
-				await page.goto(`/app/${language}/formularium/${day}`);
-				await setHelp(page, 1);
-				await setTheme(page, theme);
-				if (language === 'en' && part === 'introitus' && first === 63) {
-					await expect(page.locator(`[id="${day}-introitus.w060"] rt`)).toHaveText('is now');
+	test(
+		`${language} Quinquagesima ${part} ${first} retains its construction @reader`,
+		(language === 'pl' && part === 'epistola' && first === 8) ||
+			(language === 'en' && part === 'collecta' && first === 8)
+			? { tag: '@commit' }
+			: {},
+		async ({ page }) => {
+			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			const members = lemmata.split(' ').map((lemma, offset) => {
+				const cardId = `w${String(first + offset).padStart(3, '0')}`;
+				return {
+					id: `${day}-${part}.${cardId}`,
+					cardId,
+					href: `/app/${language}/lemma?l=${lemma}`
+				};
+			});
+			for (const width of [320, 1280]) {
+				for (const theme of ['light', 'dark'] as const) {
+					await page.setViewportSize({ width, height: 900 });
+					await page.goto(`/app/${language}/formularium/${day}`);
+					await setHelp(page, 1);
+					await setTheme(page, theme);
+					if (language === 'en' && part === 'introitus' && first === 63) {
+						await expect(page.locator(`[id="${day}-introitus.w060"] rt`)).toHaveText('is now');
+					}
+					await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');
+					expect(await page.evaluate(() => document.documentElement.style.fontSize)).toBe('140%');
+					const group = page
+						.locator('.token-group')
+						.filter({ has: page.locator(`[id="${members[0].id}"]`) });
+					await expectSharedGloss(page, group, members.length, gloss, members, {
+						neighborInk: true
+					});
+					const [geometry] = await group.evaluate(interlinearGeometry);
+					expect(geometry.sourceClipping).toEqual([]);
+					expect(geometry.captionClipping).toEqual([]);
+					expect(geometry.clearance).toBeGreaterThanOrEqual(0);
+					expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(
+						0
+					);
 				}
-				await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');
-				expect(await page.evaluate(() => document.documentElement.style.fontSize)).toBe('140%');
-				const group = page
-					.locator('.token-group')
-					.filter({ has: page.locator(`[id="${members[0].id}"]`) });
-				await expectSharedGloss(page, group, members.length, gloss, members, { neighborInk: true });
-				const [geometry] = await group.evaluate(interlinearGeometry);
-				expect(geometry.sourceClipping).toEqual([]);
-				expect(geometry.captionClipping).toEqual([]);
-				expect(geometry.clearance).toBeGreaterThanOrEqual(0);
-				expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(
-					0
-				);
 			}
+			await page.setViewportSize({ width: 794, height: 1123 });
+			await page.emulateMedia({ media: 'print' });
+			const group = page
+				.locator('.token-group')
+				.filter({ has: page.locator(`[id="${members[0].id}"]`) });
+			await expect(group.locator('rt')).toBeVisible();
+			await expect(group.locator('rt')).toHaveText(gloss);
+			await expect(group.locator('.token')).toHaveCount(members.length);
+			const [geometry] = await group.evaluate(interlinearGeometry);
+			expect(geometry.sourceClipping).toEqual([]);
+			expect(geometry.captionClipping).toEqual([]);
+			expect(geometry.clearance).toBeGreaterThanOrEqual(0);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+			await page.emulateMedia({ media: 'screen' });
 		}
-		await page.setViewportSize({ width: 794, height: 1123 });
-		await page.emulateMedia({ media: 'print' });
-		const group = page
-			.locator('.token-group')
-			.filter({ has: page.locator(`[id="${members[0].id}"]`) });
-		await expect(group.locator('rt')).toBeVisible();
-		await expect(group.locator('rt')).toHaveText(gloss);
-		await expect(group.locator('.token')).toHaveCount(members.length);
-		const [geometry] = await group.evaluate(interlinearGeometry);
-		expect(geometry.sourceClipping).toEqual([]);
-		expect(geometry.captionClipping).toEqual([]);
-		expect(geometry.clearance).toBeGreaterThanOrEqual(0);
-		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-		await page.emulateMedia({ media: 'screen' });
-	});
+	);
 }

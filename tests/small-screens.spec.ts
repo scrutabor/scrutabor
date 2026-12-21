@@ -72,41 +72,45 @@ for (const size of SIZES) {
 	});
 }
 
-test('every menu opens onto the screen, not off the edge of it', async ({ page }) => {
-	// A list hung off the END of its pill, which is right until the nav
-	// wraps and the pill is near the left edge — measured at -93px, its
-	// first letters cut off. Left-anchoring only moves the problem to the
-	// last pill, so the list is placed against the viewport. Document
-	// overflow does not catch this: content clipped off the LEFT edge does
-	// not extend scrollWidth, which is why the sweep above ran clean while
-	// the language menu was visibly cut in half.
-	const damage: string[] = [];
-	for (const size of SIZES) {
-		await page.goto('/app/pl/ordo');
-		await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
-		for (const width of [...WIDTHS, 1200]) {
-			await page.setViewportSize({ width, height: 760 });
-			// same as above: the size is already stored, so this is one load
-			// and the fixture's goto has waited for it
+test(
+	'every menu opens onto the screen, not off the edge of it',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		// A list hung off the END of its pill, which is right until the nav
+		// wraps and the pill is near the left edge — measured at -93px, its
+		// first letters cut off. Left-anchoring only moves the problem to the
+		// last pill, so the list is placed against the viewport. Document
+		// overflow does not catch this: content clipped off the LEFT edge does
+		// not extend scrollWidth, which is why the sweep above ran clean while
+		// the language menu was visibly cut in half.
+		const damage: string[] = [];
+		for (const size of SIZES) {
 			await page.goto('/app/pl/ordo');
-			for (const name of ['wybór języka', 'Ustawienia czytania']) {
-				await page.getByRole('button', { name: new RegExp(name) }).click();
-				const box = await page.evaluate(() => {
-					const r = document
-						.querySelector('dialog.preferences[open], .menu ul')!
-						.getBoundingClientRect();
-					return { left: r.left, right: r.right, vw: document.documentElement.clientWidth };
-				});
-				if (box.left < -0.5 || box.right > box.vw + 0.5)
-					damage.push(
-						`${name} at ${width}px/${size}: ${Math.round(box.left)}…${Math.round(box.right)} of ${box.vw}`
-					);
-				await page.keyboard.press('Escape');
+			await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
+			for (const width of [...WIDTHS, 1200]) {
+				await page.setViewportSize({ width, height: 760 });
+				// same as above: the size is already stored, so this is one load
+				// and the fixture's goto has waited for it
+				await page.goto('/app/pl/ordo');
+				for (const name of ['wybór języka', 'Ustawienia czytania']) {
+					await page.getByRole('button', { name: new RegExp(name) }).click();
+					const box = await page.evaluate(() => {
+						const r = document
+							.querySelector('dialog.preferences[open], .menu ul')!
+							.getBoundingClientRect();
+						return { left: r.left, right: r.right, vw: document.documentElement.clientWidth };
+					});
+					if (box.left < -0.5 || box.right > box.vw + 0.5)
+						damage.push(
+							`${name} at ${width}px/${size}: ${Math.round(box.left)}…${Math.round(box.right)} of ${box.vw}`
+						);
+					await page.keyboard.press('Escape');
+				}
 			}
 		}
+		expect(damage, `a menu opened off the screen:\n  ${damage.join('\n  ')}`).toEqual([]);
 	}
-	expect(damage, `a menu opened off the screen:\n  ${damage.join('\n  ')}`).toEqual([]);
-});
+);
 
 test('search results and their longest familiar titles stay inside a phone', async ({ page }) => {
 	const damage: string[] = [];
@@ -136,107 +140,119 @@ test('search results and their longest familiar titles stay inside a phone', asy
 	expect(damage, `search runs off the phone:\n  ${damage.join('\n  ')}`).toEqual([]);
 });
 
-test('a wide screen keeps every control in its unstacked form', async ({ page }) => {
-	// The other half of the sweep, and the half that was missing. Three
-	// controls now rearrange themselves when the room runs out, and a
-	// rearrangement that fires when it should not is just as wrong as one
-	// that does not fire when it should — `container-type: inline-size`
-	// applies `contain: inline-size`, so a control sized BY its contents
-	// collapses to nothing and every container query matches. That shipped:
-	// the parts control stacked on an 1800px screen.
-	for (const [width, size] of [
-		[1800, 'normal'],
-		[1200, 'largest'],
-		[1024, 'larger']
-	] as const) {
-		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/app/pl/ordo/praeparatio');
-		await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
-		await page.reload();
-		await settled(page);
-		const shape = await page.evaluate(() => {
-			const rows = (sel: string) =>
-				new Set(
-					[...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().top))
-				).size;
-			return {
-				partRows: rows('.mass-tools .picker-trigger'),
-				labelLines: document.querySelector('.picker .picker-trigger')!.getClientRects().length,
-				modeRows: rows('.help .option')
-			};
-		});
-		const at = `${width}px/${size}`;
-		expect(shape.partRows, `${at}: the parts control stacked with room to spare`).toBe(1);
-		expect(shape.labelLines, `${at}: its label wrapped with room to spare`).toBe(1);
-		expect(shape.modeRows, `${at}: the mode words wrapped with room to spare`).toBe(1);
-	}
+test(
+	'a wide screen keeps every control in its unstacked form',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		// The other half of the sweep, and the half that was missing. Three
+		// controls now rearrange themselves when the room runs out, and a
+		// rearrangement that fires when it should not is just as wrong as one
+		// that does not fire when it should — `container-type: inline-size`
+		// applies `contain: inline-size`, so a control sized BY its contents
+		// collapses to nothing and every container query matches. That shipped:
+		// the parts control stacked on an 1800px screen.
+		for (const [width, size] of [
+			[1800, 'normal'],
+			[1200, 'largest'],
+			[1024, 'larger']
+		] as const) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/app/pl/ordo/praeparatio');
+			await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
+			await page.reload();
+			await settled(page);
+			const shape = await page.evaluate(() => {
+				const rows = (sel: string) =>
+					new Set(
+						[...document.querySelectorAll(sel)].map((e) =>
+							Math.round(e.getBoundingClientRect().top)
+						)
+					).size;
+				return {
+					partRows: rows('.mass-tools .picker-trigger'),
+					labelLines: document.querySelector('.picker .picker-trigger')!.getClientRects().length,
+					modeRows: rows('.help .option')
+				};
+			});
+			const at = `${width}px/${size}`;
+			expect(shape.partRows, `${at}: the parts control stacked with room to spare`).toBe(1);
+			expect(shape.labelLines, `${at}: its label wrapped with room to spare`).toBe(1);
+			expect(shape.modeRows, `${at}: the mode words wrapped with room to spare`).toBe(1);
+		}
 
-	// The index uses the same desktop pickers as the movement.
-	await page.setViewportSize({ width: 1200, height: 900 });
-	await page.goto('/app/pl/ordo');
-	const top = await page
-		.locator('.picker-trigger:visible')
-		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
-	expect(top).toHaveLength(2);
-	expect(top[0]).toBeCloseTo(top[1], 0);
-});
-test('on a phone the three reading modes fit on one row below the title', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/app/pl/orationes/ave-maria');
-	const rects = await page
-		.locator('.help .option')
-		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()));
-	expect(rects).toHaveLength(3);
-	for (const [i, r] of rects.entries()) {
-		expect(r.top).toBe(rects[0].top);
-		expect(r.height).toBeGreaterThanOrEqual(44);
-		if (i > 0) expect(r.left).toBeGreaterThan(rects[i - 1].right);
+		// The index uses the same desktop pickers as the movement.
+		await page.setViewportSize({ width: 1200, height: 900 });
+		await page.goto('/app/pl/ordo');
+		const top = await page
+			.locator('.picker-trigger:visible')
+			.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+		expect(top).toHaveLength(2);
+		expect(top[0]).toBeCloseTo(top[1], 0);
 	}
-});
+);
+test(
+	'on a phone the three reading modes fit on one row below the title',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/app/pl/orationes/ave-maria');
+		const rects = await page
+			.locator('.help .option')
+			.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()));
+		expect(rects).toHaveLength(3);
+		for (const [i, r] of rects.entries()) {
+			expect(r.top).toBe(rects[0].top);
+			expect(r.height).toBeGreaterThanOrEqual(44);
+			if (i > 0) expect(r.left).toBeGreaterThan(rects[i - 1].right);
+		}
+	}
+);
 
-test('each Mass option stays within its slot and changing roles keeps the menu aligned', async ({
-	page
-}) => {
-	for (const [width, size] of [
-		[1280, 'normal'],
-		[390, 'largest']
-	] as const) {
-		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/app/pl/ordo/praeparatio');
-		await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
-		await page.reload();
-		await settled(page);
-		const opener = page.locator(
-			width === 390 ? '.mass-settings' : '.picker[data-kind=role] .picker-trigger'
-		);
-		await opener.click();
-		const options = page.locator('.picker[data-kind=role] .option:visible');
-		await expect(options).toHaveCount(3);
-		const slots = () =>
-			options.evaluateAll((nodes) =>
-				nodes.map((node) => {
-					const button = node.getBoundingClientRect();
-					const label = node.querySelector('.real')!.getBoundingClientRect();
-					return {
-						inside:
-							label.left >= button.left - 0.5 &&
-							label.right <= button.right + 0.5 &&
-							label.bottom <= button.bottom + 0.5,
-						width: button.width,
-						x: button.x
-					};
-				})
+test(
+	'each Mass option stays within its slot and changing roles keeps the menu aligned',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		for (const [width, size] of [
+			[1280, 'normal'],
+			[390, 'largest']
+		] as const) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/app/pl/ordo/praeparatio');
+			await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
+			await page.reload();
+			await settled(page);
+			const opener = page.locator(
+				width === 390 ? '.mass-settings' : '.picker[data-kind=role] .picker-trigger'
 			);
-		const before = await slots();
-		expect(before.every((slot) => slot.inside)).toBe(true);
-		await options.last().click();
-		if (width !== 390) await opener.click();
-		const after = await slots();
-		expect(after.every((slot) => slot.inside)).toBe(true);
-		expect(after.map((slot) => slot.width)).toEqual(before.map((slot) => slot.width));
-		if (width === 390) expect(after.map((slot) => slot.x)).toEqual(before.map((slot) => slot.x));
+			await opener.click();
+			const options = page.locator('.picker[data-kind=role] .option:visible');
+			await expect(options).toHaveCount(3);
+			const slots = () =>
+				options.evaluateAll((nodes) =>
+					nodes.map((node) => {
+						const button = node.getBoundingClientRect();
+						const label = node.querySelector('.real')!.getBoundingClientRect();
+						return {
+							inside:
+								label.left >= button.left - 0.5 &&
+								label.right <= button.right + 0.5 &&
+								label.bottom <= button.bottom + 0.5,
+							width: button.width,
+							x: button.x
+						};
+					})
+				);
+			const before = await slots();
+			expect(before.every((slot) => slot.inside)).toBe(true);
+			await options.last().click();
+			if (width !== 390) await opener.click();
+			const after = await slots();
+			expect(after.every((slot) => slot.inside)).toBe(true);
+			expect(after.map((slot) => slot.width)).toEqual(before.map((slot) => slot.width));
+			if (width === 390) expect(after.map((slot) => slot.x)).toEqual(before.map((slot) => slot.x));
+		}
 	}
-});
+);
 
 test('a heading stands across the list it names, not beside the first of it', async ({ page }) => {
 	// The lists that stand in two columns above 85rem hold their own

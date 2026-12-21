@@ -142,6 +142,7 @@ export default defineConfig({
 		{
 			name: 'reader-webkit',
 			testMatch: [
+				'static-host.spec.ts',
 				'commemoration-entry-navigation.spec.ts',
 				'triduum-ordinary.spec.ts',
 				'pager-layout.spec.ts',

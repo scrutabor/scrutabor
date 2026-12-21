@@ -6,6 +6,11 @@ on:
     # branch, let CI prove it, fast-forward main.
     branches: [main, '*-gate']
   pull_request:
+  workflow_call:
+    inputs:
+      full:
+        type: boolean
+        required: true
 
 permissions:
   contents: read
@@ -48,8 +53,12 @@ jobs:
 
   build-artifacts:
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.inventory.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -59,10 +68,27 @@ jobs:
       # A tarball avoids making the artifact service enumerate thousands of
       # prerendered pages and compresses their repeated markup efficiently.
       - run: npm run build:offline
+      - id: inventory
+        name: plan browser coverage
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          COMPLETE: ${{ inputs.full || false }}
+        run: |
+          if [ "$COMPLETE" = true ]; then
+            node scripts/reader-checks.mjs plan --full
+          else
+            base="$BEFORE"
+            if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ]; then
+              base=$(git rev-parse origin/main)
+            elif ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              git fetch --no-tags origin "$base"
+            fi
+            node scripts/reader-checks.mjs plan "$base"
+          fi
       # SvelteKit's preview server reads its generated server manifest even
       # for an adapter-static build; carry that small control plane beside
       # the two public artifacts so a clean shard can serve `build/`.
-      - run: tar -czf e2e-build.tgz .svelte-kit/output build build-offline
+      - run: tar -czf e2e-build.tgz .svelte-kit/output build build-offline playwright-report/plan.json
       - uses: actions/upload-artifact@v7
         with:
           name: e2e-build
@@ -81,34 +107,7 @@ jobs:
       options: --init --ipc=host
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { name: hosted-1, project: hosted, shard: '1/2', no_server: '0' }
-          - { name: hosted-2, project: hosted, shard: '2/2', no_server: '0' }
-          - { name: offline-1, project: offline, shard: '1/2', no_server: '1' }
-          - { name: offline-2, project: offline, shard: '2/2', no_server: '1' }
-          # The deployed tree served with the static host's own rules: history
-          # traversal, redirects and the worker's whole-book promise are proven
-          # against build/ alone, which preview cannot do.
-          - { name: static-host, project: static-host, shard: '1/1', no_server: '0' }
-          - {
-              name: reader-firefox,
-              project: reader-firefox,
-              browser: firefox,
-              shard: '1/1',
-              no_server: '0'
-            }
-          - {
-              name: reader-webkit,
-              project: reader-webkit,
-              browser: webkit,
-              shard: '1/1',
-              no_server: '0'
-            }
-          - { name: sweep-1, project: hosted-sweep, shard: '1/4', no_server: '0' }
-          - { name: sweep-2, project: hosted-sweep, shard: '2/4', no_server: '0' }
-          - { name: sweep-3, project: hosted-sweep, shard: '3/4', no_server: '0' }
-          - { name: sweep-4, project: hosted-sweep, shard: '4/4', no_server: '0' }
+      matrix: ${{ fromJSON(needs.build-artifacts.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -135,7 +134,7 @@ jobs:
           npm --version
           npx playwright --version
           sha256sum package-lock.json
-          printf 'revision=%s project=%s shard=%s\n' "$GITHUB_SHA" '${{ matrix.project }}' '${{ matrix.shard }}'
+          printf 'revision=%s project=%s group=%s\n' "$GITHUB_SHA" '${{ matrix.project }}' '${{ matrix.name }}'
           printf 'uid=%s home=%s browser_path=%s\n' "$(id -u)" "$HOME" "$PLAYWRIGHT_BROWSERS_PATH"
           fc-list | LC_ALL=C sort | sha256sum
           fc-match serif
@@ -144,22 +143,19 @@ jobs:
           name: e2e-build
       - run: tar -xzf e2e-build.tgz
       - name: install PDF text extraction
-        if: ${{ !matrix.browser }}
+        if: ${{ !startsWith(matrix.project, 'reader-') }}
         run: |
           apt-get update
           apt-get install --yes --no-install-recommends poppler-utils
           pdftotext -v
-      - run: npx playwright test --project=${{ matrix.project }} --no-deps --shard=${{ matrix.shard }}
-        env:
-          SCRUTABOR_E2E_PREBUILT: '1'
-          SCRUTABOR_E2E_NO_SERVER: ${{ matrix.no_server }}
+      - run: node scripts/reader-checks.mjs run "${{ matrix.name }}"
       - name: publish browser timings
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: e2e-timings-${{ matrix.name }}
           path: playwright-report/timings.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 3
       # A failed shard keeps its own evidence (error contexts, traces and any
       # report) under its matrix name, so the page state is not lost with it.
@@ -175,11 +171,17 @@ jobs:
 
   green:
     needs: [quality, build-artifacts, e2e]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || endsWith(github.ref, '-gate'))
+    if: github.event_name != 'pull_request' && github.ref_type == 'branch' && (github.ref == 'refs/heads/main' || endsWith(github.ref, '-gate'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      # The deployment gate reads this exact-SHA ref over git smart-HTTP.
-      - run: git push origin "HEAD:refs/ci-green/${GITHUB_SHA}"
+      # Only a complete run can qualify a production build.
+      - name: record the verified revision
+        env:
+          COMPLETE: ${{ inputs.full || false }}
+        run: |
+          ref=ci-stage
+          if [ "$COMPLETE" = true ]; then ref=ci-green; fi
+          git push origin "HEAD:refs/$ref/$GITHUB_SHA"

@@ -915,27 +915,35 @@ test('a verse reserves the space its raised initial paints', async ({ page }) =>
 	expect(m.plainReserves, 'a verse without an initial reserves nothing').toBe(0);
 });
 
-test('a translation is attached to its verse without touching it', async ({ page }) => {
-	// The stacked przekład, on a text with rubrics between the verses.
-	// Both bounds matter: too little air and it touches, too much and it
-	// stops belonging to the verse above, which is the one thing its
-	// position has to say. The viewport is pinned narrow — wide, przekład
-	// becomes the columns, whose alignment has its own test.
-	await page.setViewportSize({ width: 540, height: 1200 });
-	await page.goto('/app/pl/ordinarium/confiteor');
-	await setHelp(page, 2);
-	const { translations } = await inkGaps(page);
+test(
+	'a translation is attached to its verse without touching it',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		// The stacked przekład, on a text with rubrics between the verses.
+		// Both bounds matter: too little air and it touches, too much and it
+		// stops belonging to the verse above, which is the one thing its
+		// position has to say. The viewport is pinned narrow — wide, przekład
+		// becomes the columns, whose alignment has its own test.
+		await page.setViewportSize({ width: 540, height: 1200 });
+		await page.goto('/app/pl/ordinarium/confiteor');
+		await setHelp(page, 2);
+		const { translations } = await inkGaps(page);
 
-	expect(translations.length, 'the text has translations between verses').toBeGreaterThan(0);
-	for (const g of translations) {
-		expect(g.above, `"${g.txt}" touches its verse (${Math.round(g.above)}px)`).toBeGreaterThan(10);
-		expect(g.above, `"${g.txt}" drifts from its verse (${Math.round(g.above)}px)`).toBeLessThan(26);
-		expect(
-			g.below / g.above,
-			`"${g.txt}" is nearer its own verse (${Math.round(g.above)} above, ${Math.round(g.below)} below)`
-		).toBeGreaterThan(1.5);
+		expect(translations.length, 'the text has translations between verses').toBeGreaterThan(0);
+		for (const g of translations) {
+			expect(g.above, `"${g.txt}" touches its verse (${Math.round(g.above)}px)`).toBeGreaterThan(
+				10
+			);
+			expect(g.above, `"${g.txt}" drifts from its verse (${Math.round(g.above)}px)`).toBeLessThan(
+				26
+			);
+			expect(
+				g.below / g.above,
+				`"${g.txt}" is nearer its own verse (${Math.round(g.above)} above, ${Math.round(g.below)} below)`
+			).toBeGreaterThan(1.5);
+		}
 	}
-});
+);
 
 test('a speaker label belongs to the verse below it', async ({ page }) => {
 	// The label names the verse UNDER it, and has to look like it does.

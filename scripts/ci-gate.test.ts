@@ -5,7 +5,7 @@
 // misconfiguration) must FAIL, not pass as "not a Pages build".
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { decide } from './ci-gate.mjs';
+import { decide, verified } from './ci-gate.mjs';
 
 // The env a subprocess run needs, with every CF_PAGES_* variable cleared
 // first so the machine running the tests cannot leak one in.
@@ -31,8 +31,26 @@ describe('when the gate gates', () => {
 		expect(decide({}).mode).toBe('skip');
 	});
 
-	it('gates on the commit when Pages provides one', () => {
-		expect(decide({ CF_PAGES_COMMIT_SHA: 'abc123' })).toEqual({ mode: 'gate', sha: 'abc123' });
+	const sha = 'a'.repeat(40);
+	const stage = sha + '\trefs/ci-stage/' + sha;
+	const full = sha + '\trefs/ci-green/' + sha;
+	const forBranch = (branch: string) =>
+		decide({ CF_PAGES_COMMIT_SHA: sha, CF_PAGES_BRANCH: branch });
+
+	it('accepts a commit check only on staging', () => {
+		expect(verified(forBranch('staging'), stage)).toBe(true);
+		expect(verified(forBranch('release'), stage)).toBe(false);
+		expect(verified(forBranch('staging'), full)).toBe(true);
+		expect(verified(forBranch('release'), full)).toBe(true);
+	});
+
+	it('requires the exact object, ref and branch', () => {
+		expect(verified(forBranch('release'), full.replace(/^a/, 'b'))).toBe(false);
+		expect(verified(forBranch('staging'), stage + '0')).toBe(false);
+		expect(verified(forBranch('release'), '')).toBe(false);
+		expect(forBranch('preview').mode).toBe('fail');
+		expect(decide({ CF_PAGES_COMMIT_SHA: sha }).mode).toBe('fail');
+		expect(decide({ CF_PAGES_BRANCH: 'staging', CF_PAGES_COMMIT_SHA: 'abc123' }).mode).toBe('fail');
 	});
 
 	it('fails closed on a Pages environment with no commit to verify', () => {

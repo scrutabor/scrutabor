@@ -128,16 +128,18 @@ for (const language of ['pl', 'en'] as const) {
 		await expect(section.locator('.when')).toHaveText(when[language].introit);
 	});
 
-	test(`@reader ${language} Iudica condition appears on the dated preparation page`, async ({
-		page
-	}) => {
-		await page.goto(`/app/${language}/ordo/praeparatio?dies=2026-03-22`);
-		const section = page
-			.locator('section.part')
-			.filter({ has: page.locator('a.part-title[href$="/ordinarium/iudica-me"]') });
-		await expect(section.locator('.when')).toHaveText(when[language].iudica);
-		// This tests guidance, not a claim that the date already removes the psalm.
-	});
+	test(
+		`@reader ${language} Iudica condition appears on the dated preparation page`,
+		{ tag: '@commit' },
+		async ({ page }) => {
+			await page.goto(`/app/${language}/ordo/praeparatio?dies=2026-03-22`);
+			const section = page
+				.locator('section.part')
+				.filter({ has: page.locator('a.part-title[href$="/ordinarium/iudica-me"]') });
+			await expect(section.locator('.when')).toHaveText(when[language].iudica);
+			// This tests guidance, not a claim that the date already removes the psalm.
+		}
+	);
 
 	test(`@reader ${language} Palm note is qualified while the actual proper stays without Gloria Patri`, async ({
 		page
@@ -197,23 +199,25 @@ for (const language of ['pl', 'en'] as const) {
 		).toBeVisible();
 	});
 
-	test(`@reader ${language} Vigil has no Introit body or generic condition, and its contextual note is exact`, async ({
-		page
-	}) => {
-		await page.goto(`/app/${language}/ordo/catechumenorum?dies=2026-04-04`);
-		await expect(page.locator('[id="vigilia-paschalis-collecta.w001"]')).toBeVisible();
-		const section = page
-			.locator('section.part')
-			.filter({ has: page.locator('.part-title', { hasText: /^Intróitus$/ }) });
-		await expect(section).toHaveCount(1);
-		await expect(section.locator('.part-note')).toHaveText(
-			language === 'pl'
-				? 'W Wigilię Paschalną nie ma antyfony Introitu ani jej wersetu psalmu i Gloria Patri.'
-				: 'At the Easter Vigil, there is no Introit antiphon, psalm verse, or Gloria Patri.'
-		);
-		await expect(section.locator('.when')).toHaveCount(0);
-		await expect(section.locator('.part-text')).toHaveCount(0);
-	});
+	test(
+		`@reader ${language} Vigil has no Introit body or generic condition, and its contextual note is exact`,
+		{ tag: '@commit' },
+		async ({ page }) => {
+			await page.goto(`/app/${language}/ordo/catechumenorum?dies=2026-04-04`);
+			await expect(page.locator('[id="vigilia-paschalis-collecta.w001"]')).toBeVisible();
+			const section = page
+				.locator('section.part')
+				.filter({ has: page.locator('.part-title', { hasText: /^Intróitus$/ }) });
+			await expect(section).toHaveCount(1);
+			await expect(section.locator('.part-note')).toHaveText(
+				language === 'pl'
+					? 'W Wigilię Paschalną nie ma antyfony Introitu ani jej wersetu psalmu i Gloria Patri.'
+					: 'At the Easter Vigil, there is no Introit antiphon, psalm verse, or Gloria Patri.'
+			);
+			await expect(section.locator('.when')).toHaveCount(0);
+			await expect(section.locator('.part-text')).toHaveCount(0);
+		}
+	);
 }
 
 // The current Mass carries the closed omission. Its full canonical study page is unchanged.
@@ -269,71 +273,73 @@ for (const language of ['pl', 'en'] as const) {
 	}
 
 	for (const kind of ['word', 'segment', 'range'] as const) {
-		test(`@reader ${language} omitted Lavabo ${kind} intent opens only the canonical study page`, async ({
-			page
-		}) => {
-			await page.setViewportSize({ width: 320, height: 740 });
-			await page.addInitScript(() => {
-				localStorage.setItem('scrutabor-role', 'populus');
-				localStorage.setItem(
-					'scrutabor-pos:ordo/offertorium',
-					JSON.stringify({ y: 4800, t: Date.now() })
-				);
-			});
-			const selected = kind === 'segment' ? 's09' : 's08-s10';
-			const param = kind === 'word' ? 'w=lavabo.w075' : `s=lavabo.${selected}`;
-			const local = kind === 'word' ? 'w=w075' : `s=${selected}`;
-			await page.goto(`/app/${language}/ordo/offertorium?dies=2026-03-29&${param}`);
-			const note = page.locator('.ordinary-segment-omission');
-			await expect(note).toBeVisible();
-			await expect(note).toHaveAttribute('id', 'ordinary-omission-lavabo');
-			await expect(note).toBeInViewport();
-			await expect
-				.poll(() =>
-					note.evaluate((element) => {
-						const box = element.getBoundingClientRect();
-						return Math.abs(box.top + box.height / 2 - innerHeight / 2);
-					})
-				)
-				.toBeLessThan(12);
-			await expect(page.locator('[id="lavabo.w075"]')).toHaveCount(0);
-			await expect(page.getByRole('dialog')).toHaveCount(0);
-			await expect
-				.poll(() => {
-					const url = new URL(page.url());
-					return url.protocol === 'file:' ? url.hash : url.search;
-				})
-				.toContain(param);
-			await expect(note.locator('a')).toHaveAttribute(
-				'href',
-				`/app/${language}/ordinarium/lavabo?${local}`
-			);
-			await page.evaluate(() => {
-				window.scrollTo(0, 0);
-				window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
-			});
-			await page.evaluate(
-				() =>
-					new Promise<void>((resolve) =>
-						requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+		test(
+			`@reader ${language} omitted Lavabo ${kind} intent opens only the canonical study page`,
+			kind === 'word' ? { tag: '@commit' } : {},
+			async ({ page }) => {
+				await page.setViewportSize({ width: 320, height: 740 });
+				await page.addInitScript(() => {
+					localStorage.setItem('scrutabor-role', 'populus');
+					localStorage.setItem(
+						'scrutabor-pos:ordo/offertorium',
+						JSON.stringify({ y: 4800, t: Date.now() })
+					);
+				});
+				const selected = kind === 'segment' ? 's09' : 's08-s10';
+				const param = kind === 'word' ? 'w=lavabo.w075' : `s=lavabo.${selected}`;
+				const local = kind === 'word' ? 'w=w075' : `s=${selected}`;
+				await page.goto(`/app/${language}/ordo/offertorium?dies=2026-03-29&${param}`);
+				const note = page.locator('.ordinary-segment-omission');
+				await expect(note).toBeVisible();
+				await expect(note).toHaveAttribute('id', 'ordinary-omission-lavabo');
+				await expect(note).toBeInViewport();
+				await expect
+					.poll(() =>
+						note.evaluate((element) => {
+							const box = element.getBoundingClientRect();
+							return Math.abs(box.top + box.height / 2 - innerHeight / 2);
+						})
 					)
-			);
-			expect(await page.evaluate(() => scrollY)).toBe(0);
-			await note.locator('a').click();
-			await expect(page.locator('[id="w075"]')).toBeVisible();
-			if (kind === 'word')
-				await expect(page.locator('aside .form').first()).toContainText('Glória');
-			await page.goto(`/app/${language}/ordo/offertorium?dies=2026-03-25&${param}`);
-			await expect(page.locator('[id="lavabo.w075"]')).toBeVisible();
-			await expect(page.locator('.ordinary-segment-omission')).toHaveCount(0);
-			if (kind === 'word')
-				await expect(page.locator('aside .form').first()).toContainText('Glória');
-			else await expect(page.locator('[id="lavabo-s09"]')).toHaveClass(/segment-selected/);
-			await page.setViewportSize({ width: 320, height: 740 });
-			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-				true
-			);
-		});
+					.toBeLessThan(12);
+				await expect(page.locator('[id="lavabo.w075"]')).toHaveCount(0);
+				await expect(page.getByRole('dialog')).toHaveCount(0);
+				await expect
+					.poll(() => {
+						const url = new URL(page.url());
+						return url.protocol === 'file:' ? url.hash : url.search;
+					})
+					.toContain(param);
+				await expect(note.locator('a')).toHaveAttribute(
+					'href',
+					`/app/${language}/ordinarium/lavabo?${local}`
+				);
+				await page.evaluate(() => {
+					window.scrollTo(0, 0);
+					window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
+				});
+				await page.evaluate(
+					() =>
+						new Promise<void>((resolve) =>
+							requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+						)
+				);
+				expect(await page.evaluate(() => scrollY)).toBe(0);
+				await note.locator('a').click();
+				await expect(page.locator('[id="w075"]')).toBeVisible();
+				if (kind === 'word')
+					await expect(page.locator('aside .form').first()).toContainText('Glória');
+				await page.goto(`/app/${language}/ordo/offertorium?dies=2026-03-25&${param}`);
+				await expect(page.locator('[id="lavabo.w075"]')).toBeVisible();
+				await expect(page.locator('.ordinary-segment-omission')).toHaveCount(0);
+				if (kind === 'word')
+					await expect(page.locator('aside .form').first()).toContainText('Glória');
+				else await expect(page.locator('[id="lavabo-s09"]')).toHaveClass(/segment-selected/);
+				await page.setViewportSize({ width: 320, height: 740 });
+				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+					true
+				);
+			}
+		);
 	}
 
 	test(`@reader ${language} an omitted Lavabo word lands even when a zero-delay timer runs late`, async ({

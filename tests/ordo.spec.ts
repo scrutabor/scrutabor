@@ -10,151 +10,163 @@ import {
 } from './fixtures';
 import { ORDO } from '../src/lib/ordo';
 
-test('the ordo is a map of six movements, walked in order', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-mass-form', 'lecta'));
-	await page.goto('/app/pl/ordo?missa=none');
-	await expect(page.locator('h1')).toHaveText('Ordo Missæ');
-	const movements = page.locator('.movement');
-	await expect(movements).toHaveCount(6);
-	await expect(movements.first()).toContainText('Præparátio');
-	await expect(movements.last()).toContainText('Conclúsio');
-	const catalog = page.getByRole('link', { name: 'Formularze Mszy', exact: true });
-	await expect(catalog).toHaveAttribute('href', '/app/pl/formularium');
-	await expect(catalog).toHaveText('Formularze Mszy');
-	const last = (await movements.last().boundingBox())!;
-	expect((await catalog.boundingBox())!.y).toBeGreaterThan(last.y + last.height);
+test(
+	'the ordo is a map of six movements, walked in order',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.addInitScript(() => localStorage.setItem('scrutabor-mass-form', 'lecta'));
+		await page.goto('/app/pl/ordo?missa=none');
+		await expect(page.locator('h1')).toHaveText('Ordo Missæ');
+		const movements = page.locator('.movement');
+		await expect(movements).toHaveCount(6);
+		await expect(movements.first()).toContainText('Præparátio');
+		await expect(movements.last()).toContainText('Conclúsio');
+		const catalog = page.getByRole('link', { name: 'Formularze Mszy', exact: true });
+		await expect(catalog).toHaveAttribute('href', '/app/pl/formularium');
+		await expect(catalog).toHaveText('Formularze Mszy');
+		const last = (await movements.last().boundingBox())!;
+		expect((await catalog.boundingBox())!.y).toBeGreaterThan(last.y + last.height);
 
-	// the Mass opens at the foot of the altar…
-	await movements.first().click();
-	await expect(page).toHaveURL(atRoute('/app/pl/ordo/praeparatio'));
-	await expect(page.locator('.part-title').first()).toContainText('Introíbo');
+		// the Mass opens at the foot of the altar…
+		await movements.first().click();
+		await expect(page).toHaveURL(atRoute('/app/pl/ordo/praeparatio'));
+		await expect(page.locator('.part-title').first()).toContainText('Introíbo');
 
-	// …and the pager walks the movements to the end, where the prayers
-	// after low Mass close it
-	for (const id of ['catechumenorum', 'offertorium', 'canon', 'communio', 'conclusio']) {
-		await page.locator('.pager-next').click();
-		await expect(page).toHaveURL(atRoute(`/app/pl/ordo/${id}`));
+		// …and the pager walks the movements to the end, where the prayers
+		// after low Mass close it
+		for (const id of ['catechumenorum', 'offertorium', 'canon', 'communio', 'conclusio']) {
+			await page.locator('.pager-next').click();
+			await expect(page).toHaveURL(atRoute(`/app/pl/ordo/${id}`));
+		}
+		// the last of the five prayers of Leo XIII, which the conclusion now
+		// lists one by one instead of describing as a block still to come
+		await expect(page.locator('.part-title').last()).toContainText('Cor Iesu sacratíssimum');
+		await expect(page.locator('.pager-next')).toHaveCount(0);
+
+		// Every ordinary part appears on exactly one movement page — under
+		// its own heading when it is shown, or as a row in the list of what the
+		// reader is not saying. Vigil-only Lauds is absent from ordinary-only Ordo.
+		const entries = ORDO.flatMap((m) => m.entries);
+		expect(entries.filter((entry) => entry.onlyWhenPresent).map((entry) => entry.id)).toEqual([
+			'laudes'
+		]);
+		let parts = 0;
+		for (const m of ORDO) {
+			await page.goto(`/app/pl/ordo/${m.id}?missa=none`);
+			await expect(
+				page.locator('.part-title, .unfold-title').filter({ hasText: /^Laudes$/ })
+			).toHaveCount(0);
+			parts += await page.locator('.part-title, .unfold-title').count();
+		}
+		expect(parts).toBe(entries.filter((entry) => !entry.onlyWhenPresent).length);
+		await page.goto('/app/pl/ordo/catechumenorum?missa=none');
+
+		// the texts this edition carries are inlined in full (read at the bare
+		// step, where the interlinear glosses do not interleave with the Latin)
+		await page.goto('/app/pl/ordo/praeparatio?missa=none');
+		await setHelp(page, 0);
+		// two Confiteors stand here now; this is the ministers', the one the
+		// faithful say
+		const confiteor = page.locator('.part', { hasText: 'Confíteor (Ministrórum)' }).first();
+		await expect(confiteor.locator('.verse').first()).toContainText('Confíteor Deo omnipoténti');
+		// …and their titles lead to the study page
+		await expect(confiteor.locator('a.part-title')).toHaveAttribute(
+			'href',
+			'/app/pl/ordinarium/confiteor'
+		);
+
+		// every text this edition carries appears in the flow, on its movement
+		for (const [slug, movement] of [
+			['confiteor', 'praeparatio'],
+			['kyrie', 'catechumenorum'],
+			['gloria', 'catechumenorum'],
+			['deo-gratias-epistolae', 'catechumenorum'],
+			['laus-tibi-christe', 'catechumenorum'],
+			['credo', 'catechumenorum'],
+			['sanctus', 'canon'],
+			['agnus-dei', 'communio']
+		]) {
+			await page.goto(`/app/pl/ordo/${movement}?missa=none`);
+			await expect(page.locator(`.part a[href="/app/pl/ordinarium/${slug}"]`)).toHaveCount(1);
+		}
+		await page.goto('/app/pl/ordo/catechumenorum?missa=none');
+
+		// the day's own texts are marked where they fall
+		await expect(page.locator('.mark', { hasText: 'z formularza dnia' }).first()).toBeVisible();
+
+		// A part still to come is marked too, and shows no text of its own.
+		// There are none left: the last of them was the block of prayers after
+		// low Mass, and with the collect and Cor Iesu sacratíssimum in, every
+		// FIXED text the spine names is carried. So the check is on the
+		// mechanism rather than on a particular gap, and it comes back the day
+		// the spine names something new.
+		const remaining = ORDO.find((m) => m.entries.some((e) => e.kind === 'pending'));
+		if (remaining) {
+			await page.goto(`/app/pl/ordo/${remaining.id}?missa=none`);
+			await expect(
+				page.locator('.mark', { hasText: 'jeszcze nie w tym wydaniu' }).first()
+			).toBeVisible();
+			const pending = page
+				.locator('.part')
+				.filter({ has: page.locator('.mark') })
+				.first();
+			await expect(pending.locator('.verse')).toHaveCount(0);
+		} else {
+			// what remains unshown is the proper of the day, and only that
+			const kinds = new Set(ORDO.flatMap((m) => m.entries).map((e) => e.kind));
+			expect([...kinds].sort()).toEqual(['proper', 'text']);
+		}
 	}
-	// the last of the five prayers of Leo XIII, which the conclusion now
-	// lists one by one instead of describing as a block still to come
-	await expect(page.locator('.part-title').last()).toContainText('Cor Iesu sacratíssimum');
-	await expect(page.locator('.pager-next')).toHaveCount(0);
+);
 
-	// Every ordinary part appears on exactly one movement page — under
-	// its own heading when it is shown, or as a row in the list of what the
-	// reader is not saying. Vigil-only Lauds is absent from ordinary-only Ordo.
-	const entries = ORDO.flatMap((m) => m.entries);
-	expect(entries.filter((entry) => entry.onlyWhenPresent).map((entry) => entry.id)).toEqual([
-		'laudes'
-	]);
-	let parts = 0;
-	for (const m of ORDO) {
-		await page.goto(`/app/pl/ordo/${m.id}?missa=none`);
-		await expect(
-			page.locator('.part-title, .unfold-title').filter({ hasText: /^Laudes$/ })
-		).toHaveCount(0);
-		parts += await page.locator('.part-title, .unfold-title').count();
+test(
+	'a word in the flow opens its analysis, wherever it stands',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/pl/ordo/communio?dies=2026-12-25&missa=nativitas-domini-in-nocte');
+		// a word from the LAST inlined text, to prove every text is wired
+		const agnus = page.locator('[id="agnus-dei.w001"]');
+		await agnus.click();
+		const panel = page.locator('aside');
+		await expect(panel.locator('.form')).toHaveText('Agnus');
+		await expect(panel.locator('.head a')).toHaveAttribute('href', '/app/pl/lemma?l=agnus');
+
+		// the deep link addresses text and word together, and survives a reload
+		// (a dot is unreserved in a URL, so it makes the round trip unencoded)
+		await expect(page).toHaveURL(
+			/\?dies=2026-12-25&missa=nativitas-domini-in-nocte&w=agnus-dei\.w001$/
+		);
+		await page.reload();
+		await expect(page.locator('aside .form')).toHaveText('Agnus');
+
+		// escape closes it, as everywhere else
+		await page.keyboard.press('Escape');
+		await expect(panel).toHaveCount(0);
+		await expect(page).toHaveURL(/\?dies=2026-12-25&missa=nativitas-domini-in-nocte$/);
 	}
-	expect(parts).toBe(entries.filter((entry) => !entry.onlyWhenPresent).length);
-	await page.goto('/app/pl/ordo/catechumenorum?missa=none');
+);
 
-	// the texts this edition carries are inlined in full (read at the bare
-	// step, where the interlinear glosses do not interleave with the Latin)
-	await page.goto('/app/pl/ordo/praeparatio?missa=none');
-	await setHelp(page, 0);
-	// two Confiteors stand here now; this is the ministers', the one the
-	// faithful say
-	const confiteor = page.locator('.part', { hasText: 'Confíteor (Ministrórum)' }).first();
-	await expect(confiteor.locator('.verse').first()).toContainText('Confíteor Deo omnipoténti');
-	// …and their titles lead to the study page
-	await expect(confiteor.locator('a.part-title')).toHaveAttribute(
-		'href',
-		'/app/pl/ordinarium/confiteor'
-	);
+test(
+	'a deep link into the flow lands on its word, not on the ribbon',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		// leave a ribbon somewhere far from the target
+		await page.goto('/app/pl/ordo/catechumenorum');
+		await page.evaluate(() => window.scrollTo(0, 3000));
+		await page.waitForTimeout(1500);
 
-	// every text this edition carries appears in the flow, on its movement
-	for (const [slug, movement] of [
-		['confiteor', 'praeparatio'],
-		['kyrie', 'catechumenorum'],
-		['gloria', 'catechumenorum'],
-		['deo-gratias-epistolae', 'catechumenorum'],
-		['laus-tibi-christe', 'catechumenorum'],
-		['credo', 'catechumenorum'],
-		['sanctus', 'canon'],
-		['agnus-dei', 'communio']
-	]) {
-		await page.goto(`/app/pl/ordo/${movement}?missa=none`);
-		await expect(page.locator(`.part a[href="/app/pl/ordinarium/${slug}"]`)).toHaveCount(1);
+		await page.goto('/app/pl/ordo/catechumenorum?w=kyrie.w002');
+		await expect(page.locator('aside .form')).toHaveText('eléison');
+		await expect
+			.poll(() =>
+				page.evaluate(() => {
+					const r = document.getElementById('kyrie.w002')?.getBoundingClientRect();
+					return !!r && r.top >= 0 && r.bottom <= window.innerHeight;
+				})
+			)
+			.toBe(true);
 	}
-	await page.goto('/app/pl/ordo/catechumenorum?missa=none');
-
-	// the day's own texts are marked where they fall
-	await expect(page.locator('.mark', { hasText: 'z formularza dnia' }).first()).toBeVisible();
-
-	// A part still to come is marked too, and shows no text of its own.
-	// There are none left: the last of them was the block of prayers after
-	// low Mass, and with the collect and Cor Iesu sacratíssimum in, every
-	// FIXED text the spine names is carried. So the check is on the
-	// mechanism rather than on a particular gap, and it comes back the day
-	// the spine names something new.
-	const remaining = ORDO.find((m) => m.entries.some((e) => e.kind === 'pending'));
-	if (remaining) {
-		await page.goto(`/app/pl/ordo/${remaining.id}?missa=none`);
-		await expect(
-			page.locator('.mark', { hasText: 'jeszcze nie w tym wydaniu' }).first()
-		).toBeVisible();
-		const pending = page
-			.locator('.part')
-			.filter({ has: page.locator('.mark') })
-			.first();
-		await expect(pending.locator('.verse')).toHaveCount(0);
-	} else {
-		// what remains unshown is the proper of the day, and only that
-		const kinds = new Set(ORDO.flatMap((m) => m.entries).map((e) => e.kind));
-		expect([...kinds].sort()).toEqual(['proper', 'text']);
-	}
-});
-
-test('a word in the flow opens its analysis, wherever it stands', async ({ page }) => {
-	await page.goto('/app/pl/ordo/communio?dies=2026-12-25&missa=nativitas-domini-in-nocte');
-	// a word from the LAST inlined text, to prove every text is wired
-	const agnus = page.locator('[id="agnus-dei.w001"]');
-	await agnus.click();
-	const panel = page.locator('aside');
-	await expect(panel.locator('.form')).toHaveText('Agnus');
-	await expect(panel.locator('.head a')).toHaveAttribute('href', '/app/pl/lemma?l=agnus');
-
-	// the deep link addresses text and word together, and survives a reload
-	// (a dot is unreserved in a URL, so it makes the round trip unencoded)
-	await expect(page).toHaveURL(
-		/\?dies=2026-12-25&missa=nativitas-domini-in-nocte&w=agnus-dei\.w001$/
-	);
-	await page.reload();
-	await expect(page.locator('aside .form')).toHaveText('Agnus');
-
-	// escape closes it, as everywhere else
-	await page.keyboard.press('Escape');
-	await expect(panel).toHaveCount(0);
-	await expect(page).toHaveURL(/\?dies=2026-12-25&missa=nativitas-domini-in-nocte$/);
-});
-
-test('a deep link into the flow lands on its word, not on the ribbon', async ({ page }) => {
-	// leave a ribbon somewhere far from the target
-	await page.goto('/app/pl/ordo/catechumenorum');
-	await page.evaluate(() => window.scrollTo(0, 3000));
-	await page.waitForTimeout(1500);
-
-	await page.goto('/app/pl/ordo/catechumenorum?w=kyrie.w002');
-	await expect(page.locator('aside .form')).toHaveText('eléison');
-	await expect
-		.poll(() =>
-			page.evaluate(() => {
-				const r = document.getElementById('kyrie.w002')?.getBoundingClientRect();
-				return !!r && r.top >= 0 && r.bottom <= window.innerHeight;
-			})
-		)
-		.toBe(true);
-});
+);
 
 test('the flow and the reading page number their words apart', async ({ page }) => {
 	await page.goto('/app/pl/ordo/catechumenorum');
@@ -168,7 +180,7 @@ test('the flow and the reading page number their words apart', async ({ page }) 
 	expect(await page.locator('.word').first().getAttribute('id')).toBe('w001');
 });
 
-test('the reading modes govern the whole flow', async ({ page }) => {
+test('the reading modes govern the whole flow', { tag: '@commit' }, async ({ page }) => {
 	await page.goto('/app/en/ordo/catechumenorum');
 
 	// default (words): interlinear glosses and the what-happens lines
@@ -395,7 +407,7 @@ test('the reader is told which lines are theirs, and at which Mass', async ({ pa
 	await expect(names().filter({ hasText: 'usługujący' }).first()).toBeVisible();
 });
 
-test('the responses everyone makes are marked as such', async ({ page }) => {
+test('the responses everyone makes are marked as such', { tag: '@commit' }, async ({ page }) => {
 	// A newcomer's question is not which lines they MAY say but which ones
 	// everybody is about to. That is the first degree of the instruction —
 	// nn. 25 a and 31 a — and nothing else carries the mark.

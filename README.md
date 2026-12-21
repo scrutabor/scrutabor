@@ -123,3 +123,28 @@ offline archives containing only selected languages.
 [AGPL-3.0](LICENSE). The liturgical texts and annotations come from
 [scrutabor-corpus](https://github.com/scrutabor/scrutabor-corpus)
 (CC BY-SA 4.0).
+
+## Browser checks
+
+The commit workflow builds both editions once. It runs the unit and quality checks alongside
+seven browser groups. The independent full workflow runs all six Playwright projects for
+release tags, manual runs, changes to shared infrastructure and unverified revisions nightly.
+Only a complete run can qualify a production build. Staging also accepts a successful commit
+run for the identical revision.
+
+From a clean install, these commands exercise the commit browser groups locally. Set
+`BASE` to the previous branch tip, or use `HEAD` while editing. Run the three engines in order.
+
+```sh
+npm run build:offline
+node scripts/reader-checks.mjs plan "${BASE:-HEAD}"
+node scripts/reader-checks.mjs run chromium
+node scripts/reader-checks.mjs run webkit
+node scripts/reader-checks.mjs run firefox
+```
+
+Use `npm run test:e2e` for the whole suite. Keep the static and downloaded editions
+independent. In data-driven specs, mark representative cases with Playwright metadata
+`{ tag: '@commit' }`. Whole spec groups and additional coverage by changed area are in
+`scripts/reader-checks.mjs`. Unmarked cases remain in full runs. Every browser job checks
+its actual results against the planned projects, IDs, positions and titles.

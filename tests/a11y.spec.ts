@@ -55,18 +55,22 @@ async function violations(page: Page) {
 
 for (const theme of ['light', 'dark'] as const) {
 	for (const { name, path } of SURFACES) {
-		test(`${name} meets WCAG 2.1 AA — ${theme}`, async ({ page }) => {
-			// Choose the theme the way a reader has it — stored, and applied
-			// by the page's own pre-paint script. Switching it after load
-			// instead makes axe sample colours mid-transition, and a blend of
-			// the two themes fails every check while nothing is wrong.
-			await page.addInitScript((t) => {
-				localStorage.setItem('scrutabor-theme', t);
-			}, theme);
-			await page.goto(path);
-			await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-			expect(await violations(page), `${path} in ${theme}`).toEqual([]);
-		});
+		test(
+			`${name} meets WCAG 2.1 AA — ${theme}`,
+			['catalog', 'ordo movement', 'reading page'].includes(name) ? { tag: '@commit' } : {},
+			async ({ page }) => {
+				// Choose the theme the way a reader has it — stored, and applied
+				// by the page's own pre-paint script. Switching it after load
+				// instead makes axe sample colours mid-transition, and a blend of
+				// the two themes fails every check while nothing is wrong.
+				await page.addInitScript((t) => {
+					localStorage.setItem('scrutabor-theme', t);
+				}, theme);
+				await page.goto(path);
+				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+				expect(await violations(page), `${path} in ${theme}`).toEqual([]);
+			}
+		);
 	}
 }
 
@@ -76,26 +80,38 @@ test.describe('on a phone', () => {
 	test.use({ viewport: { width: 375, height: 812 } });
 
 	for (const { name, path } of SURFACES.filter((s) => s.path !== '/app/')) {
-		test(`${name} meets WCAG 2.1 AA`, async ({ page }) => {
-			await page.goto(path);
-			expect(await violations(page), `${path} at 375px`).toEqual([]);
-		});
+		test(
+			`${name} meets WCAG 2.1 AA`,
+			['catalog', 'ordo movement', 'reading page'].includes(name) ? { tag: '@commit' } : {},
+			async ({ page }) => {
+				await page.goto(path);
+				expect(await violations(page), `${path} at 375px`).toEqual([]);
+			}
+		);
 	}
 
-	test('the word panel meets WCAG 2.1 AA where it covers most of the screen', async ({ page }) => {
+	test(
+		'the word panel meets WCAG 2.1 AA where it covers most of the screen',
+		{ tag: '@commit' },
+		async ({ page }) => {
+			await page.goto('/app/pl/ordinarium/gloria');
+			await page.locator('.word').first().click();
+			await expect(page.locator('aside')).toBeVisible();
+			expect(await violations(page), 'panel on a phone').toEqual([]);
+		}
+	);
+});
+
+test(
+	'the word panel meets WCAG 2.1 AA, open and interactive',
+	{ tag: '@commit' },
+	async ({ page }) => {
 		await page.goto('/app/pl/ordinarium/gloria');
 		await page.locator('.word').first().click();
 		await expect(page.locator('aside')).toBeVisible();
-		expect(await violations(page), 'panel on a phone').toEqual([]);
-	});
-});
-
-test('the word panel meets WCAG 2.1 AA, open and interactive', async ({ page }) => {
-	await page.goto('/app/pl/ordinarium/gloria');
-	await page.locator('.word').first().click();
-	await expect(page.locator('aside')).toBeVisible();
-	expect(await violations(page), 'reading page with the word panel open').toEqual([]);
-});
+		expect(await violations(page), 'reading page with the word panel open').toEqual([]);
+	}
+);
 
 test('a shared construction panel meets WCAG 2.1 AA with both analyses open', async ({ page }) => {
 	await page.goto(
@@ -108,29 +124,37 @@ test('a shared construction panel meets WCAG 2.1 AA with both analyses open', as
 // The calendar and its optional Mass choices, in both themes and at phone width.
 for (const theme of ['light', 'dark'] as const) {
 	for (const width of [1280, 375]) {
-		test(`the day picker meets WCAG 2.1 AA — ${theme}, ${width}px`, async ({ page }) => {
-			await page.addInitScript((t) => {
-				localStorage.setItem('scrutabor-theme', t);
-			}, theme);
-			await page.setViewportSize({ width, height: 812 });
-			await page.goto('/app/pl/ordo?dies=2026-12-24');
-			await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-			await page.locator('.picker.day .day-open').first().click();
-			await expect(page.locator('dialog.day-dialog')).toBeVisible();
-			expect(await violations(page), `calendar in ${theme} at ${width}px`).toEqual([]);
-			await page.locator('[data-date="2026-12-25"]').click();
-			await expect(page.locator('.variants input')).toHaveCount(3);
-			expect(await violations(page), `Mass choices in ${theme} at ${width}px`).toEqual([]);
-		});
+		test(
+			`the day picker meets WCAG 2.1 AA — ${theme}, ${width}px`,
+			{ tag: '@commit' },
+			async ({ page }) => {
+				await page.addInitScript((t) => {
+					localStorage.setItem('scrutabor-theme', t);
+				}, theme);
+				await page.setViewportSize({ width, height: 812 });
+				await page.goto('/app/pl/ordo?dies=2026-12-24');
+				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+				await page.locator('.picker.day .day-open').first().click();
+				await expect(page.locator('dialog.day-dialog')).toBeVisible();
+				expect(await violations(page), `calendar in ${theme} at ${width}px`).toEqual([]);
+				await page.locator('[data-date="2026-12-25"]').click();
+				await expect(page.locator('.variants input')).toHaveCount(3);
+				expect(await violations(page), `Mass choices in ${theme} at ${width}px`).toEqual([]);
+			}
+		);
 	}
 }
 
-test('search meets WCAG 2.1 AA with all result groups open', async ({ page }) => {
-	await page.goto('/app/pl/search');
-	await page.getByRole('searchbox').fill('Pater');
-	await expect(page.locator('.results h2')).toHaveCount(3);
-	expect(await violations(page), 'search page with results').toEqual([]);
-});
+test(
+	'search meets WCAG 2.1 AA with all result groups open',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/pl/search');
+		await page.getByRole('searchbox').fill('Pater');
+		await expect(page.locator('.results h2')).toHaveCount(3);
+		expect(await violations(page), 'search page with results').toEqual([]);
+	}
+);
 
 // The reading size is a knob a reader turns precisely because the print is
 // too small for them, so the sizes that matter most for accessibility are
@@ -141,15 +165,19 @@ test('search meets WCAG 2.1 AA with all result groups open', async ({ page }) =>
 test.describe('at the largest reading size', () => {
 	for (const width of [375, 834, 1280]) {
 		for (const { name, path } of SURFACES.filter((s) => s.path !== '/app/')) {
-			test(`${name} meets WCAG 2.1 AA at ${width}px`, async ({ page }) => {
-				await page.addInitScript(() => {
-					localStorage.setItem('scrutabor-reading', 'largest');
-				});
-				await page.setViewportSize({ width, height: 812 });
-				await page.goto(path);
-				await expect(page.locator('html')).toHaveCSS('font-size', '22.4px');
-				expect(await violations(page), `${path} at ${width}px, largest`).toEqual([]);
-			});
+			test(
+				`${name} meets WCAG 2.1 AA at ${width}px`,
+				['catalog', 'ordo movement', 'reading page'].includes(name) ? { tag: '@commit' } : {},
+				async ({ page }) => {
+					await page.addInitScript(() => {
+						localStorage.setItem('scrutabor-reading', 'largest');
+					});
+					await page.setViewportSize({ width, height: 812 });
+					await page.goto(path);
+					await expect(page.locator('html')).toHaveCSS('font-size', '22.4px');
+					expect(await violations(page), `${path} at ${width}px, largest`).toEqual([]);
+				}
+			);
 		}
 	}
 });
@@ -162,58 +190,62 @@ test('the fullest reading mode meets WCAG 2.1 AA', async ({ page }) => {
 	expect(await violations(page), 'reading page at full help').toEqual([]);
 });
 
-test('everything the keyboard reaches wears the house focus ring', async ({ page }) => {
-	// Every component declared its own ring, which holds until one does
-	// not: fifteen focusable things on a single Ordo movement had no rule
-	// at all — the nine part titles among them — and Chrome drew its blue
-	// double ring on a page with no blue anywhere in it. The owner found it
-	// by pressing Tab (2026-08-09). There is one ring now, declared once in
-	// app.css at zero specificity, and this is what says so.
-	await page.goto('/app/pl/ordo/praeparatio');
+test(
+	'everything the keyboard reaches wears the house focus ring',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		// Every component declared its own ring, which holds until one does
+		// not: fifteen focusable things on a single Ordo movement had no rule
+		// at all — the nine part titles among them — and Chrome drew its blue
+		// double ring on a page with no blue anywhere in it. The owner found it
+		// by pressing Tab (2026-08-09). There is one ring now, declared once in
+		// app.css at zero specificity, and this is what says so.
+		await page.goto('/app/pl/ordo/praeparatio');
 
-	const findings = await page.evaluate(() => {
-		// every selector in the app that styles a focus ring
-		const rules: string[] = [];
-		for (const sheet of document.styleSheets) {
-			let list: CSSRuleList;
-			try {
-				list = sheet.cssRules;
-			} catch {
-				continue; // cross-origin, not ours
-			}
-			for (const r of list) {
-				const sel = (r as CSSStyleRule).selectorText;
-				// `matches` cannot take a pseudo-ELEMENT, and a rule that ends
-				// in one is styling the ring of a rule that does not
-				if (sel && sel.includes(':focus-visible') && !sel.includes('::')) rules.push(sel);
-			}
-		}
-
-		const focusable = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
-		const bare = new Set<string>();
-		let counted = 0;
-		for (const el of document.querySelectorAll(focusable)) {
-			counted++;
-			// the whole selector list at once — splitting on commas would cut
-			// `:where(a, button)` in half
-			const covered = rules.some((sel) => {
+		const findings = await page.evaluate(() => {
+			// every selector in the app that styles a focus ring
+			const rules: string[] = [];
+			for (const sheet of document.styleSheets) {
+				let list: CSSRuleList;
 				try {
-					return el.matches(sel.replace(/:focus-visible/g, ''));
+					list = sheet.cssRules;
 				} catch {
-					return false;
+					continue; // cross-origin, not ours
 				}
-			});
-			if (!covered) {
-				const cls = (el.getAttribute('class') ?? '').split(' ')[0];
-				bare.add(el.tagName.toLowerCase() + (cls ? `.${cls}` : ''));
+				for (const r of list) {
+					const sel = (r as CSSStyleRule).selectorText;
+					// `matches` cannot take a pseudo-ELEMENT, and a rule that ends
+					// in one is styling the ring of a rule that does not
+					if (sel && sel.includes(':focus-visible') && !sel.includes('::')) rules.push(sel);
+				}
 			}
-		}
-		return { bare: [...bare], counted, rules: rules.length };
-	});
 
-	expect(findings.counted, 'the movement has things to focus').toBeGreaterThan(20);
-	expect(findings.bare, 'these would fall back to the browser default ring').toEqual([]);
-});
+			const focusable = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+			const bare = new Set<string>();
+			let counted = 0;
+			for (const el of document.querySelectorAll(focusable)) {
+				counted++;
+				// the whole selector list at once — splitting on commas would cut
+				// `:where(a, button)` in half
+				const covered = rules.some((sel) => {
+					try {
+						return el.matches(sel.replace(/:focus-visible/g, ''));
+					} catch {
+						return false;
+					}
+				});
+				if (!covered) {
+					const cls = (el.getAttribute('class') ?? '').split(' ')[0];
+					bare.add(el.tagName.toLowerCase() + (cls ? `.${cls}` : ''));
+				}
+			}
+			return { bare: [...bare], counted, rules: rules.length };
+		});
+
+		expect(findings.counted, 'the movement has things to focus').toBeGreaterThan(20);
+		expect(findings.bare, 'these would fall back to the browser default ring').toEqual([]);
+	}
+);
 
 test('the mark rings its ink and the role menu leaves room around its options', async ({
 	page

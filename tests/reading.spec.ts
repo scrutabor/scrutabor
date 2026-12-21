@@ -5,7 +5,7 @@ import { interlinearGeometry } from './interlinear-geometry';
 const AVE = '/app/pl/orationes/ave-maria';
 const CONFITEOR = '/app/pl/ordinarium/confiteor';
 
-test('the control walks the three reading modes', async ({ page }) => {
+test('the control walks the three reading modes', { tag: '@commit' }, async ({ page }) => {
 	await page.goto(CONFITEOR);
 
 	// default (interlinearnie): glosses and rubric narratives, no
@@ -250,94 +250,96 @@ test('a cited translation states how its wording relates to the historical sourc
 	}
 });
 
-test('a litany pairs every invocation with its exact response in compact columns', async ({
-	page
-}) => {
-	await page.setViewportSize({ width: 1280, height: 760 });
-	await page.goto('/app/pl/litaniae/lauretanae');
+test(
+	'a litany pairs every invocation with its exact response in compact columns',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 760 });
+		await page.goto('/app/pl/litaniae/lauretanae');
 
-	// Every response remains present and shares a row with its invocation.
-	// The columns save height without losing the exact formula or its anchor.
-	await expect(page.locator('#s006')).toBeVisible();
-	await expect(page.locator('#s007')).toBeVisible();
-	await expect(page.locator('#s009')).toBeVisible();
-	await expect(page.locator('#s015')).toBeVisible();
-	await expect(page.locator('#s017')).toBeVisible();
-	await expect(page.locator('.response-continuation')).toHaveCount(0);
+		// Every response remains present and shares a row with its invocation.
+		// The columns save height without losing the exact formula or its anchor.
+		await expect(page.locator('#s006')).toBeVisible();
+		await expect(page.locator('#s007')).toBeVisible();
+		await expect(page.locator('#s009')).toBeVisible();
+		await expect(page.locator('#s015')).toBeVisible();
+		await expect(page.locator('#s017')).toBeVisible();
+		await expect(page.locator('.response-continuation')).toHaveCount(0);
 
-	const paired = await page
-		.locator('.litany-pair')
-		.first()
-		.evaluate((row) => {
-			const invocation = row.querySelector('.litany-invocation .verse')!.getBoundingClientRect();
-			const response = row.querySelector('.litany-response .verse')!.getBoundingClientRect();
-			return {
-				columnCount: getComputedStyle(row).gridTemplateColumns.split(' ').length,
-				topDifference: Math.abs(invocation.top - response.top),
-				responseStartsAfterInvocation: response.left > invocation.left,
-				pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-			};
-		});
-	expect(paired.columnCount).toBe(2);
-	expect(paired.topDifference).toBeLessThan(2);
-	expect(paired.responseStartsAfterInvocation).toBe(true);
-	expect(paired.pageOverflow).toBe(0);
-	const maxInvocationLines = () =>
-		page
-			.locator('.litany-pair')
-			.evaluateAll((rows) =>
-				Math.max(
-					...rows.map(
-						(row) =>
-							new Set(
-								[...row.querySelectorAll('.litany-invocation ruby')].map((word) =>
-									Math.round(word.getBoundingClientRect().top)
-								)
-							).size
-					)
-				)
-			);
-	expect(await maxInvocationLines()).toBe(1);
-
-	// Concordance links retain their exact occurrence and open the ordinary
-	// word panel without changing the two-column layout.
-	await page.goto('/app/pl/litaniae/lauretanae?w=w044');
-	await expect(page.locator('#s017')).toBeVisible();
-	await expect(page.locator('#w044')).toHaveClass(/selected/);
-	await expect(page.locator('aside')).toBeVisible();
-
-	await setHelp(page, 2);
-	await expect(page.locator('main .translation-sources details.source-notes')).toHaveCount(1);
-	await expect(page.locator('.seg-extra details.source-notes')).toHaveCount(0);
-
-	// Stack before the longest invocation becomes the tall one-word ladder
-	// seen on a tablet. The breakpoint follows the chosen print size; when
-	// columns return, every invocation fits a single Latin-and-gloss line.
-	const compactShape = () =>
-		page
+		const paired = await page
 			.locator('.litany-pair')
 			.first()
-			.evaluate((row) => ({
-				columnCount: getComputedStyle(row).gridTemplateColumns.split(' ').length,
-				pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-			}));
-	await page.setViewportSize({ width: 922, height: 760 });
-	await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
-	expect(await maxInvocationLines()).toBe(1);
+			.evaluate((row) => {
+				const invocation = row.querySelector('.litany-invocation .verse')!.getBoundingClientRect();
+				const response = row.querySelector('.litany-response .verse')!.getBoundingClientRect();
+				return {
+					columnCount: getComputedStyle(row).gridTemplateColumns.split(' ').length,
+					topDifference: Math.abs(invocation.top - response.top),
+					responseStartsAfterInvocation: response.left > invocation.left,
+					pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+				};
+			});
+		expect(paired.columnCount).toBe(2);
+		expect(paired.topDifference).toBeLessThan(2);
+		expect(paired.responseStartsAfterInvocation).toBe(true);
+		expect(paired.pageOverflow).toBe(0);
+		const maxInvocationLines = () =>
+			page
+				.locator('.litany-pair')
+				.evaluateAll((rows) =>
+					Math.max(
+						...rows.map(
+							(row) =>
+								new Set(
+									[...row.querySelectorAll('.litany-invocation ruby')].map((word) =>
+										Math.round(word.getBoundingClientRect().top)
+									)
+								).size
+						)
+					)
+				);
+		expect(await maxInvocationLines()).toBe(1);
 
-	await page.setViewportSize({ width: 320, height: 760 });
-	await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
+		// Concordance links retain their exact occurrence and open the ordinary
+		// word panel without changing the two-column layout.
+		await page.goto('/app/pl/litaniae/lauretanae?w=w044');
+		await expect(page.locator('#s017')).toBeVisible();
+		await expect(page.locator('#w044')).toHaveClass(/selected/);
+		await expect(page.locator('aside')).toBeVisible();
 
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
-	await page.setViewportSize({ width: 922, height: 760 });
-	await page.goto('/app/pl/litaniae/lauretanae');
-	await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
-	expect(await maxInvocationLines()).toBe(1);
+		await setHelp(page, 2);
+		await expect(page.locator('main .translation-sources details.source-notes')).toHaveCount(1);
+		await expect(page.locator('.seg-extra details.source-notes')).toHaveCount(0);
 
-	await page.setViewportSize({ width: 1665, height: 760 });
-	await expect.poll(compactShape).toEqual({ columnCount: 2, pageOverflow: 0 });
-	expect(await maxInvocationLines()).toBe(1);
-});
+		// Stack before the longest invocation becomes the tall one-word ladder
+		// seen on a tablet. The breakpoint follows the chosen print size; when
+		// columns return, every invocation fits a single Latin-and-gloss line.
+		const compactShape = () =>
+			page
+				.locator('.litany-pair')
+				.first()
+				.evaluate((row) => ({
+					columnCount: getComputedStyle(row).gridTemplateColumns.split(' ').length,
+					pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+				}));
+		await page.setViewportSize({ width: 922, height: 760 });
+		await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
+		expect(await maxInvocationLines()).toBe(1);
+
+		await page.setViewportSize({ width: 320, height: 760 });
+		await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
+
+		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.setViewportSize({ width: 922, height: 760 });
+		await page.goto('/app/pl/litaniae/lauretanae');
+		await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
+		expect(await maxInvocationLines()).toBe(1);
+
+		await page.setViewportSize({ width: 1665, height: 760 });
+		await expect.poll(compactShape).toEqual({ columnCount: 2, pageOverflow: 0 });
+		expect(await maxInvocationLines()).toBe(1);
+	}
+);
 
 test('word panel separates context, dictionary, grammar and verification', async ({ page }) => {
 	await page.goto('/app/pl/orationes/ave-regina-caelorum?w=w008'); // radix
@@ -518,7 +520,7 @@ test('cross-references in explanations jump to the referenced word', async ({ pa
 	await expect(page.locator('#w007')).toBeInViewport();
 });
 
-test('the English locale renders its own gloss layer', async ({ page }) => {
+test('the English locale renders its own gloss layer', { tag: '@commit' }, async ({ page }) => {
 	await page.goto('/app/en/orationes/ave-maria');
 	await expect(page.locator('rt').first()).toHaveText('Hail');
 	await page.locator('#w019').click();
@@ -575,29 +577,33 @@ test('identical traditions collapse to one transcription', async ({ page }) => {
 	await expect(pron).not.toContainText('rz.');
 });
 
-test('the Gloria reads with narrative, panel and provenance', async ({ page }) => {
-	await page.goto('/app/pl/ordinarium/gloria?w=w041'); // Agnus
-	const panel = page.locator('aside');
-	await expect(panel.locator('.form')).toHaveText('Agnus');
-	await expect(panel.locator('.gloss')).toHaveText('Baranku');
-	// Routine case information stays in the form row and no longer creates a
-	// terse pseudo-explanation beside the prayer's meaning.
-	await expect(panel.locator('.morph')).toContainText('mianownik');
-	await expect(panel.locator('.explanation')).toHaveCount(0);
-	await expect(panel.locator('.meta')).toContainText('opracowanie, Whitaker, Collatinus');
-	// Both providers confirm this feminine noun. Its pending per-word review
-	// must still override the document's inherited accepted-word default.
-	await page.goto('/app/pl/ordinarium/gloria?w=w061');
-	await expect(panel.locator('.meta')).toContainText('opracowanie, Whitaker, Collatinus');
-	await expect(panel.locator('.meta')).toContainText('do przeglądu');
-	await expect(panel.locator('.meta')).not.toContainText('zaakceptowane');
-	// the superlative links its grammar concept and the lemma page resolves
-	await page.goto('/app/en/ordinarium/gloria?w=w074'); // Altissimus
-	await expect(panel.locator('.gloss')).toHaveText('Most High');
-	await panel.locator('.head a').click();
-	await expect(page).toHaveURL(atRoute('/app/en/lemma', '?l=altus'));
-	await expect(page.locator('.head-senses')).toContainText('high');
-});
+test(
+	'the Gloria reads with narrative, panel and provenance',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/pl/ordinarium/gloria?w=w041'); // Agnus
+		const panel = page.locator('aside');
+		await expect(panel.locator('.form')).toHaveText('Agnus');
+		await expect(panel.locator('.gloss')).toHaveText('Baranku');
+		// Routine case information stays in the form row and no longer creates a
+		// terse pseudo-explanation beside the prayer's meaning.
+		await expect(panel.locator('.morph')).toContainText('mianownik');
+		await expect(panel.locator('.explanation')).toHaveCount(0);
+		await expect(panel.locator('.meta')).toContainText('opracowanie, Whitaker, Collatinus');
+		// Both providers confirm this feminine noun. Its pending per-word review
+		// must still override the document's inherited accepted-word default.
+		await page.goto('/app/pl/ordinarium/gloria?w=w061');
+		await expect(panel.locator('.meta')).toContainText('opracowanie, Whitaker, Collatinus');
+		await expect(panel.locator('.meta')).toContainText('do przeglądu');
+		await expect(panel.locator('.meta')).not.toContainText('zaakceptowane');
+		// the superlative links its grammar concept and the lemma page resolves
+		await page.goto('/app/en/ordinarium/gloria?w=w074'); // Altissimus
+		await expect(panel.locator('.gloss')).toHaveText('Most High');
+		await panel.locator('.head a').click();
+		await expect(page).toHaveURL(atRoute('/app/en/lemma', '?l=altus'));
+		await expect(page.locator('.head-senses')).toContainText('high');
+	}
+);
 
 test('no token ever fragments across lines, any text, narrow viewport', async ({ page }) => {
 	// A token (word + trailing punctuation) is atomic: an inline element
@@ -877,23 +883,27 @@ async function wordNearBottom(page: import('@playwright/test').Page): Promise<st
 	throw new Error('no word in the bottom third of the viewport, after scrolling');
 }
 
-test('a tapped word near the viewport bottom rises above the panel', async ({ page }) => {
-	await page.setViewportSize({ width: 800, height: 520 });
-	await page.goto('/app/pl/ordinarium/credo');
-	const id = await wordNearBottom(page);
-	await page.locator(`#${id}`).click();
-	await expect
-		.poll(
-			() =>
-				page.evaluate((wid) => {
-					const r = document.getElementById(wid!)!.getBoundingClientRect();
-					const s = document.querySelector('aside')!.getBoundingClientRect();
-					return r.bottom <= s.top + 1;
-				}, id),
-			{ timeout: 3000 }
-		)
-		.toBe(true);
-});
+test(
+	'a tapped word near the viewport bottom rises above the panel',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.setViewportSize({ width: 800, height: 520 });
+		await page.goto('/app/pl/ordinarium/credo');
+		const id = await wordNearBottom(page);
+		await page.locator(`#${id}`).click();
+		await expect
+			.poll(
+				() =>
+					page.evaluate((wid) => {
+						const r = document.getElementById(wid!)!.getBoundingClientRect();
+						const s = document.querySelector('aside')!.getBoundingClientRect();
+						return r.bottom <= s.top + 1;
+					}, id),
+				{ timeout: 3000 }
+			)
+			.toBe(true);
+	}
+);
 
 test('the folder answers a key with the page it is showing @folder', async ({ page }) => {
 	// Changing the hash updates the address at once and queues `hashchange`
@@ -1165,73 +1175,77 @@ test.describe('keeping the screen awake', () => {
 	});
 });
 
-test('the book keeps a ribbon: reopening a text resumes the position', async ({ page }) => {
-	await page.goto('/app/pl/ordinarium/credo');
-	// Scroll and wait for the ribbon to actually commit. A fixed pause races
-	// hydration: the listener that records the position is attached by the
-	// page's own script, and under load a scroll can land before it exists.
-	await expect
-		.poll(
-			async () => {
-				// Return to the top first: scrolling to a position the page is
-				// already at fires no event, so a retry would be silent.
-				await page.evaluate(() => {
-					window.scrollTo(0, 0);
-					window.scrollTo(0, 600);
-				});
-				return page.evaluate(() => localStorage.getItem('scrutabor-pos:ordinarium/credo'));
-			},
-			{ intervals: [1400, 1400, 1400, 1400], timeout: 15000 }
-		)
-		.not.toBeNull();
-	const savedAt = await page.evaluate(() => Date.now());
-	// leave for the catalog and come back — the ribbon holds
-	await page.getByRole('link', { name: 'strona główna modlitewnika' }).click();
-	await expect(page).toHaveURL(atRoute('/app/pl'));
-	await page.locator('details.catalog > summary').click();
-	await page.locator('a[href="/app/pl/ordinarium/credo"]').click();
-	await expect(page).toHaveURL(/credo/);
-	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
-	// The seasonal test clock must advance across documents, too. Rewinding
-	// it on each navigation collides with the router's history identifiers.
-	expect(await page.evaluate(() => Date.now())).toBeGreaterThan(savedAt);
-	// a deep link outranks the ribbon: the word is centered, not the ribbon restored
-	await page.goto('/app/pl/ordinarium/credo?w=w003');
-	await expect(page.locator('aside')).toBeVisible();
-	await expect
-		.poll(() =>
-			page.evaluate(() => {
-				const r = document.getElementById('w003')?.getBoundingClientRect();
-				return !!r && r.top >= 0 && r.bottom <= window.innerHeight;
-			})
-		)
-		.toBe(true);
-	// an expired ribbon is ignored — planted from the catalog, where no
-	// leave-time save can overwrite it on the way in
-	await page.goto('/app/pl');
-	await page.evaluate(() => {
-		localStorage.setItem(
-			'scrutabor-pos:ordinarium/credo',
-			JSON.stringify({ y: 600, t: Date.now() - 13 * 60 * 60 * 1000 })
-		);
-	});
-	// Enter through the book itself. A second top-level page.goto to a URL
-	// already present in browser history may restore that history entry's
-	// scroll before SvelteKit can process the expired ribbon, making this
-	// browser-restoration test instead of a ribbon-expiry test.
-	await page.locator('details.catalog > summary').click();
-	await page.locator('a[href="/app/pl/ordinarium/credo"]').click();
-	await expect(page).toHaveURL(/credo/);
-	// Processing the expired entry is the signal. A fixed wait could inspect
-	// the initial top-of-page state before a starved afterNavigate callback had
-	// read the ribbon at all and therefore pass without exercising expiry.
-	await expect
-		.poll(() => page.evaluate(() => localStorage.getItem('scrutabor-pos:ordinarium/credo')))
-		.toBeNull();
-	expect(await page.evaluate(() => window.scrollY)).toBeLessThan(10);
-});
+test(
+	'the book keeps a ribbon: reopening a text resumes the position',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/pl/ordinarium/credo');
+		// Scroll and wait for the ribbon to actually commit. A fixed pause races
+		// hydration: the listener that records the position is attached by the
+		// page's own script, and under load a scroll can land before it exists.
+		await expect
+			.poll(
+				async () => {
+					// Return to the top first: scrolling to a position the page is
+					// already at fires no event, so a retry would be silent.
+					await page.evaluate(() => {
+						window.scrollTo(0, 0);
+						window.scrollTo(0, 600);
+					});
+					return page.evaluate(() => localStorage.getItem('scrutabor-pos:ordinarium/credo'));
+				},
+				{ intervals: [1400, 1400, 1400, 1400], timeout: 15000 }
+			)
+			.not.toBeNull();
+		const savedAt = await page.evaluate(() => Date.now());
+		// leave for the catalog and come back — the ribbon holds
+		await page.getByRole('link', { name: 'strona główna modlitewnika' }).click();
+		await expect(page).toHaveURL(atRoute('/app/pl'));
+		await page.locator('details.catalog > summary').click();
+		await page.locator('a[href="/app/pl/ordinarium/credo"]').click();
+		await expect(page).toHaveURL(/credo/);
+		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+		// The seasonal test clock must advance across documents, too. Rewinding
+		// it on each navigation collides with the router's history identifiers.
+		expect(await page.evaluate(() => Date.now())).toBeGreaterThan(savedAt);
+		// a deep link outranks the ribbon: the word is centered, not the ribbon restored
+		await page.goto('/app/pl/ordinarium/credo?w=w003');
+		await expect(page.locator('aside')).toBeVisible();
+		await expect
+			.poll(() =>
+				page.evaluate(() => {
+					const r = document.getElementById('w003')?.getBoundingClientRect();
+					return !!r && r.top >= 0 && r.bottom <= window.innerHeight;
+				})
+			)
+			.toBe(true);
+		// an expired ribbon is ignored — planted from the catalog, where no
+		// leave-time save can overwrite it on the way in
+		await page.goto('/app/pl');
+		await page.evaluate(() => {
+			localStorage.setItem(
+				'scrutabor-pos:ordinarium/credo',
+				JSON.stringify({ y: 600, t: Date.now() - 13 * 60 * 60 * 1000 })
+			);
+		});
+		// Enter through the book itself. A second top-level page.goto to a URL
+		// already present in browser history may restore that history entry's
+		// scroll before SvelteKit can process the expired ribbon, making this
+		// browser-restoration test instead of a ribbon-expiry test.
+		await page.locator('details.catalog > summary').click();
+		await page.locator('a[href="/app/pl/ordinarium/credo"]').click();
+		await expect(page).toHaveURL(/credo/);
+		// Processing the expired entry is the signal. A fixed wait could inspect
+		// the initial top-of-page state before a starved afterNavigate callback had
+		// read the ribbon at all and therefore pass without exercising expiry.
+		await expect
+			.poll(() => page.evaluate(() => localStorage.getItem('scrutabor-pos:ordinarium/credo')))
+			.toBeNull();
+		expect(await page.evaluate(() => window.scrollY)).toBeLessThan(10);
+	}
+);
 
-test('closing the panel leaves the page where it is', async ({ page }) => {
+test('closing the panel leaves the page where it is', { tag: '@commit' }, async ({ page }) => {
 	await page.setViewportSize({ width: 800, height: 520 });
 	await page.goto('/app/pl/ordinarium/credo');
 	const id = await wordNearBottom(page);

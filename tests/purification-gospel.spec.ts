@@ -270,56 +270,60 @@ for (const language of ['pl', 'en'] as const) {
 	});
 
 	for (const { first, anchor, gloss, forms, lemmata } of constructions[language]) {
-		test(`${language} Purification Gospel construction ${wordId(first)} preserves every word and link`, async ({
-			page
-		}) => {
-			await page.setViewportSize({ width: 320, height: 568 });
-			await page.goto(`/app/${language}/formularium/${day}`);
-			await setHelp(page, 1);
-			await setTheme(page, 'dark');
-			const button = page.locator(`button[id="${text}.${wordId(anchor)}"]`);
-			await expect(button.locator('rt')).toHaveText(gloss);
-			await expect(button.locator('.token')).toHaveCount(forms.length);
-			await button.scrollIntoViewIfNeeded();
-			const before = await button.boundingBox();
-			await button.hover();
-			expect(await button.boundingBox()).toEqual(before);
-			await button.focus();
-			await button.press('Enter');
-			await expect(page.getByRole('dialog').locator('.construction-title')).toHaveText(forms);
-			await page.keyboard.press('Escape');
-			// A keyboard-opened panel navigates back on close. Let that finish
-			// before navigating to the first direct word address.
-			await expect(page.getByRole('dialog')).toHaveCount(0);
-			await noWordInTheAddress(page);
-			for (let offset = 0; offset < forms.length; offset++) {
-				await page.goto(`/app/${language}/formularium/${day}?w=${text}.${wordId(first + offset)}`);
-				const dialog = page.getByRole('dialog');
-				await expect(dialog.locator('.context-layer > .gloss')).toHaveText(gloss);
-				await expect(dialog.locator('.construction-card h3')).toHaveText(forms);
-				for (let i = 0; i < lemmata.length; i++) {
-					await expect(
-						dialog.locator('.construction-card').nth(i).locator('.head > a')
-					).toHaveAttribute('href', `/app/${language}/lemma?l=${lemmata[i]}`);
-				}
-				if (anchor === 83) {
-					const participle = dialog
-						.locator('.construction-card')
-						.filter({ has: page.getByRole('heading', { name: 'visúrum', exact: true }) });
-					await expect(participle.locator('.morph')).toContainText(
-						language === 'pl' ? 'czas przyszły' : 'future'
-					);
-					await expect(participle.locator('.morph')).toContainText(
-						language === 'pl' ? 'biernik' : 'accusative'
-					);
-				}
-				expect(
-					await dialog.locator('.inner').evaluate((el) => el.scrollWidth - el.clientWidth)
-				).toBe(0);
+		test(
+			`${language} Purification Gospel construction ${wordId(first)} preserves every word and link`,
+			language === 'en' && first === 134 ? { tag: '@commit' } : {},
+			async ({ page }) => {
+				await page.setViewportSize({ width: 320, height: 568 });
+				await page.goto(`/app/${language}/formularium/${day}`);
+				await setHelp(page, 1);
+				await setTheme(page, 'dark');
+				const button = page.locator(`button[id="${text}.${wordId(anchor)}"]`);
+				await expect(button.locator('rt')).toHaveText(gloss);
+				await expect(button.locator('.token')).toHaveCount(forms.length);
+				await button.scrollIntoViewIfNeeded();
+				const before = await button.boundingBox();
+				await button.hover();
+				expect(await button.boundingBox()).toEqual(before);
+				await button.focus();
+				await button.press('Enter');
+				await expect(page.getByRole('dialog').locator('.construction-title')).toHaveText(forms);
 				await page.keyboard.press('Escape');
-				await expect(dialog).toHaveCount(0);
+				// A keyboard-opened panel navigates back on close. Let that finish
+				// before navigating to the first direct word address.
+				await expect(page.getByRole('dialog')).toHaveCount(0);
 				await noWordInTheAddress(page);
+				for (let offset = 0; offset < forms.length; offset++) {
+					await page.goto(
+						`/app/${language}/formularium/${day}?w=${text}.${wordId(first + offset)}`
+					);
+					const dialog = page.getByRole('dialog');
+					await expect(dialog.locator('.context-layer > .gloss')).toHaveText(gloss);
+					await expect(dialog.locator('.construction-card h3')).toHaveText(forms);
+					for (let i = 0; i < lemmata.length; i++) {
+						await expect(
+							dialog.locator('.construction-card').nth(i).locator('.head > a')
+						).toHaveAttribute('href', `/app/${language}/lemma?l=${lemmata[i]}`);
+					}
+					if (anchor === 83) {
+						const participle = dialog
+							.locator('.construction-card')
+							.filter({ has: page.getByRole('heading', { name: 'visúrum', exact: true }) });
+						await expect(participle.locator('.morph')).toContainText(
+							language === 'pl' ? 'czas przyszły' : 'future'
+						);
+						await expect(participle.locator('.morph')).toContainText(
+							language === 'pl' ? 'biernik' : 'accusative'
+						);
+					}
+					expect(
+						await dialog.locator('.inner').evaluate((el) => el.scrollWidth - el.clientWidth)
+					).toBe(0);
+					await page.keyboard.press('Escape');
+					await expect(dialog).toHaveCount(0);
+					await noWordInTheAddress(page);
+				}
 			}
-		});
+		);
 	}
 }

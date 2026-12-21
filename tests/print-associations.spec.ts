@@ -68,115 +68,119 @@ for (const lang of ['pl', 'en'] as const) {
 	for (const movement of ['catechumenorum', 'offertorium', 'conclusio']) {
 		for (const help of [0, 1, 2] as const) {
 			for (const size of ['normal', 'largest']) {
-				test(`${lang} ${movement} help ${help} ${size} retains bounded print rows @reader`, async ({
-					page,
-					browserName
-				}, testInfo) => {
-					await page.addInitScript(
-						({ help, size }) => {
-							localStorage.setItem('scrutabor-help', String(help));
-							localStorage.setItem('scrutabor-reading', size);
-							localStorage.setItem('scrutabor-role', 'sacerdos');
-							localStorage.setItem('scrutabor-mass-form', 'cantu');
-						},
-						{ help, size }
-					);
-					await page.goto(`/app/${lang}/ordo/${movement}?dies=2026-04-12`);
-					await dayReady(page, lang);
-					await expect(page.locator('.part-text .verse').first()).toBeVisible();
-					while (await page.locator('button.unfold').count())
-						await page.locator('button.unfold').first().click();
-					while (await page.locator('button.repeated-toggle[aria-expanded="false"]').count())
-						await page.locator('button.repeated-toggle[aria-expanded="false"]').first().click();
-					await page.evaluate(() => document.fonts.ready);
-					const identity = () =>
-						page.locator('main').evaluate((main) => ({
-							ids: [...main.querySelectorAll('[id]')].map((node) => node.id),
-							latin: [...main.querySelectorAll('.verse')].map((verse) =>
-								[...verse.querySelectorAll('.base')].map((word) => word.textContent).join(' ')
-							),
-							translations: [...main.querySelectorAll('.translation')].map(
-								(node) => node.textContent
-							),
-							speakers: [...main.querySelectorAll('.who')].map((node) => node.textContent)
-						}));
-					const before = await identity();
-					for (const unit of await page.locator('.flow-unit, .print-opening').all()) {
-						await expect(unit).toHaveCSS('display', 'contents');
-					}
-					await page.emulateMedia({ media: 'print' });
-					const after = await identity();
-					const repeatedIds = after.ids.filter((id, index) => after.ids.indexOf(id) !== index);
-					expect(after).toEqual(before);
-					expect(repeatedIds).toEqual([]);
-					const openings = page.locator('.print-opening');
-					expect(await openings.count()).toBeGreaterThan(0);
-					for (const opening of await openings.all()) {
-						const compact = await opening.evaluate((node) => node.classList.contains('compact'));
-						const grid = await opening
-							.locator('.columns')
-							.evaluateAll((nodes) =>
-								nodes.some((node) => getComputedStyle(node).display === 'grid')
-							);
-						await expect(opening).toHaveCSS('break-inside', compact || grid ? 'avoid' : 'auto');
-						await expect(opening.locator('.part-head')).toHaveCount(1);
-						await expect(opening.locator('.verse').first()).toBeVisible();
-					}
-					for (const verse of await page.locator('.verse:has(.initial)').all()) {
-						const reservation = await verse.evaluate((node) => {
-							const style = getComputedStyle(node);
-							return { padding: parseFloat(style.paddingTop), margin: parseFloat(style.marginTop) };
-						});
-						expect(reservation.padding).toBeGreaterThan(0);
-						expect(reservation.margin).toBe(0);
-					}
-					for (const note of await page.locator('.part-note').all()) {
-						await expect(note).toHaveCSS('break-inside', 'avoid');
-					}
-					for (const note of await page.locator('.flow-unit[data-kind="terminal"]').all()) {
-						await expect(note).toHaveCSS('break-before', 'avoid');
-						await expect(note).toHaveCSS('break-after', 'auto');
-					}
-					if (browserName === 'chromium') {
-						const leads = await page.locator('.part').evaluateAll((parts) =>
-							parts.flatMap((part) => {
-								const verse = part.querySelector('.verse');
-								const title = part.querySelector('.part-title');
-								const guidance = part.querySelector('.part-note');
-								return verse && title && guidance
-									? [
-											{
-												title: title.textContent ?? '',
-												guidance: guidance.textContent ?? '',
-												words: [...verse.querySelectorAll('.base')].map(
-													(word) => word.textContent ?? ''
-												),
-												initial: verse.querySelector('.initial')?.textContent ?? null
-											}
-										]
-									: [];
-							})
+				test(
+					`${lang} ${movement} help ${help} ${size} retains bounded print rows @reader`,
+					movement === 'catechumenorum' && help === 1 ? { tag: '@commit' } : {},
+					async ({ page, browserName }, testInfo) => {
+						await page.addInitScript(
+							({ help, size }) => {
+								localStorage.setItem('scrutabor-help', String(help));
+								localStorage.setItem('scrutabor-reading', size);
+								localStorage.setItem('scrutabor-role', 'sacerdos');
+								localStorage.setItem('scrutabor-mass-form', 'cantu');
+							},
+							{ help, size }
 						);
-						expect(leads.length).toBeGreaterThan(0);
-						const pdf = testInfo.outputPath('complete-part-leads.pdf');
-						await page.pdf({
-							path: pdf,
-							format: 'A4',
-							printBackground: true,
-							preferCSSPageSize: true
-						});
-						const bbox = execFileSync('pdftotext', ['-bbox-layout', pdf, '-'], {
-							encoding: 'utf8'
-						});
-						for (const lead of leads)
-							expect(
-								printLeadPages(bbox, lead),
-								`Detached actual sacred opening: ${lead.title}`
-							).not.toEqual([]);
+						await page.goto(`/app/${lang}/ordo/${movement}?dies=2026-04-12`);
+						await dayReady(page, lang);
+						await expect(page.locator('.part-text .verse').first()).toBeVisible();
+						while (await page.locator('button.unfold').count())
+							await page.locator('button.unfold').first().click();
+						while (await page.locator('button.repeated-toggle[aria-expanded="false"]').count())
+							await page.locator('button.repeated-toggle[aria-expanded="false"]').first().click();
+						await page.evaluate(() => document.fonts.ready);
+						const identity = () =>
+							page.locator('main').evaluate((main) => ({
+								ids: [...main.querySelectorAll('[id]')].map((node) => node.id),
+								latin: [...main.querySelectorAll('.verse')].map((verse) =>
+									[...verse.querySelectorAll('.base')].map((word) => word.textContent).join(' ')
+								),
+								translations: [...main.querySelectorAll('.translation')].map(
+									(node) => node.textContent
+								),
+								speakers: [...main.querySelectorAll('.who')].map((node) => node.textContent)
+							}));
+						const before = await identity();
+						for (const unit of await page.locator('.flow-unit, .print-opening').all()) {
+							await expect(unit).toHaveCSS('display', 'contents');
+						}
+						await page.emulateMedia({ media: 'print' });
+						const after = await identity();
+						const repeatedIds = after.ids.filter((id, index) => after.ids.indexOf(id) !== index);
+						expect(after).toEqual(before);
+						expect(repeatedIds).toEqual([]);
+						const openings = page.locator('.print-opening');
+						expect(await openings.count()).toBeGreaterThan(0);
+						for (const opening of await openings.all()) {
+							const compact = await opening.evaluate((node) => node.classList.contains('compact'));
+							const grid = await opening
+								.locator('.columns')
+								.evaluateAll((nodes) =>
+									nodes.some((node) => getComputedStyle(node).display === 'grid')
+								);
+							await expect(opening).toHaveCSS('break-inside', compact || grid ? 'avoid' : 'auto');
+							await expect(opening.locator('.part-head')).toHaveCount(1);
+							await expect(opening.locator('.verse').first()).toBeVisible();
+						}
+						for (const verse of await page.locator('.verse:has(.initial)').all()) {
+							const reservation = await verse.evaluate((node) => {
+								const style = getComputedStyle(node);
+								return {
+									padding: parseFloat(style.paddingTop),
+									margin: parseFloat(style.marginTop)
+								};
+							});
+							expect(reservation.padding).toBeGreaterThan(0);
+							expect(reservation.margin).toBe(0);
+						}
+						for (const note of await page.locator('.part-note').all()) {
+							await expect(note).toHaveCSS('break-inside', 'avoid');
+						}
+						for (const note of await page.locator('.flow-unit[data-kind="terminal"]').all()) {
+							await expect(note).toHaveCSS('break-before', 'avoid');
+							await expect(note).toHaveCSS('break-after', 'auto');
+						}
+						if (browserName === 'chromium') {
+							const leads = await page.locator('.part').evaluateAll((parts) =>
+								parts.flatMap((part) => {
+									const verse = part.querySelector('.verse');
+									const title = part.querySelector('.part-title');
+									const guidance = part.querySelector('.part-note');
+									return verse && title && guidance
+										? [
+												{
+													title: title.textContent ?? '',
+													guidance: guidance.textContent ?? '',
+													words: [...verse.querySelectorAll('.base')].map(
+														(word) => word.textContent ?? ''
+													),
+													initial: verse.querySelector('.initial')?.textContent ?? null
+												}
+											]
+										: [];
+								})
+							);
+							expect(leads.length).toBeGreaterThan(0);
+							const pdf = testInfo.outputPath('complete-part-leads.pdf');
+							await page.pdf({
+								path: pdf,
+								format: 'A4',
+								printBackground: true,
+								preferCSSPageSize: true
+							});
+							const bbox = execFileSync('pdftotext', ['-bbox-layout', pdf, '-'], {
+								encoding: 'utf8'
+							});
+							for (const lead of leads)
+								expect(
+									printLeadPages(bbox, lead),
+									`Detached actual sacred opening: ${lead.title}`
+								).not.toEqual([]);
+						}
+						await page.emulateMedia({ media: 'screen' });
+						expect(await identity()).toEqual(before);
 					}
-					await page.emulateMedia({ media: 'screen' });
-					expect(await identity()).toEqual(before);
-				});
+				);
 			}
 		}
 	}
