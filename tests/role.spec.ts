@@ -4,7 +4,7 @@
 // The rule these guard is that nothing is ever HIDDEN. The silent prayers
 // fold to a line naming what is happening and open on one tap, and a
 // reader who serves or celebrates sees everything from the start.
-import { expect, test } from './fixtures';
+import { setMassOption, expect, test } from './fixtures';
 
 const CANON = '/app/pl/ordo/canon';
 
@@ -45,8 +45,8 @@ test('a server and a priest are shown everything from the start', async ({ page 
 
 test('the role survives leaving the page', async ({ page }) => {
 	await page.goto('/app/pl/ordo');
-	await page.getByRole('radio', { name: 'usługujący' }).click();
-	await expect(page.getByRole('radio', { name: 'usługujący' })).toHaveAttribute(
+	await setMassOption(page, 'role', 'usługujący');
+	await expect(page.locator('.picker [data-word="usługujący"]')).toHaveAttribute(
 		'aria-checked',
 		'true'
 	);
@@ -58,13 +58,14 @@ test('the role survives leaving the page', async ({ page }) => {
 test('a line the reader answers is marked as theirs', async ({ page }) => {
 	await page.goto('/app/pl/ordinarium/praefatio-dialogus');
 
-	// Each speaker is named once — the mark carries it after that. A reader
+	// Every speaker change is named so a reader can rejoin mid-dialogue. A reader
 	// in the pew is named for their OWN lines: Et cum spiritu tuo is one of
 	// the responses the 1958 instruction asks that every congregation be
 	// able to make (n. 25 a at a sung Mass, n. 31 a at a low one), so the
 	// line that used to be labelled ministrant over a congregation about to
 	// say it now says who is saying it (owner, 2026-08-09).
 	const named = page.locator('.who');
+	await expect(named).toHaveCount(6);
 	await expect(named.first()).toContainText('kapłan');
 	await expect(named.nth(1)).toContainText('wierni');
 	await expect(page.locator('.who-yours')).toHaveCount(0);
@@ -80,8 +81,8 @@ test('a Proper chant resolves delivery and conditional participation by Mass for
 
 	// Proper pages need the controls because both the delivery and the
 	// faithful's faculty change with the form of Mass.
-	await expect(page.getByRole('radio', { name: 'wierni' })).toBeVisible();
-	await expect(page.getByRole('radio', { name: 'śpiewana' })).toBeVisible();
+	await expect(page.locator('.picker[data-kind=role] .picker-trigger')).toHaveText('Wierni');
+	await expect(page.locator('.picker[data-kind=mass] .picker-trigger')).toHaveText('Msza śpiewana');
 	const introit = page.locator('#text-proprium-dominica-iv-adventus-introitus');
 
 	// At sung Mass the schola delivers the chant. DMS 25 c permits trained
@@ -102,7 +103,7 @@ test('a Proper chant resolves delivery and conditional participation by Mass for
 
 	// The same text is read by the priest at low Mass, while the fourth-degree
 	// faculty remains explicitly conditional.
-	await page.getByRole('radio', { name: 'cicha' }).click();
+	await setMassOption(page, 'mass', 'cicha');
 	await expect(introit.locator('.who-name').first()).toHaveText('kapłan');
 	await expect(introit.locator('.who-join').first()).toHaveText('wierni mogą dołączyć');
 	await expect(introit.locator('.verse.answer')).toHaveCount(0);
@@ -154,10 +155,10 @@ test('an Ordinary prayer shared with the faithful is named without a false versi
 	await expect(page.locator('.who-name')).toHaveCount(0);
 	await expect(page.locator('.verse .mark')).toHaveCount(0);
 	await expect(page.locator('.picker[data-kind="role"]')).toHaveCount(0);
-	await page.locator('.option[data-word="cicha"]').click();
+	await setMassOption(page, 'mass', 'cicha');
 	await expect(page.locator('.who-name').first()).toHaveText('kapłan i wierni');
 	await expect(page.locator('.verse .mark')).toHaveCount(0);
-	await page.locator('.option[data-word="śpiewana"]').click();
+	await setMassOption(page, 'mass', 'śpiewana');
 	await expect(page.locator('.who-performance')).toHaveCount(1);
 
 	// A persisted viewpoint cannot change the objective attribution or the
@@ -181,18 +182,18 @@ test('an Ordinary prayer shared with the faithful is named without a false versi
 	await page.goto('/app/pl/ordinarium/kyrie');
 	await expect(page.locator('.who-name').first()).toHaveText('wierni');
 	await expect(page.locator('.verse .mark')).toHaveCount(0);
-	await page.locator('.option[data-word="cicha"]').click();
+	await setMassOption(page, 'mass', 'cicha');
 	await expect(page.locator('.verse .mark').first()).toHaveText('V.');
 
 	// The ministers' Confiteor becomes a shared prayer only in a low Mass
 	// (31 b). Its objective attribution remains stable while the reader's
 	// own-part emphasis changes.
 	await page.goto('/app/pl/ordinarium/confiteor');
-	await page.locator('.option[data-word="śpiewana"]').click();
+	await setMassOption(page, 'mass', 'śpiewana');
 	await expect(page.locator('.who-name').first()).toHaveText('usługujący');
-	await page.locator('.option[data-word="cicha"]').click();
+	await setMassOption(page, 'mass', 'cicha');
 	await expect(page.locator('.who-name').first()).toHaveText('usługujący i wierni');
-	await page.locator('.option[data-word="kapłan"]').click();
+	await setMassOption(page, 'role', 'kapłan');
 	await expect(page.locator('.who-name').first()).toHaveText('usługujący i wierni');
 	await expect(page.locator('.verse .mark')).toHaveCount(0);
 });
@@ -215,7 +216,7 @@ test('the reader can change their part from a text page, and the marks follow', 
 	expect((await answered()).filter(Boolean)).not.toContain('V.');
 	const attribution = await page.locator('.who').allTextContents();
 
-	await page.getByRole('radio', { name: 'kapłan' }).click();
+	await setMassOption(page, 'role', 'kapłan');
 
 	// as the celebrant, his own are — and he does not "answer" them
 	expect((await answered()).filter(Boolean)).toContain('V.');
@@ -269,11 +270,11 @@ test('a text the sources say nothing about stays unmarked', async ({ page }) => 
 	await expect(page.locator('.initial').first()).toHaveText('G'); // Glória Patri
 
 	// while an exchange, whose sources do mark the voices, is marked on
-	// every line, with the names given once each
+	// every line, with a speaker name at each change
 	await page.goto('/app/pl/ordinarium/ite-missa-est');
 	const verses = await page.locator('.verse').count();
 	expect(await page.locator('.verse .mark').count()).toBe(verses);
-	expect(await page.locator('.who-name').count()).toBeLessThan(verses);
+	expect(await page.locator('.who-name').count()).toBe(verses);
 });
 
 test('a prayer everyone says is not marked either, though it is attributed', async ({ page }) => {
@@ -409,7 +410,7 @@ test('the reader’s own lines are the red ones, and the other voice recedes', a
 	expect(pew.some((c) => c.mark === 'V.' && !c.red)).toBe(true);
 
 	// as the celebrant, it is the other way round
-	await page.getByRole('radio', { name: 'kapłan' }).click();
+	await setMassOption(page, 'role', 'kapłan');
 	const priest = await colours();
 	expect(priest.filter((c) => c.red).every((c) => c.mark === 'V.')).toBe(true);
 	expect(priest.some((c) => c.mark === 'R.' && !c.red)).toBe(true);
@@ -537,7 +538,7 @@ test('choosing a part does not shift the parts beside it', async ({ page }) => {
 	// correctly disappeared with it.
 	await page.goto('/app/en/ordinarium/iudica-me');
 	const lefts = () =>
-		page.$$eval('.picker .option', (els) =>
+		page.$$eval('.picker .picker-trigger', (els) =>
 			els.map((e) => Math.round(e.getBoundingClientRect().left))
 		);
 
@@ -546,7 +547,7 @@ test('choosing a part does not shift the parts beside it', async ({ page }) => {
 	// selector outlived the compact form it named
 	expect(first.length).toBeGreaterThan(0);
 	for (const name of ['server', 'priest', 'the faithful']) {
-		await page.getByRole('radio', { name, exact: true }).click();
+		await setMassOption(page, 'role', name);
 		expect(await lefts(), `the row moved after choosing ${name}`).toEqual(first);
 	}
 });

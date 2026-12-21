@@ -1,8 +1,8 @@
 <script lang="ts">
 	import PageNav from '$lib/components/PageNav.svelte';
-	import RolePicker from '$lib/components/RolePicker.svelte';
+	import ReadingControls from '$lib/components/ReadingControls.svelte';
 	import DayPicker from '$lib/components/DayPicker.svelte';
-	import HelpLevels from '$lib/components/HelpLevels.svelte';
+
 	import { dayHref } from '$lib/proper.svelte';
 	import { M, type Lang } from '$lib/i18n';
 	import { ORDO } from '$lib/ordo';
@@ -32,25 +32,19 @@
 </svelte:head>
 
 <div class="page">
-	<PageNav {lang} />
+	<PageNav {lang} category="ordo" />
 
 	<main>
-		<h1 lang="la">Ordo Missæ</h1>
-		<p class="subtitle smallcaps">{msgs.ordoSubtitle}</p>
-
-		<!-- THE TABELLA (owner, 2026-08-21 — direction D): every setting is
-		     a row of one framed table, the same table a movement page and a
-		     reading page carry, mode first. Nothing on this page carries a
-		     proper, so the day row fills nothing here — it sets the day the
-		     six movements will carry. -->
-		<div class="help-row">
-			<div class="tabella">
-				<HelpLevels {lang} />
-				<DayPicker {lang} route={`/${lang}/ordo`} />
-				<RolePicker {lang} />
-				<RolePicker {lang} kind="mass" />
-			</div>
-		</div>
+		<ReadingControls
+			{lang}
+			title="Ordo Missæ"
+			subtitle={msgs.ordoSubtitle}
+			hasRoleChoice
+			hasMassFormChoice
+			paired={false}
+		>
+			{#snippet day()}<DayPicker {lang} route={`/${lang}/ordo`} />{/snippet}
+		</ReadingControls>
 
 		<div class="movements">
 			{#each movements as m (m.id)}
@@ -77,13 +71,6 @@
 	.formulary-catalog {
 		align-self: flex-end;
 		margin-block-start: 0.35rem;
-	}
-
-	.subtitle {
-		margin: 0.3rem 0 0;
-		text-align: center;
-		color: var(--ink-soft);
-		font-size: 0.85rem;
 	}
 
 	.movements {

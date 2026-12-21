@@ -21,9 +21,47 @@ export interface Messages {
 	 * Latin, the word-by-word, the bilingual view. */
 	levels: [string, string, string];
 	levelsLabel: string;
-	themeAria: { toLight: string; toDark: string };
-	textSizeAria: string;
-	textSizes: { normal: string; larger: string; largest: string };
+	reader: {
+		preferences: string;
+		appearance: string;
+		auto: string;
+		light: string;
+		dark: string;
+		size: string;
+		spacing: string;
+		compact: string;
+		standard: string;
+		relaxed: string;
+		numbers: string;
+		defaults: string;
+		done: string;
+		library: string;
+		prayers: string;
+		mass: string;
+		psalms: string;
+		departed: string;
+		bookmarks: string;
+		save: string;
+		remove: string;
+		empty: string;
+		sidebar: string;
+		order: string;
+		edition: string;
+		massSettings: string;
+		cantu: string;
+		lecta: string;
+		populus: string;
+		minister: string;
+		sacerdos: string;
+		latin: string;
+		study: string;
+		paired: string;
+		line: string;
+		unline: string;
+		find: string;
+		home: string;
+		failed: string;
+	};
 	langMenuAria: string;
 	searchLabel: string;
 	searchTitle: string;
@@ -280,9 +318,47 @@ const MESSAGES: Record<Lang, Messages> = {
 		bookHome: 'strona główna modlitewnika',
 		levels: ['łaciński', 'interlinearny', 'dwujęzyczny'],
 		levelsLabel: 'tryb',
-		themeAria: { toLight: 'przełącz na tryb jasny', toDark: 'przełącz na tryb ciemny' },
-		textSizeAria: 'wielkość pisma',
-		textSizes: { normal: 'standardowa', larger: 'większa', largest: 'największa' },
+		reader: {
+			preferences: 'Ustawienia czytania',
+			appearance: 'Wygląd',
+			auto: 'Auto',
+			light: 'Jasny',
+			dark: 'Ciemny',
+			size: 'Wielkość pisma',
+			spacing: 'Interlinia',
+			compact: 'Zwarta',
+			standard: 'Zwykła',
+			relaxed: 'Luźna',
+			numbers: 'Numery wierszy',
+			defaults: 'Domyślne',
+			done: 'Gotowe',
+			library: 'Biblioteka',
+			prayers: 'Modlitwy',
+			mass: 'Teksty Mszy',
+			psalms: 'Psalmy',
+			departed: 'Za zmarłych',
+			bookmarks: 'Zakładki',
+			save: 'Dodaj zakładkę',
+			remove: 'Usuń zakładkę',
+			empty: 'Brak zakładek.',
+			sidebar: 'Pokaż lub ukryj pasek boczny',
+			order: 'Porządek Mszy',
+			edition: 'Zakres wydania',
+			massSettings: 'Ustawienia Mszy',
+			cantu: 'Msza śpiewana',
+			lecta: 'Msza cicha',
+			populus: 'Wierni',
+			minister: 'Usługujący',
+			sacerdos: 'Kapłan',
+			latin: 'Łacina',
+			study: 'Interlinearnie',
+			paired: 'Przekład',
+			line: 'Zaznacz wiersz',
+			unline: 'Odznacz wiersz',
+			find: 'Szukaj w bibliotece',
+			home: 'Wszystkie działy',
+			failed: 'Nie udało się otworzyć biblioteki.'
+		},
 		langMenuAria: 'wybór języka',
 		searchLabel: 'szukaj',
 		searchTitle: 'Wyszukiwanie',
@@ -569,9 +645,47 @@ const MESSAGES: Record<Lang, Messages> = {
 		bookHome: 'prayer book home',
 		levels: ['Latin', 'interlinear', 'bilingual'],
 		levelsLabel: 'mode',
-		themeAria: { toLight: 'switch to light mode', toDark: 'switch to dark mode' },
-		textSizeAria: 'text size',
-		textSizes: { normal: 'normal', larger: 'larger', largest: 'largest' },
+		reader: {
+			preferences: 'Reading preferences',
+			appearance: 'Appearance',
+			auto: 'Auto',
+			light: 'Light',
+			dark: 'Dark',
+			size: 'Text size',
+			spacing: 'Line spacing',
+			compact: 'Compact',
+			standard: 'Standard',
+			relaxed: 'Relaxed',
+			numbers: 'Line numbers',
+			defaults: 'Defaults',
+			done: 'Done',
+			library: 'Library',
+			prayers: 'Prayers',
+			mass: 'Mass texts',
+			psalms: 'Psalms',
+			departed: 'For the dead',
+			bookmarks: 'Bookmarks',
+			save: 'Bookmark this reading',
+			remove: 'Remove bookmark',
+			empty: 'No bookmarks yet.',
+			sidebar: 'Toggle sidebar',
+			order: 'Order of Mass',
+			edition: 'About this edition',
+			massSettings: 'Mass settings',
+			cantu: 'Sung Mass',
+			lecta: 'Low Mass',
+			populus: 'The faithful',
+			minister: 'Server',
+			sacerdos: 'Priest',
+			latin: 'Latin',
+			study: 'Interlinear',
+			paired: 'Bilingual',
+			line: 'Mark line',
+			unline: 'Unmark line',
+			find: 'Search the library',
+			home: 'All sections',
+			failed: 'Unable to open the library.'
+		},
 		langMenuAria: 'language selection',
 		searchLabel: 'search',
 		searchTitle: 'Search',

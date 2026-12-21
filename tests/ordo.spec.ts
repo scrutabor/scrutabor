@@ -1,5 +1,13 @@
 // The flow view: the Mass in order, for a reader following it in the pew.
-import { setHelp, atRoute, bare as bareTest, expect, settled, test } from './fixtures';
+import {
+	setMassOption,
+	setHelp,
+	atRoute,
+	bare as bareTest,
+	expect,
+	settled,
+	test
+} from './fixtures';
 import { ORDO } from '../src/lib/ordo';
 
 test('the ordo is a map of six movements, walked in order', async ({ page }) => {
@@ -370,7 +378,7 @@ test('the reader is told which lines are theirs, and at which Mass', async ({ pa
 	// sung is the default (owner, 2026-08-10): where the traditional rite is
 	// celebrated at all it is usually the Sunday Mass, and n. 26 asks that
 	// the Sunday parish Mass be sung
-	await expect(page.locator('.picker .option.on', { hasText: 'śpiewana' })).toBeVisible();
+	await expect(page.locator('.picker .picker-trigger', { hasText: 'śpiewana' })).toBeVisible();
 	await expect(names().filter({ hasText: 'usługujący' }).first()).toBeVisible();
 
 	// The guide beside the servers’ confession must agree with the sung-Mass labels.
@@ -379,11 +387,11 @@ test('the reader is told which lines are theirs, and at which Mass', async ({ pa
 	await expect(confessionNote).not.toContainText('i wierni');
 
 	// at a low Mass the same lines are the faithful's, by n. 31 b
-	await page.locator('.option[data-word="cicha"]').click();
+	await setMassOption(page, 'mass', 'cicha');
 	await expect(names().filter({ hasText: 'usługujący i wierni' }).first()).toBeVisible();
 
 	// and a server still sees the rubrical speaker, which is what he needs
-	await page.locator('.option[data-word="usługujący"]').click();
+	await setMassOption(page, 'role', 'usługujący');
 	await expect(names().filter({ hasText: 'usługujący' }).first()).toBeVisible();
 });
 
@@ -400,7 +408,7 @@ test('the responses everyone makes are marked as such', async ({ page }) => {
 
 	// The role setting changes which lines are emphasized as the reader's own.
 	// It cannot erase the objective fact that the congregation answers here.
-	await page.locator('.option[data-word="kapłan"]').click();
+	await setMassOption(page, 'role', 'kapłan');
 	await expect(everyone).toHaveCount(objectiveNotices);
 });
 
@@ -423,7 +431,7 @@ test('the responses after the readings follow the sourced participation lists', 
 	await expect(laus.locator('.who-all')).toHaveCount(0);
 
 	// DMS 31 a names both among the first-degree responses at low Mass.
-	await page.locator('.option[data-word="cicha"]').click();
+	await setMassOption(page, 'mass', 'cicha');
 	await expect(deo.locator('.who-all')).toHaveText('odpowiadają wszyscy');
 	await expect(laus.locator('.who-all')).toHaveText('odpowiadają wszyscy');
 });

@@ -248,6 +248,76 @@
 {/if}
 
 <style>
+	@media screen {
+		.picker.day {
+			min-width: 0;
+			flex: 1;
+		}
+		.day .label {
+			display: none;
+		}
+		.picker.day .day-open {
+			font: inherit;
+			min-height: 44px;
+			line-height: 1.25;
+			gap: 0.55rem;
+			padding: 0;
+			margin: 0;
+		}
+		.day .calendar-icon {
+			order: -1;
+			color: var(--accent);
+			width: 1.1rem;
+			height: 1.1rem;
+		}
+		.picker.day .choice-title {
+			font-weight: 600;
+			color: var(--ink);
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+		.picker.day .choice-copy {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 2px 0.5em;
+		}
+		.day .choice-date {
+			font-size: 0.92em;
+		}
+		.day .choice-date::after {
+			content: '';
+			display: inline-block;
+			width: 0.4em;
+			height: 0.4em;
+			vertical-align: middle;
+			border-right: 1px solid;
+			border-bottom: 1px solid;
+			transform: translateY(-0.1em) rotate(45deg);
+			margin: 0 0.4em 0 0.7em;
+		}
+		.day .states:has(.state) {
+			display: block;
+			font-weight: 450;
+			line-height: 1.4;
+			padding-bottom: 0.5rem;
+		}
+		.day .state {
+			display: block;
+			font-size: 0.95em;
+			letter-spacing: normal;
+			margin: 0;
+		}
+		@media (max-width: 649px) {
+			.day .choice-date {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
+		}
+	}
 	.picker {
 		position: relative;
 	}

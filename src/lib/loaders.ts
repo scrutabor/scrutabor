@@ -89,6 +89,7 @@ export async function readingData(lang: Lang, category: string, slug: string) {
 		// imports the catalogue — which carries every manifest of the
 		// edition and had grown to three quarters of a megabyte of script
 		// on every prayer, to print one label.
+		hasTranslatedTitle: !!textFor(category, slug)?.localizedTitle[lang],
 		label: textFor(category, slug)?.localizedTitle[lang] ?? sectionFor(category)?.label[lang] ?? '',
 		// Just the entries this text can ask about, not the whole dictionary.
 		lex: await narrowLexicon([entry.text], lang),

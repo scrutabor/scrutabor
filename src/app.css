@@ -1,42 +1,34 @@
-/* Design tokens. Light: warm paper. Dark: warm, low-brightness — also the
-   in-pew mode (a separate "church" theme was folded into it, owner 2026-08-03).
-   Every text colour clears WCAG AA (4.5:1) against every surface it is set
-   on, including the tinted wash behind a tapped word — and since the
-   readability audit of 2026-08-20 the reading layers also carry APCA
-   floors (the size-and-weight-aware WCAG 3 draft metric), because WCAG 2
-   rated the old dark quiet ink as fine while readers got half the
-   perceptual contrast of light. Both checks live in
-   tests/contrast.spec.ts, which reads the tokens from the rendered page
-   rather than trusting this comment. The quiet layers were retuned on
-   the audit's numbers (owner, 2026-08-20): light soft #70624a -> #5a4e3b
-   (Lc 72 -> 80, the layer that carried the solarized feel — and now past
-   WCAG AAA), dark soft #9a8a6c -> #c1b8a6 (Lc 39.5 -> 63.5), dark rubric
-   #ce7460 -> #e1a99c (Lc 40 -> 62). */
+/* Neutral paper and fixed accents. Small text on charcoal uses a lighter
+   copper to retain the reading contrast floor on raised surfaces. */
 :root,
 [data-theme='light'] {
-	--bg: #f7f1e6;
+	--bg: #ffffff;
 	--scheme: light;
-	--surface: #fcf8ef;
-	--ink: #251e12;
-	--ink-soft: #5a4e3b;
-	--rubric: #9e2b1e;
-	--border: #e0d4ba;
-	--wash: #ede2c9;
-	--wash-strong: #e3d3ae;
-	--shadow: 0 -10px 34px rgba(66, 50, 22, 0.14);
-	--shadow-float: 0 6px 24px rgba(66, 50, 22, 0.18);
+	--surface: #ffffff;
+	--ink: #191919;
+	--ink-soft: #484848;
+	--rubric: #982433;
+	--accent: var(--rubric);
+	--rail: #f5f5f5;
+	--border: #dedede;
+	--wash: #f3f3f3;
+	--wash-strong: #e5e5e5;
+	--shadow: 0 -10px 34px rgba(0, 0, 0, 0.14);
+	--shadow-float: 0 6px 24px rgba(0, 0, 0, 0.18);
 }
 
 [data-theme='dark'] {
-	--bg: #1a1611;
+	--bg: #1b1b1d;
 	--scheme: dark;
-	--surface: #211c15;
-	--ink: #ddd1bb;
-	--ink-soft: #c1b8a6;
-	--rubric: #e1a99c;
-	--border: #372e20;
-	--wash: #2b2417;
-	--wash-strong: #3a3120;
+	--surface: #242426;
+	--ink: #f3f2ef;
+	--ink-soft: #c1c1c1;
+	--rubric: #e1ad8c;
+	--accent: #d8a07d;
+	--rail: #141415;
+	--border: #3b3b3d;
+	--wash: #252526;
+	--wash-strong: #38383a;
 	--shadow: 0 -10px 34px rgba(0, 0, 0, 0.45);
 	--shadow-float: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
@@ -51,15 +43,17 @@
 /* jscpd:ignore-start */
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
-		--bg: #1a1611;
+		--bg: #1b1b1d;
 		--scheme: dark;
-		--surface: #211c15;
-		--ink: #ddd1bb;
-		--ink-soft: #c1b8a6;
-		--rubric: #e1a99c;
-		--border: #372e20;
-		--wash: #2b2417;
-		--wash-strong: #3a3120;
+		--surface: #242426;
+		--ink: #f3f2ef;
+		--ink-soft: #c1c1c1;
+		--rubric: #e1ad8c;
+		--accent: #d8a07d;
+		--rail: #141415;
+		--border: #3b3b3d;
+		--wash: #252526;
+		--wash-strong: #38383a;
 		--shadow: 0 -10px 34px rgba(0, 0, 0, 0.45);
 		--shadow-float: 0 6px 24px rgba(0, 0, 0, 0.5);
 	}
@@ -190,6 +184,7 @@ em {
    Nothing reads 1.45rem for itself any more; TextBody's own geometry
    converts through it too. */
 :root {
+	--ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 	--reading: 1.45rem;
 	/* THE BARE SCALE. The study size above was chosen FOR the interlinear,
 	   whose 0.64em glosses need a large base; the bare modes — Latin and
@@ -255,17 +250,9 @@ em {
 	padding: 1.25rem 1.5rem 4rem;
 }
 
-/* THE TABELLA (owner, 2026-08-21 — direction D of the controls canvas):
-   every setting a reading surface offers is a row of ONE framed table,
-   identical on the Ordo index, the movement pages and the reading pages —
-   the end of the two visual languages the pickers wore for a year. The
-   whole family lives here because three components render its rows
-   (HelpLevels, DayPicker, RolePicker) and three surfaces compose the
-   frame — a family split across stylesheets stops being one the first
-   time somebody edits one of them (the clone check said so twice). Each
-   row carries its own hairline above, so the frame never has to reach
-   its children; the components keep only what is theirs alone. */
-.tabella {
+/* The public landing page's sample controls. */
+
+.specimen .tabella {
 	display: inline-flex;
 	flex-direction: column;
 	align-items: stretch;
@@ -276,7 +263,7 @@ em {
 	text-align: start;
 }
 
-.tabella .row {
+.specimen .tabella .row {
 	display: flex;
 	align-items: baseline;
 	gap: 0.8rem;
@@ -287,13 +274,13 @@ em {
 
 /* The mode row leads every table and carries no hairline — the lines land
    exactly between rows because each row below brings its own. */
-.tabella .help.row {
+.specimen .tabella .help.row {
 	border-top: 0;
 	background: var(--surface);
 	padding-block: 0.6rem;
 }
 
-.tabella .row > .label {
+.specimen .tabella .row > .label {
 	/* one shared label column, sized for the longest label in either
 	   language (dzień) */
 	flex: 0 0 3.4rem;
@@ -327,14 +314,14 @@ em {
    table wore the shared label column as dead room on its left (owner,
    2026-08-21). Alone, the label hugs its words and the pair centres as
    one line. The squeezed query below still stacks it on narrow screens. */
-.tabella > .row:only-child {
+.specimen .tabella > .row:only-child {
 	justify-content: center;
 	/* alone, the label needs its own air: the 0.8rem that reads right
 	   inside the aligned column read tight beside centred words */
 	gap: 1.15rem;
 }
 
-.tabella > .row:only-child > .label {
+.specimen .tabella > .row:only-child > .label {
 	flex: none;
 	min-width: 0;
 	text-align: start;
@@ -350,11 +337,11 @@ em {
 /* The first ink of every row lands on ONE line: the words' row gives
    back its first option's inline padding, so its first letter and the
    day's select both start exactly at the content edge. */
-.tabella .options {
+.specimen .tabella .options {
 	margin-inline-start: -0.15rem;
 }
 
-.tabella .option {
+.specimen .tabella .option {
 	appearance: none;
 	/* A separator and its word are one option. Flex may wrap BETWEEN
 	   options where a row permits it, never inside one: at the narrowest
@@ -373,7 +360,7 @@ em {
 	cursor: pointer;
 }
 
-.tabella .option + .option::before {
+.specimen .tabella .option + .option::before {
 	content: '·';
 	margin-inline-end: 0.45rem;
 	color: var(--border);
@@ -383,17 +370,17 @@ em {
 	font-weight: 400;
 }
 
-.tabella .slot {
+.specimen .tabella .slot {
 	position: relative;
 	display: inline-block;
 }
 
-.tabella .ghost {
+.specimen .tabella .ghost {
 	visibility: hidden;
 	font-weight: 600;
 }
 
-.tabella .real {
+.specimen .tabella .real {
 	position: absolute;
 	inset: 0;
 	display: grid;
@@ -406,12 +393,12 @@ em {
 	place-items: center start;
 }
 
-.tabella .option.on .real {
+.specimen .tabella .option.on .real {
 	color: var(--rubric);
 	font-weight: 600;
 }
 
-.tabella .option:hover {
+.specimen .tabella .option:hover {
 	color: var(--rubric);
 }
 
@@ -419,11 +406,11 @@ em {
    before it, so a ring on the button enclosed the dot belonging to the
    previous part and started a third of a word to its left (owner,
    2026-08-09). */
-.tabella .option:focus-visible {
+.specimen .tabella .option:focus-visible {
 	outline: none;
 }
 
-.tabella .option:focus-visible .slot {
+.specimen .tabella .option:focus-visible .slot {
 	outline: 2px solid var(--rubric);
 	outline-offset: 3px;
 	border-radius: 0.15rem;
@@ -436,11 +423,11 @@ em {
 	/* On a narrow screen the content-width table stood as a pillar with
 	   paper on both sides (owner, 2026-08-21): squeezed, it takes the
 	   container's whole width, and its margins are the page's own. */
-	.tabella {
+	.specimen .tabella {
 		width: 100%;
 	}
 
-	.tabella .row {
+	.specimen .tabella .row {
 		flex-direction: column;
 		align-items: center;
 		gap: 0.2rem;
@@ -450,11 +437,11 @@ em {
 	/* The desktop-only-child rule has greater specificity than the shared
 	   row rule above. Once the label stacks, its generous horizontal gap
 	   becomes an oversized vertical void unless it is reset explicitly. */
-	.tabella > .row:only-child {
+	.specimen .tabella > .row:only-child {
 		gap: 0.2rem;
 	}
 
-	.tabella .row > .label {
+	.specimen .tabella .row > .label {
 		flex: none;
 		/* the column is given back here, and its floor with it */
 		min-width: 0;
@@ -465,11 +452,11 @@ em {
 	   line at 320px under the 140% root, in both languages (the Polish
 	   row is the longest), and the separators and paddings were what
 	   broke it to two. */
-	.tabella .option {
+	.specimen .tabella .option {
 		padding-inline: 0.05rem;
 	}
 
-	.tabella .option + .option::before {
+	.specimen .tabella .option + .option::before {
 		margin-inline-end: 0.3rem;
 	}
 }
@@ -1023,6 +1010,7 @@ a {
 		--ink: #111;
 		--ink-soft: #444;
 		--rubric: #7a1d14;
+		--accent: var(--rubric);
 		--border: #aaa;
 		--wash: #fff;
 		--wash-strong: #fff;

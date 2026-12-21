@@ -808,7 +808,7 @@ test('the about sheet and the word panel take turns', async ({ page }) => {
 test('the about sheet speaks the interface language', async ({ page }) => {
 	await page.goto('/app/en/orationes/pater-noster');
 	const pill = page.locator('.about-pill');
-	await expect(pill).toContainText('about this prayer');
+	await expect(pill).toHaveAccessibleName('about this prayer');
 	await pill.click();
 	await expect(page.locator('aside.about-sheet')).toContainText('Lord’s Prayer');
 });
@@ -1256,13 +1256,14 @@ test('the part control appears only where it changes something', async ({ page }
 	// dialogue's delivery differs between sung and low Mass (the celebrant sings the
 	// three invitations), so the form control appears there too.
 	await page.goto('/app/en/ordinarium/praefatio-dialogus');
-	await expect(page.getByRole('radio', { name: 'the faithful', exact: true })).toBeVisible();
+	await expect(page.locator('.picker[data-kind=role] .picker-trigger')).toHaveText('The faithful');
 	await expect(page.locator('.picker[data-kind="mass"]')).toHaveCount(1);
 
 	// One missal speaker, but a real participation change: at Low Mass the
 	// faithful may say the ministers' Confiteor with the server (DMS 31 b).
 	await page.goto('/app/en/ordinarium/confiteor');
-	await expect(page.getByRole('radio', { name: 'the faithful', exact: true })).toBeVisible();
+	await expect(page.locator('.picker[data-kind=role] .picker-trigger')).toHaveText('The faithful');
+	await page.locator('.picker[data-kind=mass] .picker-trigger').click();
 	await expect(page.getByRole('radio', { name: 'low' })).toBeVisible();
 
 	// Degree 2 versus 3 is documentary metadata until the reading page names
@@ -1278,7 +1279,7 @@ test('the part control appears only where it changes something', async ({ page }
 	await expect(page.locator('.picker[data-kind="mass"]')).toHaveCount(0);
 
 	await page.goto('/app/en/ordinarium/quod-ore-sumpsimus'); // the priest's, throughout
-	await expect(page.getByRole('radio', { name: 'the faithful', exact: true })).toHaveCount(0);
+	await expect(page.locator('.picker[data-kind=role]')).toHaveCount(0);
 	// and the reading-mode control, which always does something, stays
 	await expect(page.locator('.help [role="radiogroup"]')).toBeVisible();
 });

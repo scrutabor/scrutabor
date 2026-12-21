@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { setMassOption, expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // A second-class feast kept off its day by a second-class Sunday is commemorated in the Sunday's
@@ -185,7 +185,7 @@ for (const day of CASES)
 			await oneAddressEach(page);
 
 			// The low/sung control selects again and never keeps the other form's sequence.
-			await page.getByRole('radio', { name: new RegExp(`${text.low}$`) }).click();
+			await setMassOption(page, 'mass', new RegExp(`${text.low}$`));
 			await expect(postcommunion.locator('.variant-head')).toHaveCount(0);
 			await expect(page.locator(`[id="${day.sunday}-postcommunio${OTHER}.w001"]`)).toHaveCount(0);
 			await expect(page.locator(`[id="${day.feast}-postcommunio.w001"]`)).toHaveCount(1);

@@ -314,7 +314,7 @@ export function wordPanel(host: WordPanelHost) {
 			if (selectedId !== id || (landing && !settling)) return;
 			const el = readingElement(id);
 			const sheet = document.querySelector('aside.panel');
-			if (!el || !sheet) return;
+			if (!el || !sheet || sheet.hasAttribute?.('data-floating')) return;
 			const overlap = el.getBoundingClientRect().bottom + 16 - sheet.getBoundingClientRect().top;
 			if (overlap <= 0) return;
 			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

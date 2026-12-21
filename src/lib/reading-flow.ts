@@ -25,6 +25,7 @@ export interface FlowBinding {
 	sharedSpeaker: Segment['speaker'] | undefined;
 	sharedPrayer: boolean;
 	namesPerformance: (index: number) => boolean;
+	namesSpeaker: (index: number) => boolean;
 	options: Parameters<typeof textFlowUnits>[2];
 }
 
@@ -55,7 +56,14 @@ export function flowBinding(
 	const rows: LitanyRow[] = settings.litanyColumns
 		? litanyRows(segs)
 		: segs.map((_, primary) => ({ primary }));
+	// Repeat the speaker at changes in a Mass dialogue. Litanies and devotional texts
+	// keep the short response marks after the first appearance.
+	const dialogue = doc.id.startsWith('ordinarium.') && marks.isDialogue(segs);
+	const namesSpeaker = (index: number) =>
+		!settings.referenceOnly &&
+		(dialogue ? marks.marked(segs, index) : marks.namesSpeaker(segs, index));
 	return {
+		namesSpeaker,
 		segs,
 		rows,
 		firstSharedVerse,
@@ -66,8 +74,7 @@ export function flowBinding(
 			hideOpeningRubric: settings.hideOpeningRubric ?? false,
 			namesWho: (i) =>
 				!settings.referenceOnly &&
-				((showSpeakerNames &&
-					(sharedPrayer ? i === firstSharedVerse : marks.namesSpeaker(segs, i))) ||
+				((showSpeakerNames && (sharedPrayer ? i === firstSharedVerse : namesSpeaker(i))) ||
 					namesPerformance(segs, i, form) ||
 					marks.namesVoice(segs, i) ||
 					(mayJoin(segs[i], form) && marks.namesConditionalParticipation(segs, i, form))),

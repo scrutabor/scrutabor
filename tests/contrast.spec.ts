@@ -29,6 +29,12 @@ function contrast(a: string, b: string): number {
 	return (hi + 0.05) / (lo + 0.05);
 }
 
+// CSS minification can shorten e.g. white to #fff. Preserve the six-digit
+// guard and the same arithmetic for the expanded value.
+function expandHex(token: string) {
+	return token.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3');
+}
+
 for (const theme of ['light', 'dark'] as const) {
 	test(`every text colour clears AA on every surface — ${theme}`, async ({ page }) => {
 		await page.goto('/app/pl/ordinarium/gloria');
@@ -47,6 +53,7 @@ for (const theme of ['light', 'dark'] as const) {
 		// or a wash rewritten as color-mix() left this gate green while it
 		// compared nothing.
 		for (const name of [...INK, ...SURFACES, '--wash-strong']) {
+			tokens[name] = expandHex(tokens[name]);
 			expect(tokens[name], `${name} must be a hex token`).toMatch(/^#[0-9a-f]{6}$/i);
 		}
 
@@ -189,6 +196,7 @@ for (const theme of ['light', 'dark'] as const) {
 			{ t: theme, names: [...INK, ...SURFACES] }
 		);
 		for (const name of [...INK, ...SURFACES]) {
+			tokens[name] = expandHex(tokens[name]);
 			expect(tokens[name], `${name} must be a hex token`).toMatch(/^#[0-9a-f]{6}$/i);
 		}
 		const failures: string[] = [];

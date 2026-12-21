@@ -38,6 +38,7 @@
 		citedVerse = null,
 		citedSegments = [],
 		onsegmentselect,
+		onlineselect,
 		collapsedSegments = [],
 		litanyColumns = false,
 		showSpeakerNames = true,
@@ -74,6 +75,7 @@
 		citedSegments?: string[];
 		/** Selects one segment, or extends the current range with Shift. */
 		onsegmentselect?: (id: string, extend: boolean) => void;
+		onlineselect?: (id: string) => void;
 		/** Optional reading-page folds for repeated, already-familiar prayers. */
 		collapsedSegments?: string[];
 		/** Prayer-book setting: pair each litany invocation with its response. */
@@ -172,7 +174,14 @@
 	const firstSharedVerse = $derived(binding.firstSharedVerse);
 	const sharedSpeaker = $derived(binding.sharedSpeaker);
 	const sharedPrayer = $derived(binding.sharedPrayer);
-	const namesSpeaker = (i: number) => !referenceOnly && marks.namesSpeaker(segs, i);
+	const namesSpeaker = (i: number) => binding.namesSpeaker(i);
+	// Count spoken lines within this prayer. Biblical verse numbers keep their own addresses.
+	const lineNumbers = $derived.by(() => {
+		if (verses || litanyColumns || (!onsegmentselect && !onlineselect)) return [];
+		let n = 0;
+		const lines = segs.map((s) => (s.type === 'verse' ? ++n : 0));
+		return n > 1 ? lines : [];
+	});
 	const marked = (i: number) => !referenceOnly && marks.marked(segs, i);
 	const namesVoice = (i: number) => !referenceOnly && marks.namesVoice(segs, i);
 	const firstVerse = $derived(marks.firstVerseWithInitial(segs));
@@ -577,7 +586,7 @@
 			class:repeated
 			class:repeated-open={repeatedOpen}
 			class:cited={verseNo !== undefined && verseNo === citedVerse}
-			class:segment-selectable={onsegmentselect !== undefined}
+			class:segment-selectable={!!onsegmentselect || !!onlineselect}
 			class:segment-selected={selected}
 			class:segment-joins-before={joinsSelectedBefore}
 			class:segment-joins-after={joinsSelectedAfter}
@@ -587,6 +596,7 @@
 			{#if onsegmentselect}<button
 					type="button"
 					class="segment-control"
+					data-line={lineNumbers[i]}
 					{lang}
 					aria-pressed={selected}
 					aria-label={selected
@@ -595,6 +605,17 @@
 							: M[lang].segmentNarrow
 						: M[lang].segmentSelect}
 					onclick={(event) => onsegmentselect?.(seg.id, event.shiftKey)}
+				></button>{/if}
+			{#if onlineselect && lineNumbers[i]}<button
+					type="button"
+					class="line-number requires-script"
+					{lang}
+					aria-pressed={selected}
+					aria-label={(selected ? M[lang].reader.unline : M[lang].reader.line) +
+						' ' +
+						lineNumbers[i]}
+					data-line={lineNumbers[i]}
+					onclick={() => onlineselect?.(seg.id)}
 				></button>{/if}
 			{#if verseNo !== undefined}<span
 					class="segment-anchor"
@@ -640,12 +661,12 @@
 					>{/if}<span class="sr-only" {lang}>{speakerName ?? M[lang].speakers[speaker]}:</span
 				>{:else if verseNo !== undefined}{#if onverse}<button
 						type="button"
-						class="mark"
+						class="mark verse-number"
 						{lang}
 						aria-label={M[lang].verseAria(verseNo)}
 						aria-pressed={verseNo === citedVerse}
 						onclick={() => onverse?.(verseNo)}><span class="ink">{verseNo}</span></button
-					>{:else}<span class="mark">{verseNo}</span
+					>{:else}<span class="mark verse-number">{verseNo}</span
 					>{/if}{/if}{#each interlinear as run (run.words[0].id)}{#if helpLevel === 1 && run.alignment?.gloss && run.words.length > 1}{@const sharedRaised =
 						i === firstVerse &&
 						visibleWords.indexOf(run.words[0]) === 0}{@const constructionTarget = domId(
@@ -702,6 +723,9 @@
 {/snippet}
 
 <style>
+	.line-number {
+		display: none;
+	}
 	.rubric-anchor {
 		display: block;
 		height: 0;

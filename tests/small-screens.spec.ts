@@ -89,10 +89,12 @@ test('every menu opens onto the screen, not off the edge of it', async ({ page }
 			// same as above: the size is already stored, so this is one load
 			// and the fixture's goto has waited for it
 			await page.goto('/app/pl/ordo');
-			for (const name of ['wybór języka', 'wielkość pisma']) {
+			for (const name of ['wybór języka', 'Ustawienia czytania']) {
 				await page.getByRole('button', { name: new RegExp(name) }).click();
 				const box = await page.evaluate(() => {
-					const r = document.querySelector('.menu ul')!.getBoundingClientRect();
+					const r = document
+						.querySelector('dialog.preferences[open], .menu ul')!
+						.getBoundingClientRect();
 					return { left: r.left, right: r.right, vw: document.documentElement.clientWidth };
 				});
 				if (box.left < -0.5 || box.right > box.vw + 0.5)
@@ -158,14 +160,8 @@ test('a wide screen keeps every control in its unstacked form', async ({ page })
 					[...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().top))
 				).size;
 			return {
-				// per control: two of them sit in this row now, the reader's
-				// part and the kind of Mass, and each must keep its own
-				// options on one line
-				partRows: Math.max(
-					rows('.picker[data-kind="role"] .option'),
-					rows('.picker[data-kind="mass"] .option')
-				),
-				labelLines: document.querySelector('.picker .label')!.getClientRects().length,
+				partRows: rows('.mass-tools .picker-trigger'),
+				labelLines: document.querySelector('.picker .picker-trigger')!.getClientRects().length,
 				modeRows: rows('.help .option')
 			};
 		});
@@ -175,52 +171,32 @@ test('a wide screen keeps every control in its unstacked form', async ({ page })
 		expect(shape.modeRows, `${at}: the mode words wrapped with room to spare`).toBe(1);
 	}
 
-	// and on the index, each tabella row keeps its own options side by side.
-	// Two of them stand there — the reader's part and the kind of Mass — so
-	// this counts rows WITHIN a control, not across the pair, which of
-	// course sit on two rows because they are two settings.
+	// The index uses the same desktop pickers as the movement.
 	await page.setViewportSize({ width: 1200, height: 900 });
 	await page.goto('/app/pl/ordo');
-	const fullRows = await page.evaluate(() =>
-		['role', 'mass'].map(
-			(kind) =>
-				new Set(
-					[...document.querySelectorAll(`.picker[data-kind="${kind}"] .option`)].map((e) =>
-						Math.round(e.getBoundingClientRect().top)
-					)
-				).size
-		)
-	);
-	expect(fullRows, 'a tabella row stacked on a wide screen').toEqual([1, 1]);
+	const top = await page
+		.locator('.picker-trigger:visible')
+		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+	expect(top).toHaveLength(2);
+	expect(top[0]).toBeCloseTo(top[1], 0);
 });
-
-test('a mode-only table keeps its stacked label close to the choices', async ({ page }) => {
+test('on a phone the three reading modes fit on one row below the title', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/app/pl/orationes/ave-maria');
-	await settled(page);
-
-	const gap = await page.evaluate(() => {
-		const label = document.querySelector('.help > .label')!.getBoundingClientRect();
-		const choices = document.querySelector('.help > .options')!.getBoundingClientRect();
-		return choices.top - label.bottom;
-	});
-
-	expect(gap, 'the mobile mode label drifted away from its choices').toBeLessThanOrEqual(6);
+	const rects = await page
+		.locator('.help .option')
+		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()));
+	expect(rects).toHaveLength(3);
+	for (const [i, r] of rects.entries()) {
+		expect(r.top).toBe(rects[0].top);
+		expect(r.height).toBeGreaterThanOrEqual(44);
+		if (i > 0) expect(r.left).toBeGreaterThan(rects[i - 1].right);
+	}
 });
 
-test('each part is drawn in its own slot, not over its separator', async ({ page }) => {
-	// The row keeps every part at the width of its BOLD form so
-	// that choosing one does not nudge its neighbours: a hidden copy sets
-	// the width and the visible word is laid over it. The word was laid
-	// over the whole BUTTON, which also holds the middot before it — so
-	// every unselected word was drawn a few pixels left of its own slot,
-	// into the separator. It looked like uneven spacing, which is a hard
-	// thing to see and a very easy thing to state: the visible word and the
-	// copy that reserves its room are the same box.
-	//
-	// Both parts of the mechanism are checked here, because a fix for
-	// either one alone is easy to reach for: the words must not move when a
-	// different part is chosen, and they must sit where their slot is.
+test('each Mass option stays within its slot and changing roles keeps the menu aligned', async ({
+	page
+}) => {
 	for (const [width, size] of [
 		[1280, 'normal'],
 		[390, 'largest']
@@ -230,37 +206,35 @@ test('each part is drawn in its own slot, not over its separator', async ({ page
 		await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
 		await page.reload();
 		await settled(page);
-
+		const opener = page.locator(
+			width === 390 ? '.mass-settings' : '.picker[data-kind=role] .picker-trigger'
+		);
+		await opener.click();
+		const options = page.locator('.picker[data-kind=role] .option:visible');
+		await expect(options).toHaveCount(3);
 		const slots = () =>
-			page.evaluate(() =>
-				[...document.querySelectorAll('.picker .option')].map((o) => {
-					const ghost = o.querySelector('.ghost')!.getBoundingClientRect();
-					const real = o.querySelector('.real')!.getBoundingClientRect();
+			options.evaluateAll((nodes) =>
+				nodes.map((node) => {
+					const button = node.getBoundingClientRect();
+					const label = node.querySelector('.real')!.getBoundingClientRect();
 					return {
-						word: (o as HTMLElement).dataset.word!,
-						offBy: Math.max(Math.abs(ghost.x - real.x), Math.abs(ghost.right - real.right)),
-						x: Math.round(ghost.x)
+						inside:
+							label.left >= button.left - 0.5 &&
+							label.right <= button.right + 0.5 &&
+							label.bottom <= button.bottom + 0.5,
+						width: button.width,
+						x: button.x
 					};
 				})
 			);
-
 		const before = await slots();
-		for (const slot of before)
-			expect(slot.offBy, `${width}px/${size}: “${slot.word}” is drawn off its slot`).toBeLessThan(
-				0.5
-			);
-
-		await page.locator('.picker .option').last().click();
+		expect(before.every((slot) => slot.inside)).toBe(true);
+		await options.last().click();
+		if (width !== 390) await opener.click();
 		const after = await slots();
-		expect(
-			after.map((s) => s.x),
-			`${width}px/${size}: choosing a part moved the others`
-		).toEqual(before.map((s) => s.x));
-		for (const slot of after)
-			expect(
-				slot.offBy,
-				`${width}px/${size}: “${slot.word}” is drawn off its slot once chosen`
-			).toBeLessThan(0.5);
+		expect(after.every((slot) => slot.inside)).toBe(true);
+		expect(after.map((slot) => slot.width)).toEqual(before.map((slot) => slot.width));
+		if (width === 390) expect(after.map((slot) => slot.x)).toEqual(before.map((slot) => slot.x));
 	}
 });
 

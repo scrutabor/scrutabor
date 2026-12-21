@@ -26,12 +26,12 @@ it.each([
 	'%s Preface dialogue names the celebrant and the answer in both forms of Mass',
 	async (lang, priest, low, sung, voice) => {
 		expect(await labels('ordinarium/praefatio-dialogus', lang, 'lecta')).toEqual({
-			names: [priest, low],
+			names: [priest, low, priest, low, priest, low],
 			voices: [],
 			marks: DIALOGUE_MARKS
 		});
 		expect(await labels('ordinarium/praefatio-dialogus', lang, 'cantu')).toEqual({
-			names: [priest, sung],
+			names: [priest, sung, priest, sung, priest, sung],
 			voices: [voice],
 			marks: DIALOGUE_MARKS
 		});

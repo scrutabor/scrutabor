@@ -1,22 +1,15 @@
 // The reading size: three steps, set once, kept.
-import { expect, settled, test } from './fixtures';
+import { preference, expect, settled, test } from './fixtures';
 import { interlinearGeometry } from './interlinear-geometry';
 import type { Page } from '@playwright/test';
 
-const trigger = (page: Page) => page.getByRole('button', { name: /text size/i });
-
-// The rows are plain buttons in a disclosure, not options in a listbox:
-// the menu wore role="listbox" once without implementing its keyboard
-// contract, and the a11y review replaced the costume with honest
-// aria-expanded + aria-current (Menu.svelte). By ACCESSIBLE NAME, not by
-// text: each row's text also holds its aria-hidden sample letter, which
-// the name correctly omits.
-const row = (page: Page, name: string) =>
-	page.locator('.menu ul').getByRole('button', { name, exact: true });
-
-async function choose(page: Page, name: string) {
-	await trigger(page).click();
-	await row(page, name).click();
+const trigger = (page: Page) => page.getByRole('button', { name: 'Reading preferences' });
+const sizes = { normal: '100%', larger: '120%', largest: '140%' } as const;
+const row = (page: Page, name: keyof typeof sizes) =>
+	page.locator('dialog.preferences').getByRole('button', { name: sizes[name], exact: true });
+async function choose(page: Page, name: keyof typeof sizes) {
+	await preference(page, sizes[name]);
+	await expect(page.locator('html')).toHaveAttribute('data-reading', name);
 }
 
 const size = (page: Page) =>
@@ -41,22 +34,17 @@ test('the control says what it is on, and what else it could be', async ({ page 
 	// him neither — the text changed size and nothing said which of three
 	// steps he had landed on or what the others were.
 	await page.goto('/app/en/ordinarium/credo');
-	await expect(trigger(page)).toHaveAccessibleName('text size: normal');
-
+	await expect(trigger(page)).toBeVisible();
 	await trigger(page).click();
-	// the accessible names, not the text: each row also carries a sample
-	// letter, which is aria-hidden because it says nothing a reader needs
-	const options = page.locator('.menu-row');
-	await expect(options).toHaveCount(3);
-	for (const [i, name] of ['normal', 'larger', 'largest'].entries()) {
-		await expect(options.nth(i)).toHaveAccessibleName(name);
-	}
-	await expect(options.nth(0)).toHaveAttribute('aria-current', 'true');
-
+	const options = page.getByRole('group', { name: 'Text size' }).getByRole('button');
+	await expect(options).toHaveText(Object.values(sizes));
+	await expect(row(page, 'normal')).toHaveAttribute('aria-pressed', 'true');
 	await row(page, 'largest').click();
-	await expect(trigger(page)).toHaveAccessibleName('text size: largest');
+	await expect(row(page, 'largest')).toHaveAttribute('aria-pressed', 'true');
+	await expect(row(page, 'normal')).toHaveAttribute('aria-pressed', 'false');
+	await page.keyboard.press('Escape');
 	await trigger(page).click();
-	await expect(row(page, 'largest')).toHaveAttribute('aria-current', 'true');
+	await expect(row(page, 'largest')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('it answers on the pages with no Latin on them too', async ({ page }) => {
@@ -68,18 +56,16 @@ test('it answers on the pages with no Latin on them too', async ({ page }) => {
 		await page.goto(url);
 		expect(await page.locator('.verse').count(), `${url} has no reading text`).toBe(0);
 		await choose(page, 'larger');
-		await expect(trigger(page), `${url}: the control did not show the change`).toHaveAccessibleName(
-			'text size: larger'
-		);
+		await expect(page.locator('html')).toHaveCSS('font-size', '19.2px');
 		await choose(page, 'normal');
-		await expect(trigger(page)).toHaveAccessibleName('text size: normal');
+		await expect(page.locator('html')).toHaveCSS('font-size', '16px');
 	}
 });
 
 test('three steps, each larger than the last', async ({ page }) => {
 	await page.goto('/app/en/ordinarium/confiteor');
 	const seen: number[] = [];
-	for (const step of ['normal', 'larger', 'largest']) {
+	for (const step of ['normal', 'larger', 'largest'] as const) {
 		await choose(page, step);
 		seen.push((await size(page)).latin);
 	}
@@ -117,9 +103,8 @@ test('the choice survives the page, the navigation and the reload', async ({ pag
 	await page.reload();
 	await settled(page);
 	expect((await size(page)).root, 'kept across a reload').toBe(chosen);
-	await expect(trigger(page), 'and the control still says so').toHaveAccessibleName(
-		'text size: larger'
-	);
+	await trigger(page).click();
+	await expect(row(page, 'larger')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a reader who asked for large print never sees the page start small', async ({ page }) => {
@@ -157,7 +142,7 @@ test('the mark is optically centred in its pill', async ({ page }) => {
 	await page.goto('/app/en/ordinarium/credo');
 	const alignment = await page.evaluate(() => {
 		const btn = [...document.querySelectorAll('button')].find((b) =>
-			(b.getAttribute('aria-label') || '').startsWith('text size')
+			(b.getAttribute('aria-label') || '').startsWith('Reading preferences')
 		)!;
 		const mark = btn.querySelector<HTMLElement>('.aa')!;
 		const b = btn.getBoundingClientRect();
@@ -234,14 +219,14 @@ test('the mode words hold their row at the smallest screen and the largest print
 		await page.reload();
 		await settled(page);
 		const shape = await page.evaluate(() => {
-			const frame = document.querySelector('.tabella')!.getBoundingClientRect();
+			const frame = document.querySelector('.reader-tabs')!.getBoundingClientRect();
 			const options = [...document.querySelectorAll('.help .option')];
-			const inks = options.map((o) => o.querySelector('.real')!.getBoundingClientRect());
+			const inks = options.map((o) => o.querySelector('.mode-tab')!.getBoundingClientRect());
 			return {
 				rows: new Set(options.map((o) => Math.round(o.getBoundingClientRect().top))).size,
 				inkRows: new Set(inks.map((b) => Math.round(b.top))).size,
 				insideFrame: inks.every((b) => b.left >= frame.left + 1 && b.right <= frame.right - 1),
-				tappable: options.every((o) => o.getBoundingClientRect().height >= 23)
+				tappable: options.every((o) => o.getBoundingClientRect().height >= 44)
 			};
 		});
 		expect(shape.rows, `${lang}: the mode words broke across lines`).toBe(1);

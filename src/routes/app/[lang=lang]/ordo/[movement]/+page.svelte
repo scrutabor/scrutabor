@@ -1,15 +1,17 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
+	import { replaceState } from '$app/navigation';
 	import { ownsLocation, pageUrl } from '$lib/url';
 	import type { GlossDocument, Speaker, TextDocument } from '$lib/corpus';
 	import { arrowNav } from '$lib/arrow-nav';
-	import HelpLevels, { initialHelp } from '$lib/components/HelpLevels.svelte';
+	import { initialHelp } from '$lib/components/HelpLevels.svelte';
 	import ContentLoader from '$lib/components/ContentLoader.svelte';
 	import ComponentConditionNote from '$lib/components/ComponentConditionNote.svelte';
 	import MarkLegend from '$lib/components/MarkLegend.svelte';
 	import Pager from '$lib/components/Pager.svelte';
+	import OrderNav from '$lib/components/OrderNav.svelte';
 	import PageNav from '$lib/components/PageNav.svelte';
-	import RolePicker from '$lib/components/RolePicker.svelte';
+	import ReadingControls from '$lib/components/ReadingControls.svelte';
 	import SelectedWordPanel from '$lib/components/SelectedWordPanel.svelte';
 	import TextBody from '$lib/components/TextBody.svelte';
 	import { textFlowFor } from '$lib/reading-flow';
@@ -132,6 +134,18 @@
 	function openLegend(speaker: Speaker) {
 		panel.close();
 		legendSpeaker = speaker;
+	}
+
+	function selectLine(slug: string, id: string) {
+		panel.closeThen(() => {
+			if (!ownsLocation(route)) return;
+			const url = pageUrl();
+			const clear = citedPart === slug && citedSegments.length === 1 && citedSegments[0] === id;
+			citedPart = clear ? null : slug;
+			citedSegments = clear ? [] : [id];
+			writeReadingAddress(url, { word: null, segment: clear ? null : slug + '.' + id });
+			replaceState(url, {});
+		});
 	}
 
 	function tapWord(id: string) {
@@ -613,6 +627,21 @@
 			return resolved.word !== null || resolved.segment !== null;
 		}
 	);
+	// The jump list follows the same daily substitutions as the headings.
+	const parts = $derived(
+		entries.map((e) => {
+			const response = entryContext(e);
+			const body = bodiesFor(e)[0];
+			return {
+				id: e.id,
+				language: response?.titleLanguage ?? 'la',
+				title:
+					response?.title ??
+					(e.id === DISMISSAL_ROLE && processionalDismissal ? 'Benedicámus Dómino' : undefined) ??
+					(body && (e.id === 'agnus-dei' || e.id === DISMISSAL_ROLE) ? body.doc.title : e.title)
+			};
+		})
+	);
 </script>
 
 <svelte:window
@@ -635,24 +664,24 @@
 <div class="page reading">
 	<header>
 		<PageNav
+			title={movement?.title}
+			category="ordo"
 			{lang}
 			parent={dayHref(`/app/${lang}/ordo`)}
 			parentLabel="Ordo Missæ"
 			parentLang="la"
 		/>
-		<h1 lang="la">{movement?.title ?? ''}</h1>
-		<p class="subtitle smallcaps">{movement?.label[lang] ?? ''}</p>
-		<div class="help-row">
-			<div class="tabella">
-				<HelpLevels {lang} bind:value={helpLevel} />
-				<!-- Keep the dated Mass visible and restore its links even when
-				     this movement contains only texts of the Ordinary. -->
-				<DayPicker {lang} {route} />
-				<RolePicker {lang} />
-				<RolePicker {lang} kind="mass" />
-			</div>
-		</div>
-		<FormularyScopeNote {lang} centered />
+		<ReadingControls
+			{lang}
+			title={movement?.title ?? ''}
+			subtitle={movement?.label[lang]}
+			bind:value={helpLevel}
+			hasRoleChoice
+			hasMassFormChoice
+		>
+			{#snippet day()}<DayPicker {lang} {route} />{/snippet}
+		</ReadingControls>
+		<FormularyScopeNote {lang} centered collapsible />
 		{#if movement?.entries.some((e) => isCanonRole(e.id) || e.id === DISMISSAL_ROLE || e.id === 'agnus-dei')}
 			<noscript
 				><p class="noscript-note">
@@ -683,11 +712,8 @@
 			{@const bodies = bodiesFor(e)}
 			{@const entry = bodies[0]}
 			{@const omission = omissionFor(e)}
-			{@const title =
-				responseContext?.title ??
-				(e.id === DISMISSAL_ROLE && processionalDismissal ? 'Benedicámus Dómino' : undefined) ??
-				(entry && (e.id === 'agnus-dei' || e.id === DISMISSAL_ROLE) ? entry.doc.title : e.title)}
-			{@const titleLanguage = responseContext?.titleLanguage ?? 'la'}
+			{@const title = parts[idx].title}
+			{@const titleLanguage = parts[idx].language}
 			{@const headingEntry =
 				bodies.find((body) => 'readingReference' in body && body.readingReference) ?? entry}
 			<!-- Several bodies in one slot (the Gradual and the Alleluia) are one
@@ -743,6 +769,7 @@
 			{/if}
 			<section
 				class="part"
+				id={'part-' + e.id}
 				data-part={e.id}
 				class:omitted={!!omissionFor(e)}
 				class:folded
@@ -834,6 +861,7 @@
 							idPrefix={run.slug}
 							selectedId={panel.id}
 							citedSegments={citedPart === run.slug ? citedSegments : []}
+							onlineselect={(id) => selectLine(run.slug, id)}
 							ontap={tapWord}
 							onmark={openLegend}
 							preceding={openerEdges[k - 1]?.last}
@@ -914,6 +942,7 @@
 											idPrefix={invitation.slug}
 											selectedId={panel.id}
 											citedSegments={citedPart === invitation.slug ? citedSegments : []}
+											onlineselect={(id) => selectLine(invitation.slug, id)}
 											ontap={tapWord}
 											onmark={openLegend}
 											preceding={edges[j].last}
@@ -959,6 +988,7 @@
 									idPrefix={body.slug}
 									selectedId={panel.id}
 									citedSegments={citedPart === body.slug ? citedSegments : []}
+									onlineselect={(id) => selectLine(body.slug, id)}
 									ontap={tapWord}
 									onmark={openLegend}
 									verifiedTranslationCitations={body.bibliography.translation}
@@ -1013,6 +1043,7 @@
 							idPrefix={entry.slug}
 							selectedId={panel.id}
 							citedSegments={citedPart === entry.slug ? citedSegments : []}
+							onlineselect={(id) => selectLine(entry.slug, id)}
 							ontap={tapWord}
 							onmark={openLegend}
 							verifiedTranslationCitations={entry.bibliography.translation}
@@ -1065,6 +1096,7 @@
 			}}
 		/>
 	</main>
+	{#if movement}<OrderNav {lang} {movement} {parts} />{/if}
 
 	{#if legendSpeaker}
 		<MarkLegend

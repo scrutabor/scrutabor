@@ -277,7 +277,8 @@ function probeGeometry(boundaries: Boundary[]): GeometryProbe {
 	const token = (name: string, factor: string) => {
 		const gauge = document.createElement('div');
 		gauge.style.cssText = `position:absolute;top:0;left:0;visibility:hidden;width:calc(var(${name}) * ${factor})`;
-		document.body.append(gauge);
+		// Measure in the reading context, which sets the bare type size for this viewport.
+		document.querySelector('main')!.append(gauge);
 		const width = gauge.getBoundingClientRect().width;
 		gauge.remove();
 		return width;

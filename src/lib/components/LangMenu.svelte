@@ -22,7 +22,7 @@
 
 <Menu label={M[lang].langMenuAria}>
 	{#snippet trigger()}
-		<Flag {lang} />
+		{#if base === '/app'}{lang.toUpperCase()}{:else}<Flag {lang} />{/if}
 	{/snippet}
 	{#snippet children(close)}
 		{#each LANGS.filter((candidate) => where.languages.includes(candidate)) as l (l)}

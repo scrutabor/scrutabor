@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, setHelp, test } from './fixtures';
+import { setMassOption, expect, setHelp, test } from './fixtures';
 import formularies from '../src/lib/data/formularies.json' with { type: 'json' };
 
 const cases = [
@@ -66,9 +66,9 @@ for (const lang of ['pl', 'en'] as const) {
 		const roles =
 			lang === 'pl' ? ['wierni', 'usługujący', 'kapłan'] : ['the faithful', 'server', 'priest'];
 		for (const form of forms) {
-			await page.getByRole('radio', { name: form, exact: true }).click();
+			await setMassOption(page, 'mass', form);
 			for (const role of roles) {
-				await page.getByRole('radio', { name: role, exact: true }).click();
+				await setMassOption(page, 'role', role);
 				for (const level of [0, 1, 2] as const) {
 					await setHelp(page, level);
 					await expectBodies(page, false, true);

@@ -350,9 +350,8 @@ test.describe('desktop sheet below its height cap', () => {
 	test.use({ viewport: { width: 1100, height: 1000 } });
 
 	test('a tapped word with dictionary sources stays clear of the sheet', async ({ page }) => {
-		// The panel lifts the tapped word clear of the sheet in the sheet's
-		// first frame. The sources line arrives later and must not grow the
-		// sheet over the word (credo at w098 keeps the sheet under its cap).
+		// This word starts near the bottom of the screen. The panel should open
+		// above it and still leave room when the dictionary sources arrive.
 		await page.goto('/app/en/orationes/te-deum');
 		const word = page.locator('#w098');
 		await word.waitFor();
@@ -364,15 +363,16 @@ test.describe('desktop sheet below its height cap', () => {
 		const sources = page.locator('aside .lemma-sources[data-lemma="credo"]');
 		await expect(sources).toHaveClass(/expected/);
 		await expect(sources.locator('summary')).toBeVisible();
-		const overlap = () =>
-			page.evaluate(() => {
-				const el = document.getElementById('w098')!;
-				const group = el.closest('.token-group') ?? el;
-				const sheet = document.querySelector('aside.panel')!;
-				return group.getBoundingClientRect().bottom + 16 - sheet.getBoundingClientRect().top;
-			});
-		await expect.poll(overlap).toBeLessThanOrEqual(1);
 		const sheet = page.locator('aside.panel');
+		await expect(sheet).toHaveAttribute('data-floating', 'true');
+		await expect(word).toBeInViewport();
+		const clearance = () =>
+			word.evaluate((el) => {
+				const group = el.closest('.token-group') ?? el;
+				const panel = document.querySelector('aside.panel')!;
+				return group.getBoundingClientRect().top - panel.getBoundingClientRect().bottom;
+			});
+		await expect.poll(clearance).toBeCloseTo(12, 0);
 		const cap = await page.evaluate(() => innerHeight * 0.45);
 		expect((await sheet.boundingBox())!.height).toBeLessThan(cap);
 		await expect

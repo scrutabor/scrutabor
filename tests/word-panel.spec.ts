@@ -2,7 +2,7 @@
 // shipped behavior or a regression that actually happened (2026-08-04:
 // taps reverted by the deep-link effect; panel not restored on back from
 // a concept page) — keep them green.
-import { setHelp, atRoute, expect, noWordInTheAddress, test } from './fixtures';
+import { preference, setHelp, atRoute, expect, noWordInTheAddress, test } from './fixtures';
 
 const PATER = '/app/pl/orationes/pater-noster';
 const ADVENT_I = '/app/pl/formularium/dominica-i-adventus';
@@ -328,7 +328,7 @@ test('interactive chrome does not dismiss the sheet', async ({ page }) => {
 	await page.goto(PATER);
 	await page.locator('#w008').click();
 	// theme toggle does its job, panel stays
-	await page.locator('button[aria-label="przełącz na tryb ciemny"]').click();
+	await preference(page, 'Ciemny');
 	await expect(page.locator(panelWord)).toHaveText('nomen');
 	// reading mode changes, panel stays
 	await setHelp(page, 2);

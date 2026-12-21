@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { M, type Lang } from '$lib/i18n';
 
-	let { lang }: { lang: Lang } = $props();
+	let { lang, onclose }: { lang: Lang; onclose?: () => void } = $props();
 	const msgs = $derived(M[lang]);
 	const searchHref = $derived(`/app/${lang}/search`);
 
@@ -11,10 +11,12 @@
 		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
 			return;
 		}
+		onclose?.();
 		const pageField = document.getElementById('book-search-page') as HTMLInputElement | null;
 		if (!pageField) return;
 		event.preventDefault();
-		pageField.focus({ preventScroll: true });
+		if (onclose) requestAnimationFrame(() => pageField.focus({ preventScroll: true }));
+		else pageField.focus({ preventScroll: true });
 	}
 </script>
 
@@ -29,21 +31,24 @@
 		<circle cx="10.8" cy="10.8" r="6.4" />
 		<path d="m15.6 15.6 4.2 4.2" />
 	</svg>
+	<span>{onclose ? msgs.reader.find : msgs.searchLabel}</span>
 </a>
 
 <style>
 	.search-trigger {
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		place-items: center;
-		padding: 0;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: none;
-		color: var(--ink-soft);
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font: inherit;
 		text-decoration: none;
-		cursor: pointer;
+		color: var(--ink-soft);
+	}
+	.search-trigger span {
+		font: inherit;
+	}
+	.search-trigger span::first-letter {
+		text-transform: uppercase;
 	}
 
 	.search-trigger:hover {

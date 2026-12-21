@@ -152,7 +152,7 @@
 		column-gap: 0.8rem;
 		margin: 1.25rem auto 0;
 		padding: 1.15rem 1.4rem 1.25rem;
-		background: var(--surface);
+		background: var(--wash);
 		border: 1px solid var(--border);
 		border-radius: 0.9rem;
 	}

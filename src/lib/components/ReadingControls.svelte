@@ -1,25 +1,148 @@
 <script lang="ts">
-	import HelpLevels, { initialHelp } from '$lib/components/HelpLevels.svelte';
-	import RolePicker from '$lib/components/RolePicker.svelte';
-	import type { Lang } from '$lib/i18n';
-
+	import type { Snippet } from 'svelte';
+	import HelpLevels, { initialHelp } from './HelpLevels.svelte';
+	import MassControls from './MassControls.svelte';
+	import Icon from './Icon.svelte';
+	import { M, type Lang } from '$lib/i18n';
 	let {
 		lang,
+		title,
+		subtitle,
 		value = $bindable(initialHelp()),
 		hasRoleChoice,
-		hasMassFormChoice
+		hasMassFormChoice,
+		aboutOpen,
+		onabout,
+		day,
+		paired = true
 	}: {
 		lang: Lang;
+		title: string;
+		subtitle?: string;
 		value?: number;
 		hasRoleChoice: boolean;
 		hasMassFormChoice: boolean;
+		aboutOpen?: boolean;
+		onabout?: (event: MouseEvent) => void;
+		day?: Snippet;
+		paired?: boolean;
 	} = $props();
+	const copy = $derived(M[lang].reader);
 </script>
 
-<div class="help-row">
-	<div class="tabella">
-		<HelpLevels {lang} bind:value />
-		{#if hasRoleChoice}<RolePicker {lang} />{/if}
-		{#if hasMassFormChoice}<RolePicker {lang} kind="mass" />{/if}
+<MassControls {lang} {hasRoleChoice} {hasMassFormChoice} {day} />
+<div class="reader-head">
+	<div
+		class="titles"
+		class:paired={value === 2 && paired && !!subtitle}
+		class:with-info={!!onabout}
+	>
+		<div>
+			<span class="language">{copy.latin}</span>
+			<h1 lang="la">{title}</h1>
+		</div>
+		{#if subtitle}<div>
+				<span class="language">{M[lang].langName}</span>
+				<p class="subtitle">{subtitle}</p>
+			</div>{/if}
+		{#if onabout}<button
+				type="button"
+				class="about-pill icon-action"
+				aria-label={M[lang].aboutLabel}
+				aria-expanded={aboutOpen}
+				onclick={onabout}><Icon name="info" size={17} /></button
+			>{/if}
 	</div>
 </div>
+<div class="reader-tabs requires-script"><HelpLevels tabs {lang} bind:value /></div>
+
+<style>
+	.language {
+		display: none;
+	}
+	@media screen {
+		.reader-head {
+			container: heading / inline-size;
+		}
+		.titles {
+			position: relative;
+			overflow-wrap: anywhere;
+			letter-spacing: -0.02em;
+		}
+		.titles h1,
+		.subtitle {
+			margin: 0;
+			text-align: start;
+		}
+		.titles h1 {
+			font-size: clamp(1.95rem, 3.8vw, 2.52rem);
+			font-weight: 500;
+			line-height: 1.13;
+		}
+		.subtitle::first-letter {
+			text-transform: uppercase;
+		}
+		.subtitle {
+			font-size: 1.14rem;
+			color: var(--ink-soft);
+			margin-top: 0.22em;
+			letter-spacing: normal;
+			line-height: 1.2;
+		}
+		.with-info h1,
+		.with-info .subtitle {
+			padding-right: 2.5rem;
+		}
+		.about-pill {
+			color: var(--rubric);
+			position: absolute;
+			top: 0;
+			right: -10px;
+		}
+		.reader-tabs {
+			margin-top: 0.9rem;
+			container: help / inline-size;
+			background: var(--bg);
+			z-index: 3;
+		}
+		@media (min-width: 650px) {
+			@container heading (min-width:31rem) {
+				.paired {
+					display: grid;
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+					column-gap: var(--column-gap);
+					align-items: baseline;
+				}
+				.paired .subtitle {
+					font:
+						500 clamp(1.95rem, 3.8vw, 2.52rem)/1.13 'EB Garamond Variable',
+						Georgia,
+						serif;
+					letter-spacing: -0.02em;
+					color: var(--ink);
+					margin: 0;
+				}
+				.paired .language {
+					display: block;
+					color: var(--rubric);
+					text-transform: uppercase;
+					font: 600 0.7rem/1.3 var(--ui);
+					letter-spacing: 0.135em;
+					margin-bottom: 0.6em;
+				}
+				.paired .about-pill {
+					top: -0.8rem;
+				}
+				.paired h1 {
+					padding-right: 0;
+				}
+			}
+		}
+	}
+	@media print {
+		.about-pill,
+		.reader-tabs {
+			display: none;
+		}
+	}
+</style>

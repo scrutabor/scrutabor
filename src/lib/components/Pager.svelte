@@ -5,6 +5,7 @@
 	// same seven CSS rules, different only in how a link is spelled — and
 	// the two are seen one after the other by anyone following the Mass, so
 	// a drift between them is a drift a reader notices.
+	import Icon from './Icon.svelte';
 	import { M, type Lang } from '$lib/i18n';
 
 	let {
@@ -25,7 +26,7 @@
 <nav class="pager" aria-label={msgs.pagerAria}>
 	{#if prev}
 		<a class="pager-link" href={prev.href}
-			><span class="chev" aria-hidden="true">‹</span>
+			><span class="chev" aria-hidden="true"><Icon name="back" /></span>
 			<span lang={titleLang}>{prev.title}</span></a
 		>
 	{:else}
@@ -34,7 +35,7 @@
 	{#if next}
 		<a class="pager-link pager-next" href={next.href}
 			><span lang={titleLang}>{next.title}</span>
-			<span class="chev" aria-hidden="true">›</span></a
+			<span class="chev" aria-hidden="true"><Icon name="forward" /></span></a
 		>
 	{/if}
 </nav>

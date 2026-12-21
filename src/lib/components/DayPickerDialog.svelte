@@ -549,6 +549,7 @@
 	/* Dates without a formulary remain selectable. Softened ink still
 	   clears AA in both themes; the day-picker accessibility tests check it. */
 	.date-cell:not(.has-formulary) {
+		font-weight: 400;
 		color: var(--ink-soft);
 		color: color-mix(in srgb, var(--ink-soft) 84%, var(--surface));
 	}

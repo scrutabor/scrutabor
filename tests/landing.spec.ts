@@ -255,14 +255,33 @@ test.describe('landing @online', () => {
 	});
 
 	test('the landing and reader render one analysis component', async ({ page }) => {
+		await page.setViewportSize({ width: 1024, height: 1000 });
+		const frame = page.locator('aside.panel');
+		const appearance = () =>
+			frame.evaluate((el) => {
+				const style = getComputedStyle(el);
+				return {
+					width: style.width,
+					background: style.backgroundColor,
+					border: style.border,
+					radius: style.borderRadius,
+					shadow: style.boxShadow,
+					padding: getComputedStyle(el.querySelector('.inner')!).padding
+				};
+			});
 		await page.goto('/pl');
 		const specimen = page.locator('.word-panel-inline .word-analysis');
 		const landing = await analysisTree(specimen);
+		const inline = await appearance();
+		await expect(frame).toHaveCSS('position', 'static');
+		await expect(frame.locator('.inner')).toHaveCSS('overflow-y', 'visible');
 
 		await page.goto('/app/pl/psalmi/118-he?w=w016');
 		const panel = page.locator('aside.panel .word-analysis');
 		const reader = await analysisTree(panel);
 		expect(landing).toEqual(reader);
+		await expect(frame).toHaveAttribute('data-floating', 'true');
+		expect(inline).toEqual(await appearance());
 	});
 
 	test('a rejected word-note citation does not survive on the landing specimen', async ({

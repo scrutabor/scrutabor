@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { setMassOption, expect, test } from './fixtures';
 
 // The five verses hold 25 Latin words. Polish captions each word, so each is its own button.
 // English captions glória tua (s03, w012–w013) as one shared “of Your glory” anchored on w012,
@@ -75,13 +75,13 @@ for (const lang of ['pl', 'en'] as const)
 				await expect(page.locator('.picker[data-kind="role"]')).toHaveCount(0);
 				const picker = page.locator('.picker[data-kind="mass"]');
 				await expect(picker).toHaveCount(1);
-				await picker.getByRole('radio', { name: words[lang].lecta, exact: true }).click();
+				await setMassOption(page, 'mass', words[lang].lecta);
 				await expect(note).toHaveCount(0);
 				await expect(page.locator('.who-name')).toHaveText(words[lang].shared);
 				await expect(page.locator('.verse.answer')).toHaveCount(5);
 				await expect(page.locator('.verse.quiet')).toHaveCount(0);
 				await expectBody(page, lang);
-				await picker.getByRole('radio', { name: words[lang].cantu, exact: true }).click();
+				await setMassOption(page, 'mass', words[lang].cantu);
 				await expect(note).toHaveText(words[lang].performance);
 				await page.emulateMedia({ media: 'print' });
 				await expect(note).toBeVisible();

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { setMassOption, expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // St Petronilla, an ordinary commemoration, is made in a low Mass and in a sung conventual Mass
@@ -133,7 +133,7 @@ for (const language of ['pl', 'en'] as const) {
 		await uniqueAddresses(page);
 
 		// The low/sung control selects again and never keeps the other form's sequence.
-		await page.getByRole('radio', { name: new RegExp(`${text.low}$`) }).click();
+		await setMassOption(page, 'mass', new RegExp(`${text.low}$`));
 		await expect(secret.locator('.variant-head')).toHaveCount(0);
 		await expect(page.locator(`[id="${QUEEN}-secreta${OTHER}.w001"]`)).toHaveCount(0);
 		await expect(page.locator(`[id="${PETRONILLA[1]}.w001"]`)).toHaveCount(1);
@@ -166,7 +166,7 @@ for (const language of ['pl', 'en'] as const) {
 		await expect(page.locator(`[id="${VIGIL_PRAYERS}-secreta.w035"]`)).toHaveCount(1);
 		await expect(page.locator(`.quiet [id="${VIGIL_PRAYERS}-secreta.w035"]`)).toHaveCount(0);
 		await expect(page.locator(`.quiet [id="${VIGIL_PRAYERS}-secreta.w039"]`)).toHaveCount(0);
-		await page.getByRole('radio', { name: new RegExp(`${text.sung}$`) }).click();
+		await setMassOption(page, 'mass', new RegExp(`${text.sung}$`));
 		const secret = part(page, `${QUEEN}-secreta.w001`);
 		await expect(secret.locator('.variant-head')).toHaveText(text.situations);
 		await expect(secret.locator('.unavailable-note')).toHaveCount(0);

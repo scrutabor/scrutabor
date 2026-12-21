@@ -1,7 +1,7 @@
 // Navigation owns only grouping and order. Latin titles come from the neutral
 // reader manifest; familiar titles and aliases come from each independent
 // language package. Adding a language therefore never edits this file.
-import { languageTextMetadataFor, textMetadataFor } from './corpus-metadata';
+import { languageTextMetadataFor, textMetadataFor, textKeysFor } from './corpus-metadata';
 import { CATALOG_ORDER } from './catalog-order';
 import { LANGS, type Lang } from './i18n';
 import { bindPlFields } from './polish';
@@ -62,6 +62,11 @@ export function catalogFor(available: ReadonlySet<string>): CatalogSection[] {
 		...section,
 		texts: section.texts.filter((text) => available.has(`${text.category}/${text.slug}`))
 	}));
+}
+
+/** The menu is loaded on demand, separate from a reading page's small payload. */
+export function shelves(lang: Lang) {
+	return catalogFor(new Set(textKeysFor(lang))).filter((s) => s.texts.length);
 }
 
 export function sectionFor(category: string): CatalogSection | undefined {

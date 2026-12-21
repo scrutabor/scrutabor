@@ -12,6 +12,11 @@ for (const language of ['pl', 'en'] as const) {
 				: 'This edition includes commemorations of the Greater Litanies, Saint Petronilla, Sundays and feasts that give way to another observance, and Advent weekdays. In the cases listed here, it also includes commemorations of saints on the Vigil of the Ascension and of the Vigil itself when a feast takes precedence. Other commemorations and local calendars are still to be added.';
 		await page.setViewportSize({ width: 320, height: 900 });
 		await page.goto(`/app/${language}/ordo/offertorium?dies=2049-07-25`);
+		await expect(page.locator('.page > header .formulary-scope')).toBeHidden();
+		await page.emulateMedia({ media: 'print' });
+		await expect(page.locator('.page > header .formulary-scope')).toBeVisible();
+		await page.emulateMedia({ media: 'screen' });
+		await page.locator('.edition').click();
 		await expect(page.locator('.page > header .formulary-scope')).toHaveText(message);
 		await expect(page.locator('.page > header .formulary-scope')).toContainText(
 			language === 'pl' ? 'Petroneli' : 'Petronilla'
@@ -42,6 +47,7 @@ for (const language of ['pl', 'en'] as const) {
 		await page.keyboard.press('Escape');
 		for (const route of ['formularium', 'formularium/dominica-vii-post-pentecosten']) {
 			await page.goto(`/app/${language}/${route}`);
+			if (await page.locator('.edition').isVisible()) await page.locator('.edition').click();
 			await expect(page.locator('.formulary-scope')).toHaveText(message);
 			await expect(page.locator('.formulary-scope')).toBeVisible();
 			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -56,6 +62,7 @@ for (const language of ['pl', 'en'] as const) {
 		expect(scope.x).toBeCloseTo(lead.x, 0);
 		expect(scope.width).toBeCloseTo(lead.width, 0);
 		await page.goto(`/app/${language}/ordo/offertorium?dies=2049-07-25`);
+		await page.locator('.edition').click();
 		expect((await page.locator('.formulary-scope').boundingBox())!.width).toBeGreaterThan(540);
 	});
 }

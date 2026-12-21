@@ -1,4 +1,4 @@
-import { expect, setHelp, test } from './fixtures';
+import { preference, expect, setHelp, test } from './fixtures';
 import type { Locator } from '@playwright/test';
 import { interlinearGeometry } from './interlinear-geometry';
 
@@ -160,11 +160,9 @@ test('oversized interlinear units wrap without changing the reading size or thei
 	await expect(group.locator('rt')).toHaveCount(0);
 	await setHelp(page, 1);
 	await expectWrapped(group, true);
-	await page.getByRole('button', { name: 'text size: largest' }).click();
-	await page.locator('.menu ul').getByRole('button', { name: 'normal', exact: true }).click();
+	await preference(page, '100%');
 	await expectWrapped(group, false);
-	await page.getByRole('button', { name: 'text size: normal' }).click();
-	await page.locator('.menu ul').getByRole('button', { name: 'largest', exact: true }).click();
+	await preference(page, '140%');
 	await expectWrapped(group, true);
 });
 

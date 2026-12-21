@@ -293,7 +293,8 @@ test('the prayer-book trail uses one stable local home', async ({ page }) => {
 	// The last crumb is the way up; one level up only local home remains.
 	await trail.locator('a').last().click();
 	await expect(page).toHaveURL(atRoute('/app/pl/grammatica'));
-	await expect(page.locator('nav .trail li')).toHaveCount(1);
+	await expect(page.locator('nav .trail a')).toHaveCount(1);
+	await expect(page.locator('nav .trail button')).toBeVisible();
 	await expect(page.locator('nav .trail a.home')).toHaveAttribute('href', '/app/pl');
 
 	// The Ordo's movements are the other page one level down, and they used
@@ -307,13 +308,8 @@ test('the prayer-book trail uses one stable local home', async ({ page }) => {
 	await expect(ordo.locator('li')).toHaveCount(2);
 	await expect(ordo.locator('a').last()).toHaveText('Ordo Missæ');
 	await expect(ordo.locator('a').last()).toHaveAttribute('lang', 'la');
-	// …and RENDERS in one case, whatever case it is written in. small-caps
-	// shrinks lowercase letters and leaves capitals at full height, so the
-	// O and the M of "Ordo Missæ" stood over small letters and the crumb
-	// read as though it were set larger than "scrutabor" (owner,
-	// 2026-08-07 — it is not: both compute to 13.6px). The DOM keeps the
-	// proper name; only the paint is lowercased.
-	expect(await ordo.locator('a').last().innerText()).toBe('ordo missæ');
+	// The new navigation uses the proper name in mixed case.
+	expect(await ordo.locator('a').last().innerText()).toBe('Ordo Missæ');
 	await ordo.locator('a').last().click();
 	await expect(page).toHaveURL(atRoute('/app/pl/ordo'));
 });
@@ -367,7 +363,8 @@ test('the downloaded copy is dressed before its script runs @folder', async ({
 	const root = testInfo.config.configFile!.replace(/[/\\][^/\\]+$/, '');
 	await page.goto(offlineUrl(root, '/app/pl'));
 	const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-	expect(ground, 'the shell painted the browser default, not the book').toBe('rgb(247, 241, 230)');
+	expect(ground, 'the stylesheet supplies the reader background').toBe('rgb(255, 255, 255)');
+	await expect(page.locator('body')).toHaveCSS('color', 'rgb(25, 25, 25)');
 	await page.close();
 });
 
@@ -381,14 +378,7 @@ bareTest('a failed application chunk releases the stored-mode hold @online', asy
 	await expect(page.locator('main')).toBeVisible({ timeout: 5_000 });
 });
 
-test('every kind of page opens on the same line', async ({ page }) => {
-	// The chrome is shared and the spacing under it was not. The Ordo's
-	// movements held their h1 0.2rem below the nav instead of the 1.8rem
-	// every other page takes, because the centred link that used to sit
-	// between them supplied the difference — so removing that link left the
-	// title 3px under the settings row while five other page kinds sat at
-	// 29. A distance that is a fact about a DELETED element is exactly the
-	// kind of drift this catches.
+test('every page heading clears its last navigation or Mass control', async ({ page }) => {
 	const gaps: Record<string, number> = {};
 	for (const url of [
 		'/app/pl/ordo', // an index
@@ -402,14 +392,17 @@ test('every kind of page opens on the same line', async ({ page }) => {
 		await page.goto(url);
 		await expect(page.locator('h1')).toBeVisible();
 		gaps[url] = await page.evaluate(() => {
-			const nav = document.querySelector('nav')!.getBoundingClientRect();
+			const nav = (
+				document.querySelector('.mass-tools') ?? document.querySelector('.book-top')!
+			).getBoundingClientRect();
 			return Math.round(document.querySelector('h1')!.getBoundingClientRect().top - nav.bottom);
 		});
 	}
-	expect(
-		new Set(Object.values(gaps)).size,
-		`the pages open differently: ${JSON.stringify(gaps)}`
-	).toBe(1);
+	for (const [url, gap] of Object.entries(gaps)) {
+		expect(gap, url).toBeGreaterThanOrEqual(16);
+		expect(gap, url).toBeLessThanOrEqual(52);
+	}
+	expect(gaps['/app/pl/ordo']).toBe(gaps['/app/pl/ordo/offertorium']);
 });
 
 bareTest(

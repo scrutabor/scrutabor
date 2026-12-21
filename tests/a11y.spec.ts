@@ -215,14 +215,12 @@ test('everything the keyboard reaches wears the house focus ring', async ({ page
 	expect(findings.bare, 'these would fall back to the browser default ring').toEqual([]);
 });
 
-test('a focus ring is drawn round the ink, not round the box it aligns in', async ({ page }) => {
-	// Two boxes on a reading surface are deliberately bigger than what they
-	// print. A speaker mark is a fixed 1.379 of the reading size, the width
-	// the Latin column is indented by; a role option in the tabella
-	// carries the separator that precedes it. Ringing either box drew a
-	// rectangle around a lot of nothing, and the mark's reached over the
-	// first word of its line (owner, 2026-08-09).
+test('the mark rings its ink and the role menu leaves room around its options', async ({
+	page
+}) => {
+	// The speaker mark keeps the focus ring clear of the first word of the line.
 	await page.goto('/app/pl/ordo/praeparatio');
+	await page.locator('.picker[data-kind=role] .picker-trigger').click();
 
 	const m = await page.evaluate(() => {
 		const box = (el: Element | null | undefined) => {
@@ -231,7 +229,7 @@ test('a focus ring is drawn round the ink, not round the box it aligns in', asyn
 		};
 		const mark = document.querySelector('button.mark');
 		const option = [...document.querySelectorAll('.picker .option')].find(
-			(o) => o.previousElementSibling // one that carries the separator
+			(o) => o.previousElementSibling // a visible option after the first
 		);
 		return {
 			mark: { button: box(mark), ring: box(mark?.querySelector('.ink')) },
@@ -243,6 +241,6 @@ test('a focus ring is drawn round the ink, not round the box it aligns in', asyn
 	// the letter is well under half the gutter it is aligned in
 	expect(m.mark.ring!.w).toBeLessThan(m.mark.button!.w * 0.6);
 	expect(m.option.ring, 'the option rings its word').not.toBeNull();
-	// and the ring starts clear of the separator the button also holds
+	// The label has room for the focus outline on both sides.
 	expect(m.option.ring!.left).toBeGreaterThan(m.option.button!.left + 5);
 });

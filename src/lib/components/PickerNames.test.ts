@@ -9,14 +9,16 @@ import { ROLES } from '../role.svelte';
 // Name each radio with its visible word, not its decorative CSS separator.
 // These SSR assertions check the explicit names. Browser checks must also
 // verify computed accessible names with the stylesheet present.
-function expectRadioNames(html: string, names: readonly string[]) {
+function expectRadioNames(html: string, names: readonly string[], ghosts = false) {
 	const buttons = [...html.matchAll(/<button\b[^>]*\brole="radio"[^>]*>/g)].map(
 		([button]) => button
 	);
 	expect(buttons.map((button) => /aria-label="([^"]*)"/.exec(button)?.[1])).toEqual(names);
 	expect(buttons.filter((button) => /aria-checked="true"/.test(button))).toHaveLength(1);
 	expect(buttons.filter((button) => /tabindex="0"/.test(button))).toHaveLength(1);
-	expect(html.match(/aria-hidden="true"/g)).toHaveLength(names.length);
+	expect(html.match(/<span\b[^>]*\bclass="ghost[^"]*"[^>]*aria-hidden="true"/g) ?? []).toHaveLength(
+		ghosts ? names.length : 0
+	);
 }
 
 describe('picker radios use their visible localized names', () => {
@@ -37,11 +39,17 @@ describe('picker radios use their visible localized names', () => {
 			);
 		});
 
+		it(`matches each ${lang} tab's accessible name to its label`, () => {
+			const html = render(HelpLevels, { props: { lang, value: 1, tabs: true } }).body;
+			const copy = M[lang].reader;
+			expectRadioNames(html, [copy.latin, copy.paired, copy.study]);
+		});
 		it(`names every ${lang} reading-mode option without decoration`, () => {
 			const html = render(HelpLevels, { props: { lang, value: 1 } }).body;
 			expectRadioNames(
 				html,
-				([0, 2, 1] as const).map((level) => M[lang].levels[level])
+				([0, 2, 1] as const).map((level) => M[lang].levels[level]),
+				true
 			);
 		});
 	}

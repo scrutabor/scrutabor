@@ -33,7 +33,7 @@ export function arrowNav(hrefFor: (dir: 'prev' | 'next') => string | undefined) 
 		// moment they looked something up (owner, 2026-08-09). A radio
 		// group says what it is; a button says nothing about who owns the
 		// arrows.
-		if (el?.getAttribute('role') === 'radio') return;
+		if (el?.closest('dialog') || el?.getAttribute('role') === 'radio') return;
 		const href = hrefFor(e.key === 'ArrowLeft' ? 'prev' : 'next');
 		return href;
 	};

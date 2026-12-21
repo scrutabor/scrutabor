@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { setMassOption, expect, test } from './fixtures';
 
 const secrets = [
 	{
@@ -57,7 +57,7 @@ for (const secret of secrets) {
 					? `/app/en/ordo/offertorium?${secret.choice}`
 					: `/app/en/formularium/${secret.formulary}`
 			);
-			await page.getByRole('radio', { name: 'the faithful', exact: true }).click();
+			await setMassOption(page, 'role', 'the faithful');
 			const tail = page.locator(`[id="${slug}-${secret.tail}"]`);
 			const response = page.locator(`[id="${slug}-${secret.response}"]`);
 			const part = page
@@ -68,10 +68,7 @@ for (const secret of secrets) {
 			await expect(part.locator('.unfold')).toHaveCount(0);
 
 			for (const form of ['low', 'sung'] as const) {
-				await page
-					.getByRole('radiogroup', { name: 'Mass', exact: true })
-					.getByRole('radio', { name: new RegExp(`${form}$`) })
-					.click();
+				await setMassOption(page, 'mass', form);
 				await expect(part.locator('.verse')).toHaveCount(secret.verseIds.length);
 				for (const id of secret.verseIds) {
 					await expect(page.locator(`[id="${slug}-${id}"]`)).toBeVisible();

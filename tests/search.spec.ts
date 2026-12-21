@@ -16,9 +16,10 @@ test('the visible search control opens a stable dedicated page', async ({ page }
 	const triggerCentres = await trigger.evaluate((link) => {
 		const control = link.getBoundingClientRect();
 		const icon = link.querySelector('svg')!.getBoundingClientRect();
+		const label = link.querySelector('span')!.getBoundingClientRect();
 		return {
 			x: Math.abs((control.left + control.right - icon.left - icon.right) / 2),
-			y: Math.abs((control.top + control.bottom - icon.top - icon.bottom) / 2)
+			y: Math.abs((control.top + control.bottom - icon.top - label.bottom) / 2)
 		};
 	});
 	expect(triggerCentres.x).toBeLessThan(0.6);

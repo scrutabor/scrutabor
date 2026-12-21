@@ -14,26 +14,8 @@
 </script>
 
 <script lang="ts">
-	// The reading mode: Latin, bilingual, interlinear. It was a SLIDER
-	// for its first year, and the slider outlived two meanings — built for
-	// a hand-judged difficulty ladder (superseded 2026-08-03), reread as
-	// additive help, and retired when the additive model died too (owner,
-	// 2026-08-21): once full position became the bilingual view, the stops
-	// were not "more" of anything but three different READINGS. It wore the
-	// role picker's quiet clothes for a morning and a capsule for an
-	// afternoon; the owner then chose the TABELLA (the D direction of the
-	// 2026-08-21 canvas): every setting is a row of one framed table, and
-	// this control is its first row — set apart by the surface tint and a
-	// step of size, not by a different kind of object.
-	//
-	// DISPLAY ORDER is Latin · bilingual · interlinear (owner): the
-	// first two share the bare reading scale, so walking left to right the
-	// type holds still once and changes once, at the study view. The word
-	// is the genre's own (owner): Biblia interlinearna is the accepted
-	// Polish name for exactly this kind of edition. The STORED values did
-	// not change — 0, 1, 2 under scrutabor-help mean what they always
-	// meant, so every reader's saved choice survives both the reordering
-	// and the renaming.
+	import Icon from './Icon.svelte';
+	const modes = ['latin', 'study', 'paired'] as const;
 	import { M, type Lang } from '$lib/i18n';
 	import { radiogroupKeydown } from '$lib/radio-nav';
 	import { writeStored } from '$lib/storage';
@@ -41,7 +23,11 @@
 	// The fallback is the stored mode itself, read at init (above) — the
 	// Ordo index renders this control unbound, and every bound page passes
 	// the same initialHelp(), so there is exactly one first render.
-	let { lang, value = $bindable(initialHelp()) }: { lang: Lang; value?: number } = $props();
+	let {
+		lang,
+		value = $bindable(initialHelp()),
+		tabs = false
+	}: { lang: Lang; value?: number; tabs?: boolean } = $props();
 
 	const LEVELS = [0, 2, 1] as const;
 
@@ -78,7 +64,7 @@
 			<button
 				type="button"
 				role="radio"
-				aria-label={M[lang].levels[level]}
+				aria-label={tabs ? M[lang].reader[modes[level]] : M[lang].levels[level]}
 				aria-checked={value === level}
 				tabindex={value === level ? 0 : -1}
 				class="option"
@@ -86,50 +72,90 @@
 				data-level={level}
 				onclick={() => choose(level)}
 			>
-				<span class="slot">
-					<span class="ghost" aria-hidden="true">{M[lang].levels[level]}</span>
-					<span class="real">{M[lang].levels[level]}</span>
-				</span>
+				{#if tabs}<span class="mode-tab" aria-hidden="true"
+						><Icon name={modes[level]} size={16} />{M[lang].reader[modes[level]]}</span
+					>
+				{:else}<span class="slot">
+						<span class="ghost" aria-hidden="true">{M[lang].levels[level]}</span>
+						<span class="real">{M[lang].levels[level]}</span>
+					</span>{/if}
 			</button>
 		{/each}
 	</div>
 </div>
 
 <style>
-	/* THE TABELLA'S FIRST ROW. The one control that changes what the page
-	   IS leads the framed table every reading surface carries (.tabella,
-	   app.css): the label column shared with the rows below, the choice as
-	   words with the reader's own in the rubric, the row itself lifted by
-	   the surface tint and one step of size. The ghost under each word
-	   holds the width of its emphasized form so the row never changes
-	   shape as the choice moves (RolePicker documents the device). */
+	.mode-tab {
+		display: none;
+	}
 	.options {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		font-size: 1rem;
 	}
-
-	/* The squeezed table (the row skeleton in app.css stacks the label):
-	   at 320px under the 140% root the three mode words need every pixel
-	   the frame can give, so they give back one step of size. */
-	@container help (max-width: 26rem) {
+	@container help (max-width:26rem) {
 		.options {
-			/* The Polish adjectives are now the longest set. Keep the normal
-			   0.9rem until their actual container needs less, then scale from
-			   that room rather than from a device-width exception. At the
-			   narrowest supported frame and largest reading size this resolves
-			   to about 15.8px: enough room for the stricter Linux font metrics,
-			   and still above the surrounding apparatus text. */
 			font-size: min(0.9rem, 6.25cqi);
-			/* safe: if a future word ever outgrows the frame, one edge
-			   clips and the other stays reachable — plain center hides
-			   both ends at once */
 			justify-content: safe center;
-			/* the three words are ONE line by contract (the text-size suite
-			   pins it): unbreakable, so the table sizes to them instead of
-			   folding them */
 			flex-wrap: nowrap;
+		}
+	}
+	@media screen {
+		:global(.reader-tabs) .label {
+			display: none;
+		}
+		:global(.reader-tabs) .options {
+			gap: clamp(12px, 3.1cqi, 30px);
+			justify-content: start;
+			flex-wrap: nowrap;
+			border-bottom: 1px solid var(--border);
+		}
+		:global(.reader-tabs) .option {
+			background: none;
+			border: none;
+			color: var(--ink-soft);
+			padding: 0 2px;
+			cursor: pointer;
+			min-height: 44px;
+			font: 500 min(0.85rem, 16px)/1.1 var(--ui);
+			position: relative;
+		}
+		:global(.reader-tabs) .option:hover,
+		.option.on {
+			color: var(--rubric);
+		}
+		:global(.reader-tabs) .option.on {
+			font-weight: 620;
+		}
+		:global(.reader-tabs) .option.on::after {
+			content: '';
+			position: absolute;
+			inset: auto 0 -1px;
+			height: 2px;
+			background: var(--accent);
+		}
+		:global(.reader-tabs) .mode-tab {
+			display: flex;
+			gap: 0.45em;
+			align-items: center;
+		}
+		@container help (max-width:380px) {
+			:global(.reader-tabs) .options {
+				gap: 2px;
+				justify-content: space-between;
+			}
+			:global(.reader-tabs) .option {
+				font-size: min(0.83rem, 4cqi);
+			}
+			:global(.reader-tabs) .mode-tab {
+				gap: 4px;
+			}
+		}
+		@container help (max-width:325px) {
+			.mode-tab :global(svg) {
+				display: none;
+			}
 		}
 	}
 </style>

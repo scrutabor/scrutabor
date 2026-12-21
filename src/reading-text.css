@@ -1,0 +1,190 @@
+/* Reader typography is independent of the pagination used on paper. */
+@media screen {
+	.page.reading .measure,
+	.page.reading .columns {
+		max-width: none;
+		margin-inline: 0;
+	}
+	.page.reading .verse,
+	.page.reading .verse.marked,
+	.page.reading .seg-extra {
+		padding-inline-start: 0;
+		text-indent: 0;
+	}
+	.page.reading .verse:not(.glossed),
+	.page.reading .translation {
+		line-height: calc(1.47 * var(--reading-lead));
+	}
+	.page.reading .verse.glossed > :is(.token, .token-group) {
+		margin-bottom: calc(var(--reading) * 0.5 * var(--reading-step));
+	}
+	.page.reading .verse.glossed:not(.segment-joins-after) {
+		--selection-block-end: calc(
+			var(--reading) * 0.5 * var(--reading-step) + var(--word-selection-block-end)
+		);
+	}
+	.page.reading .verse.answer {
+		font-weight: 550;
+	}
+	.page.reading main:has(.verse > .mark:not(.verse-number)) :is(.verse, .seg-extra) {
+		padding-inline-start: calc(var(--reading) * 1.25);
+	}
+	.page.reading .verse.marked:has(> .mark:not(.verse-number)) {
+		text-indent: calc(var(--reading) * -1.25);
+	}
+	.page.reading .mark:not(.verse-number) {
+		width: calc(var(--reading) * 1.25);
+	}
+	.page.reading .who {
+		font: 600 max(0.72rem, 12px)/1.4 var(--ui);
+		text-transform: uppercase;
+		letter-spacing: 0.085em;
+		gap: 0.25em 0.9em;
+		flex-wrap: wrap;
+		margin-bottom: 0.22rem;
+	}
+	.page.reading .who:has(+ .verse:not(.glossed)) {
+		padding-block-end: 0;
+	}
+	.page.reading .who:has(+ .verse:not(.glossed) .initial) {
+		margin-bottom: calc(var(--reading) * 0.8);
+	}
+	.page.reading .who.yours {
+		color: var(--rubric);
+	}
+	.page.reading .who.yours::before {
+		content: '';
+		width: 0.55em;
+		height: 0.55em;
+		transform: translateY(-0.1em) rotate(45deg);
+		background: var(--accent);
+		margin-inline: 0.1em -0.2em;
+	}
+	.page.reading .who :is(.who-all, .who-voice, .who-join, .who-performance) {
+		font-weight: 450;
+		letter-spacing: normal;
+		text-transform: none;
+		font-size: 1.1em;
+	}
+	.page.reading .rubric {
+		border-color: color-mix(in srgb, var(--accent) 56%, transparent);
+	}
+	.page.reading .rubric-la,
+	.page.reading .rubric-narrative {
+		font-size: calc(var(--reading) * 0.75);
+		line-height: calc(1.36 * var(--reading-lead));
+		color: var(--rubric);
+	}
+	.page.reading .rubric-la {
+		font-size: calc(var(--reading) * 0.71);
+	}
+	.page.reading .rubric-narrative {
+		margin-top: 0.34em;
+	}
+	/* Line numbers live outside the text, including the first letter. The large
+    segment target still works everywhere around the individual words. */
+	.page.reading .verse {
+		position: relative;
+	}
+	.page.reading .segment-control[data-line]::before,
+	.page.reading button.line-number,
+	.page.reading .mark.verse-number {
+		position: absolute;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		text-indent: 0;
+		border: 0;
+		padding: 0;
+		background: transparent;
+		font: 500 min(0.78rem, 16px)/1 var(--ui);
+		font-variant-numeric: tabular-nums;
+		color: var(--rubric);
+		width: var(--line-gutter);
+		min-height: 24px;
+		inset: auto 100% auto auto;
+		top: calc(var(--reading) * 0.16);
+		border-radius: 4px;
+		cursor: pointer;
+		z-index: 1;
+		user-select: none;
+	}
+	/* Canonical psalm numbers share the source baseline, including when
+	   the interlinear gloss extends the first line below it. */
+	.page.reading .mark.verse-number {
+		position: relative;
+		inset: auto;
+		display: inline-block;
+		vertical-align: baseline;
+		line-height: 24px;
+		margin-inline-start: calc(-1 * var(--line-gutter));
+		text-align: center;
+	}
+	.page.reading button.line-number::before,
+	.page.reading .segment-control[data-line]::before {
+		content: attr(data-line);
+	}
+	.page.reading .segment-control[data-line]::before {
+		left: calc(var(--reading) * 0.44 - var(--line-gutter));
+		top: calc(var(--reading) * 0.16 - var(--selection-block-start));
+	}
+	.page.reading .verse:is(.segment-selected, .cited) :is(.mark.verse-number, button.line-number),
+	.page.reading .segment-selected .segment-control[data-line]::before,
+	.page.reading button.line-number:hover {
+		font-weight: 700;
+		color: var(--rubric);
+	}
+	html[data-numbers='off'] .page.reading .segment-control[data-line]::before,
+	html[data-numbers='off'] .page.reading .mark.verse-number,
+	html[data-numbers='off'] .page.reading button.line-number {
+		display: none;
+	}
+}
+@media screen and (min-width: 650px) {
+	@container bilingual (min-width: 31rem) {
+		.columns .flow-unit .flow-row > :is(.verse, .seg-extra) {
+			margin-block: 0 var(--paired-gap, calc(var(--reading-bare) * 0.55));
+		}
+		.columns .flow-row > .seg-extra,
+		.page.reading main:has(.verse > .mark:not(.verse-number)) .columns .seg-extra {
+			padding-inline-start: 0;
+		}
+		.page.reading .columns {
+			background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat;
+		}
+		.columns .flow-row > .seg-extra .translation {
+			font-size: var(--reading-bare);
+			line-height: calc(1.47 * var(--reading-lead));
+			color: var(--ink);
+		}
+		.page.reading .columns .rubric:not(.segment-selected) {
+			background-color: var(--bg);
+		}
+		.page.reading .columns .rubric:has(.rubric-la + .rubric-narrative) {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: baseline;
+			column-gap: var(--column-gap);
+		}
+		.page.reading .columns .rubric .rubric-context {
+			grid-column: 1/-1;
+		}
+		.page.reading .columns .rubric-narrative {
+			margin-top: 0;
+		}
+	}
+}
+@media screen and (max-width: 649px) {
+	html:not([data-numbers='off']) .page.reading main:has([data-line], .mark.verse-number) {
+		padding-inline-start: calc(var(--line-gutter) - 0.25rem);
+	}
+	.page.reading .who {
+		font-size: min(0.75rem, 14px);
+	}
+	.page.reading .verse:not(.glossed):has(+ .seg-extra) {
+		margin-bottom: 0.16em;
+	}
+	.page.reading .rubric {
+		padding-inline-start: 0.7rem;
+	}
+}

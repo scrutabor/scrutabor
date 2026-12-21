@@ -41,9 +41,9 @@ test('the controls above the text still answer', async ({ page }) => {
 	await page.goto('/app/pl/ordinarium/credo');
 	await settled(page);
 	const before = await page.evaluate(() => document.documentElement.dataset.theme ?? 'light');
+	await page.locator('.preferences-button').click();
 	await page
-		.locator('button[aria-label*="tryb ciemny"], button[aria-label*="tryb jasny"]')
-		.first()
+		.getByRole('button', { name: before === 'light' ? 'Ciemny' : 'Jasny', exact: true })
 		.click();
 	const after = await page.evaluate(() => document.documentElement.dataset.theme ?? 'light');
 	expect(after).not.toBe(before);

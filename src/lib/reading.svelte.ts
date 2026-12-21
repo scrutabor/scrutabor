@@ -30,43 +30,73 @@ export const STEPS = {
 export type Step = keyof typeof STEPS;
 export const ORDER: Step[] = ['normal', 'larger', 'largest'];
 
-const KEY = 'scrutabor-reading';
+export const appearances = ['auto', 'light', 'dark'] as const;
+export const spacings = ['compact', 'standard', 'relaxed'] as const;
+type Appearance = (typeof appearances)[number];
+type Spacing = (typeof spacings)[number];
 
-function stored(): Step {
-	if (!browser) return 'normal';
-	const raw = readStored(KEY);
-	// hasOwn, not `in`: `in` walks the prototype chain, so a stored
-	// "constructor" would clear the root font size.
-	return raw && Object.hasOwn(STEPS, raw) ? (raw as Step) : 'normal';
+export function resolveTheme(choice: Appearance, prefersDark: boolean) {
+	return choice === 'auto' ? (prefersDark ? 'dark' : 'light') : choice;
 }
 
-/** One number: every size in the app is a multiple of the root. */
-function apply(step: Step) {
-	document.documentElement.dataset.reading = step;
-	document.documentElement.style.fontSize = STEPS[step];
-}
-
-export const reading = (() => {
-	// Prerender has no localStorage, so the served HTML is always the
-	// default; the choice is applied by app.html before first paint and
-	// this picks it up on mount.
-	let value = $state<Step>('normal');
+export function readPreferences(get: (key: string) => string | null) {
+	const theme = get('scrutabor-theme');
+	const step = get('scrutabor-reading');
+	const spacing = get('scrutabor-spacing');
 	return {
-		get value() {
-			return value;
-		},
-		sync() {
-			value = stored();
-		},
-		set(next: Step) {
-			value = next;
-			if (browser) {
-				apply(next);
-				writeStored(KEY, next);
-			}
-		}
-		// A cycling next() lived here once; the owner tried it and chose a
-		// menu instead (TextSize.svelte records why), and the method sat
-		// unused with a comment claiming the opposite decision.
+		appearance: (theme === 'church'
+			? 'dark'
+			: theme === 'light' || theme === 'dark'
+				? theme
+				: 'auto') as Appearance,
+		size: step && Object.hasOwn(STEPS, step) ? (step as Step) : ('normal' as const),
+		spacing: (spacing === 'compact' || spacing === 'relaxed' ? spacing : 'standard') as Spacing,
+		numbers: get('scrutabor-numbers') !== 'off'
 	};
-})();
+}
+
+const defaults = readPreferences(() => null);
+export const reading = $state({ ...defaults });
+let initialized = false;
+
+function applyTheme() {
+	const theme = resolveTheme(
+		reading.appearance,
+		matchMedia('(prefers-color-scheme: dark)').matches
+	);
+	document.documentElement.dataset.theme = theme;
+	document
+		.querySelector('meta[name="theme-color"]')
+		?.setAttribute('content', theme === 'dark' ? '#1b1b1d' : '#ffffff');
+}
+
+function apply() {
+	const root = document.documentElement;
+	root.dataset.reading = reading.size;
+	root.style.fontSize = STEPS[reading.size];
+	root.dataset.spacing = reading.spacing;
+	root.dataset.numbers = reading.numbers ? 'on' : 'off';
+	applyTheme();
+}
+
+/** One listener per document, including the folder edition's route changes. */
+export function watchReading() {
+	if (!browser) return;
+	if (!initialized) {
+		Object.assign(reading, readPreferences(readStored));
+		initialized = true;
+	}
+	apply();
+	const system = matchMedia('(prefers-color-scheme: dark)');
+	system.addEventListener('change', applyTheme);
+	return () => system.removeEventListener('change', applyTheme);
+}
+
+export function changeReading(next: Partial<typeof defaults> = defaults) {
+	Object.assign(reading, next);
+	apply();
+	writeStored('scrutabor-reading', reading.size);
+	writeStored('scrutabor-spacing', reading.spacing);
+	writeStored('scrutabor-numbers', reading.numbers ? 'on' : 'off');
+	writeStored('scrutabor-theme', reading.appearance);
+}

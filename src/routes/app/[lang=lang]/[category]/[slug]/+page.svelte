@@ -300,18 +300,18 @@
 {:else}
 	<div class="page reading">
 		<header class:without-opening-rubric={data.category === 'ordinarium'}>
-			<PageNav {lang} />
-			<h1 lang="la">{doc.title}</h1>
-			<p class="subtitle smallcaps">{readingLabel}</p>
-			<ReadingControls {lang} bind:value={helpLevel} {hasRoleChoice} {hasMassFormChoice} />
-			{#if gloss.about || data.bibliography.context.length}
-				<!-- Closed in EVERY reading mode (owner rule): the
-				     introduction is one tap away, never ambient. It opens as
-				     a bottom sheet — the reading layout never reflows. -->
-				<button class="about-pill smallcaps" aria-expanded={aboutOpen} onclick={toggleAbout}
-					>{msgs.aboutLabel}</button
-				>
-			{/if}
+			<PageNav {lang} category={data.category} title={doc.title} />
+			<ReadingControls
+				{lang}
+				title={doc.title}
+				subtitle={readingLabel}
+				paired={data.hasTranslatedTitle && data.category !== 'litaniae'}
+				bind:value={helpLevel}
+				{hasRoleChoice}
+				{hasMassFormChoice}
+				{aboutOpen}
+				onabout={gloss.about || data.bibliography.context.length ? toggleAbout : undefined}
+			/>
 		</header>
 
 		<main class:panel-open={selectedWord !== null || panel.keepPad}>
@@ -415,7 +415,7 @@
 	/* The page's own top section only. Unqualified, this reached the
 	   about sheet's header too and opened a 3rem hole under its label. */
 	.page > header {
-		padding-bottom: 3rem;
+		padding-bottom: 1.5rem;
 	}
 
 	/* The ordinary reading rhythm reserved this full step for the opening
@@ -496,27 +496,6 @@
 		}
 	}
 
-	/* The about pill opens the shared bottom sheet, so the reading layout
-	   never reflows for it. */
-	.about-pill {
-		margin: 1.4rem auto 0;
-		display: block;
-		width: fit-content;
-		font: inherit;
-		cursor: pointer;
-		font-size: 0.75rem;
-		color: var(--ink-soft);
-		background: none;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		padding: 0.25rem 0.9rem;
-	}
-
-	.about-pill:hover {
-		color: var(--ink);
-		background: var(--wash);
-	}
-
 	@media print {
 		.page > header,
 		.page > header.without-opening-rubric {
@@ -527,8 +506,7 @@
 			padding-bottom: 0;
 		}
 
-		.form-tabs,
-		.about-pill {
+		.form-tabs {
 			display: none;
 		}
 	}

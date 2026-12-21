@@ -245,18 +245,23 @@
 <div class="page reading">
 	<header>
 		<PageNav
+			title={day?.title.la}
+			category={neighbourBase}
 			{lang}
 			parent={parent ?? `/app/${lang}/formularium`}
 			parentLabel={parentLabel ?? msgs.dayPicker.catalogTitle}
 			{parentLang}
 		/>
-		<h1 lang="la">{day?.title.la ?? ''}</h1>
-		{#if day?.title[lang] !== day?.title.la}
-			<p class="subtitle">{day?.title[lang]}</p>
-		{/if}
-		<ReadingControls {lang} bind:value={helpLevel} {hasRoleChoice} {hasMassFormChoice} />
+		<ReadingControls
+			{lang}
+			title={day?.title.la ?? ''}
+			subtitle={day?.title[lang] !== day?.title.la ? day?.title[lang] : undefined}
+			bind:value={helpLevel}
+			{hasRoleChoice}
+			{hasMassFormChoice}
+		/>
 		{#if day.partial}<p class="partial smallcaps">{msgs.dayPartial}</p>{/if}
-		<FormularyScopeNote {lang} centered />
+		<FormularyScopeNote {lang} centered collapsible />
 	</header>
 
 	<main class:panel-open={picked !== null || panel.keepPad}>

@@ -10,6 +10,7 @@
 	// back and add it there. So the look and the dismissal both live here,
 	// once, and a new sheet gets them by construction.
 	import type { Snippet } from 'svelte';
+	import { positionAnalysis } from '$lib/word-position';
 	import { M, type Lang } from '$lib/i18n';
 
 	let {
@@ -57,7 +58,7 @@
 	// summary — a reader engaging with the sources is not tapping the
 	// quiet page, and opening one used to cost them the panel.
 	function outside(e: MouseEvent) {
-		if (inline) return;
+		if (inline || e.composedPath().some((n) => n instanceof HTMLDialogElement)) return;
 		const interactive = e.composedPath().some(
 			(n) =>
 				n instanceof Element &&
@@ -72,7 +73,7 @@
 	}
 
 	function escape(e: KeyboardEvent) {
-		if (!inline && e.key === 'Escape') onclose?.();
+		if (!inline && e.key === 'Escape' && !document.querySelector('dialog[open]')) onclose?.();
 	}
 
 	// A long analysis outgrows the sheet and the sheet scrolls, which is
@@ -104,6 +105,10 @@
 	// Selection changes keep the frame mounted. Derive the latest address
 	// without focusing or rerunning the mount cleanup.
 	const latestReturnFocusId = $derived(returnFocusId);
+	$effect(() => {
+		if (!inline && frame && returnFocusId && extra === 'panel')
+			return positionAnalysis(frame, returnFocusId);
+	});
 	$effect(() => {
 		if (inline || !frame) return;
 		const sheet = frame;
@@ -196,18 +201,38 @@
 		}
 	}
 
-	/* The landing shows the very same sheet as permanent content. Only its
-	   placement changes: it participates in the page flow, does not cast an
-	   overlay shadow, and never becomes its own scroll region. */
+	/* The inline example and the anchored analysis share a frame. Only
+	   the reader measures a word and positions the frame beside it. */
+	@media screen {
+		.sheet.panel {
+			--panel-width: 26rem;
+			--panel-shadow: 0 10px 38px -8px rgb(0 0 0 / 25%), var(--shadow-float);
+		}
+	}
+	@media screen and (min-width: 800px) and (min-height: 600px) {
+		.sheet.panel {
+			width: min(var(--panel-width), 60vw);
+			border: 1px solid var(--border);
+			box-shadow: var(--panel-shadow);
+		}
+		.sheet.panel:global([data-floating]) {
+			inset: var(--anchor-top) auto auto var(--anchor-left);
+			margin: 0;
+		}
+	}
+	.sheet.panel:global([data-floating]),
+	.sheet.inline {
+		border-radius: 0.9rem;
+	}
+	/* On the landing page the whole analysis scrolls with the document. */
 	.sheet.inline {
 		position: static;
 		inset: auto;
 		z-index: auto;
-		max-width: 42rem;
+		max-width: min(100%, var(--panel-width, 42rem));
 		margin: 1.6rem auto 0;
 		border: 1px solid var(--border);
-		border-radius: 0.9rem;
-		box-shadow: none;
+		box-shadow: var(--panel-shadow, none);
 	}
 
 	.sheet.inline .inner {

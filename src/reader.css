@@ -1,0 +1,163 @@
+/* Keep document scrolling for deep links, reading positions and printing. */
+.icon-action {
+	display: inline-grid;
+	place-items: center;
+	min-width: 44px;
+	min-height: 44px;
+	border: 0;
+	border-radius: 6px;
+	padding: 0;
+	cursor: pointer;
+	background: transparent;
+	color: inherit;
+}
+.icon-action:hover {
+	background: var(--wash);
+	color: var(--rubric);
+}
+@media screen {
+	:root {
+		--rail-width: 0px;
+		--bar-height: 56px;
+		--reader-gutter: clamp(16px, 5vw, 3rem);
+		--reading-step: 1;
+		--reading-lead: 1;
+	}
+	:root[data-spacing='compact'] {
+		--reading-step: 0.84;
+		--reading-lead: 0.94;
+	}
+	:root[data-spacing='relaxed'] {
+		--reading-step: 1.32;
+		--reading-lead: 1.12;
+	}
+	html:has(.book-nav) {
+		scroll-padding-block: calc(var(--bar-height) + 10px) 1rem;
+	}
+	body:has(.book-nav) {
+		padding-inline-start: var(--rail-width);
+		padding-block-start: var(--bar-height);
+	}
+	body:has(.book-nav) .page.centered {
+		min-height: calc(100dvh - var(--bar-height));
+	}
+	.page.centered > nav.book-nav {
+		display: block;
+	}
+	.book-nav .menu > button {
+		font: 600 0.91em var(--ui);
+		height: 44px;
+		border: 0;
+		padding: 0 0.4em;
+		border-radius: 6px;
+		color: var(--ink-soft);
+	}
+	.book-nav .menu-row {
+		font-size: 1em;
+		min-height: 44px;
+	}
+	.page.reading {
+		--reading-bare: 1.37rem;
+		--line-gutter: clamp(24px, 3vw, 2.6rem);
+		--column-gap: clamp(2rem, 4vw, 3.8rem);
+		margin-inline: auto;
+		padding: 0 var(--reader-gutter) 4rem;
+		max-width: calc(46rem + var(--reader-gutter) * 2);
+		overflow-wrap: anywhere;
+	}
+	.page.reading:has(.option[data-level='1'].on) {
+		max-width: calc(53rem + var(--reader-gutter) * 2);
+	}
+	.page.reading:has(.option[data-level='2'].on) {
+		max-width: calc(68rem + var(--reader-gutter) * 2);
+	}
+	.page.reading > header {
+		padding-top: 1.7rem;
+	}
+	.page.reading > header:has(.mass-tools) {
+		padding-block: 0 0.6rem;
+	}
+	.page.reading .part:first-of-type {
+		border-top: none;
+		padding-top: 0.45rem;
+	}
+	.page.reading .part-title {
+		font-size: 1.53rem;
+		line-height: 1.2;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+		text-decoration: none;
+	}
+	.page.reading .part-title:hover {
+		color: var(--rubric);
+	}
+	.page.reading .part-note {
+		font-size: 1rem;
+		color: var(--ink-soft);
+		line-height: 1.4;
+	}
+	html:has(.order) {
+		scroll-padding-bottom: calc(65px + env(safe-area-inset-bottom));
+	}
+	.page.reading:has(.order) {
+		padding-bottom: calc(85px + env(safe-area-inset-bottom));
+	}
+	.page.reading main {
+		min-width: 0;
+	}
+	.page.reading .pager {
+		margin-top: 2.5rem;
+	}
+	.page.reading .pager-link {
+		font: 500 0.94rem var(--ui);
+		color: var(--ink);
+		display: flex;
+		align-items: center;
+		gap: 0.58em;
+		min-height: 44px;
+	}
+	.page.reading .pager-next {
+		justify-content: flex-end;
+	}
+	.page.reading .pager-link:hover {
+		color: var(--rubric);
+	}
+	.page.reading .pager-link .chev {
+		display: flex;
+	}
+}
+@media screen and (max-width: 420px) {
+	.page.reading .pager-link {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.22em;
+		font-size: min(0.94rem, 18px);
+	}
+	.page.reading .pager-next {
+		flex-direction: column-reverse;
+		align-items: flex-end;
+	}
+	.page.reading .pager {
+		gap: 16px;
+		align-items: start;
+	}
+}
+@media screen and (min-width: 650px) {
+	html:not([data-rail='closed']):has(.book-nav) {
+		--rail-width: clamp(84px, 8.9vw, 100px);
+	}
+	:root {
+		--bar-height: max(62px, 3.5rem);
+		--reader-gutter: clamp(32px, 4.7vw, 72px);
+	}
+}
+@media screen and (max-width: 649px) {
+	.page.reading {
+		--reading-bare: 1.28rem;
+		--line-gutter: clamp(26px, 1.68rem, 38px);
+		--reader-gutter: clamp(15px, 4.8vw, 22px);
+	}
+	.page.reading > header {
+		padding-top: 1.27rem;
+	}
+}

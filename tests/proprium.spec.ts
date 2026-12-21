@@ -665,9 +665,7 @@ test('the calendar fills a compact desktop modal without moving month navigation
 	}
 });
 
-test('the folded day control gives its date room without looking like a dropdown', async ({
-	page
-}) => {
+test('the date and leading calendar icon have room in the Mass toolbar', async ({ page }) => {
 	await asIfItWere(page, '2026-09-06T10:00:00');
 	await page.goto('/app/pl/ordo');
 	const picker = page.locator('.picker.day .day-open');
@@ -677,17 +675,17 @@ test('the folded day control gives its date room without looking like a dropdown
 		const copy = button.querySelector('.choice-copy')!.getBoundingClientRect();
 		const icon = button.querySelector('.calendar-icon')!.getBoundingClientRect();
 		return {
-			gap: date.top - title.bottom,
+			gap: Math.max(date.top - title.bottom, date.left - title.right),
 			dateSize: Number.parseFloat(getComputedStyle(button.querySelector('.choice-date')!).fontSize),
-			iconGap: icon.left - copy.right,
+			iconGap: copy.left - icon.right,
 			iconCenterOffset: Math.abs(icon.top + icon.height / 2 - (copy.top + copy.height / 2))
 		};
 	});
 	expect(spacing.gap).toBeGreaterThanOrEqual(2);
 	expect(spacing.dateSize).toBeGreaterThanOrEqual(12);
-	expect(spacing.iconGap).toBeGreaterThanOrEqual(14);
+	expect(spacing.iconGap).toBeGreaterThanOrEqual(8);
 	expect(spacing.iconCenterOffset).toBeLessThan(2);
-	await expect(picker.locator('.chevron')).toHaveCount(0);
+	await expect(picker).toHaveAttribute('aria-haspopup', 'dialog');
 	await expect(picker.locator('.calendar-icon')).toBeVisible();
 });
 

@@ -156,8 +156,10 @@ test.describe('a word intent during document boot', () => {
 						} else await first.click();
 						if (activation === 'escape') await page.keyboard.press('Escape');
 						if (activation === 'history') {
-							await page.goBack();
-							await expect(page).toHaveURL(source);
+							// Back may reload the source document instead of restoring it
+							// from cache. Its scripts are held too, so release them as
+							// soon as we have left the page with the pending word.
+							await page.goBack({ waitUntil: 'commit' });
 						}
 						if (activation === 'navigation') {
 							await page.locator('a[href="/app/en/formularium/exaltatio-sanctae-crucis"]').click();
@@ -166,6 +168,7 @@ test.describe('a word intent during document boot', () => {
 						release();
 						await navigation;
 						await settled(page);
+						if (activation === 'history') await expect(page).toHaveURL(source);
 						if (
 							activation === 'navigation' ||
 							activation === 'history' ||

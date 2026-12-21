@@ -4,6 +4,11 @@
 	// covers, which cost a reader 288K of font on every page.
 	import '$lib/fonts/fonts.css';
 	import '../app.css';
+	import '../reader.css';
+	import '../reading-text.css';
+	import { onMount } from 'svelte';
+	import { watchReading } from '$lib/reading.svelte';
+	onMount(watchReading);
 	import favicon from '$lib/assets/favicon.svg';
 	// Preloaded so the reading face is in flight before the CSS is parsed
 	// — together with the metric-matched fallback in app.css this removes

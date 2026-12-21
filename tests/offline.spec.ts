@@ -206,12 +206,13 @@ test('the landing is a plain web page: no manifest, no worker @online', async ({
 test('the status bar colour follows the chosen theme @online', async ({ page }) => {
 	await page.goto('/app/en');
 	const meta = page.locator('meta[name="theme-color"]');
-	await expect(meta).toHaveAttribute('content', '#f7f1e6');
-	await page.locator('button[aria-label*="dark"]').click();
-	await expect(meta).toHaveAttribute('content', '#1a1611');
+	await expect(meta).toHaveAttribute('content', '#ffffff');
+	await page.locator('.preferences-button').click();
+	await page.getByRole('button', { name: 'Dark', exact: true }).click();
+	await expect(meta).toHaveAttribute('content', '#1b1b1d');
 	// the choice survives a reload, resolved before first paint
 	await page.reload();
-	await expect(meta).toHaveAttribute('content', '#1a1611');
+	await expect(meta).toHaveAttribute('content', '#1b1b1d');
 });
 
 test('a mangled hash boots the copy to its 404, not to a blank @folder', async ({ page }) => {

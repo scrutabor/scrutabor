@@ -3,34 +3,22 @@ import type { Page } from '@playwright/test';
 import { setHelp, expect, test } from './fixtures';
 import { interlinearGeometry } from './interlinear-geometry';
 
-test('the header sits on one centre line', async ({ page }) => {
-	// The row's controls centre on the title's own line — measured, not
-	// eyeballed, and in both languages, because the words' lengths differ
-	// differently in each (the rule survives the slider it was written
-	// for: the mode words replaced the track, the centring stays).
-	for (const url of [
-		'/app/en/ordinarium/praefatio-dialogus',
-		'/app/pl/ordinarium/praefatio-dialogus'
-	]) {
-		await page.goto(url);
-		const centres = await page.evaluate(() => {
-			const mid = (sel: string) => {
-				const el = document.querySelector(sel);
-				if (!el) return null;
-				const b = el.getBoundingClientRect();
-				return (b.left + b.right) / 2;
-			};
+test('the title and controls share a leading edge with room for information', async ({ page }) => {
+	for (const lang of ['en', 'pl']) {
+		await page.goto('/app/' + lang + '/ordinarium/praefatio-dialogus');
+		const header = await page.evaluate(() => {
+			const rect = (s: string) => document.querySelector(s)!.getBoundingClientRect();
 			return {
-				title: mid('h1'),
-				help: mid('.help'),
-				part: mid('.picker'),
-				about: mid('.about-pill')
+				title: rect('h1'),
+				help: rect('.help'),
+				part: rect('.picker'),
+				info: rect('.about-pill')
 			};
 		});
-		for (const [what, x] of Object.entries(centres)) {
-			if (x === null || what === 'title') continue;
-			expect(Math.abs(x - centres.title!), `${what} is off centre in ${url}`).toBeLessThan(1);
-		}
+		expect(header.help.left).toBeCloseTo(header.title.left, 0);
+		expect(header.part.left).toBeCloseTo(header.title.left, 0);
+		expect(header.info.right).toBeLessThanOrEqual(header.title.right + 10);
+		expect(header.info.bottom).toBeLessThan(header.help.top);
 	}
 });
 
@@ -283,11 +271,10 @@ test('a rubric is set apart from the prayer it interrupts', async ({ page }) => 
 	).toBeGreaterThan(Math.max(...between));
 });
 
-test('the three sheets of a reading page are one sheet', async ({ page }) => {
-	// The word panel, the introduction and the mark key are three
-	// components, and the reader is not supposed to be able to tell: same
-	// surface, same width, same card on a wide screen. The mark key had
-	// drifted to the page background and full width.
+test('introduction and legend share their sheet and the word analysis floats near the word', async ({
+	page
+}) => {
+	// The anchored analysis retains the same paper and corners as the sheets.
 	await page.goto('/app/pl/ordinarium/pater-noster');
 	const box = async (open: () => Promise<void>, sel: string) => {
 		await open();
@@ -312,8 +299,18 @@ test('the three sheets of a reading page are one sheet', async ({ page }) => {
 	);
 
 	expect(legend, 'the mark key is cut to the same sheet as the introduction').toEqual(about);
-	expect(panel.left, 'the word panel too').toBe(about.left);
-	expect(panel.width).toBe(about.width);
+	expect(panel.width).toBeLessThan(about.width);
+	expect(panel.bg).toBe(about.bg);
+	expect(panel.radius).toBe(about.radius);
+	await expect(page.locator('aside.panel')).toHaveAttribute('data-floating', 'true');
+	const anchor = (await page.locator('.word.selected').boundingBox())!;
+	const popup = (await page.locator('aside.panel').boundingBox())!;
+	expect(
+		popup.y >= anchor.y + anchor.height ||
+			popup.y + popup.height <= anchor.y ||
+			popup.x >= anchor.x + anchor.width ||
+			popup.x + popup.width <= anchor.x
+	).toBe(true);
 });
 
 test('the introduction opens right under its own label', async ({ page }) => {
@@ -493,7 +490,7 @@ test('Latin, gloss and translation share one left edge', async ({ page }) => {
 	// przekład the Latin and its translation. Both pairs share one left
 	// edge — the raggedness this test was written against.
 	for (const url of ['/app/en/orationes/pater-noster', '/app/pl/ordinarium/credo']) {
-		await page.setViewportSize({ width: 760, height: 1200 });
+		await page.setViewportSize({ width: 540, height: 1200 });
 		await page.goto(url);
 		await setHelp(page, 1);
 		const glossed = await page.evaluate(() => {
@@ -549,7 +546,7 @@ test('a stacked translation belongs to the verse above it', async ({ page }) => 
 	// for one were retired with it, and the bounds here were set from ink
 	// measurements of the fresh spacing (about 15-20px above against ~37
 	// below at the default size).
-	await page.setViewportSize({ width: 760, height: 1200 });
+	await page.setViewportSize({ width: 540, height: 1200 });
 	await page.goto('/app/en/orationes/pater-noster');
 	await setHelp(page, 2);
 	const gaps = await page.evaluate(() => {
@@ -615,11 +612,7 @@ test('the bilingual columns align verse and translation on one baseline', async 
 });
 
 test('the bare modes read at the bare scale, on the book measure', async ({ page }) => {
-	// The day's two headline numbers, pinned: the bare modes read at 0.84
-	// of the study size with 1.5 leading (the study face stays 1.45rem
-	// with source leading 1.3 plus its intrinsic annotation row), and bare text is capped at the
-	// 36rem book measure, centred on the title's axis. Nothing else
-	// asserted these — the geometry shipped ungated for half a day.
+	// Single-language text shares the left edge with the reader heading.
 	await page.setViewportSize({ width: 1512, height: 982 });
 	await page.goto('/app/pl/ordinarium/credo');
 
@@ -637,9 +630,9 @@ test('the bare modes read at the bare scale, on the book measure', async ({ page
 			offCentre: Math.abs((m.left + m.right) / 2 - (page.left + page.right) / 2)
 		};
 	});
-	expect(bare.font, 'the bare scale is 0.84 of the reading size').toBeCloseTo(1.45 * 0.84, 2);
-	expect(bare.leading, 'the bare leading is 1.5').toBeCloseTo(1.5, 2);
-	expect(bare.measureRem, 'bare text is capped at the book measure').toBeLessThanOrEqual(36.01);
+	expect(bare.font, 'the bare scale follows the reader').toBeCloseTo(1.37, 2);
+	expect(bare.leading, 'standard leading').toBeCloseTo(1.47, 2);
+	expect(bare.measureRem, 'bare text is capped at the book measure').toBeLessThanOrEqual(46.01);
 	expect(bare.offCentre, 'the measure sits on the title axis').toBeLessThan(1);
 
 	// and the study face is untouched by the bare knob
@@ -663,7 +656,7 @@ test('the reading size is the only knob', async ({ page }) => {
 	// the knob and re-runs the invariants that matter, which is the whole
 	// point of having it be one knob — and is what a large-print setting
 	// would rest on.
-	await page.setViewportSize({ width: 820, height: 1200 });
+	await page.setViewportSize({ width: 730, height: 1200 });
 	const sizes: Record<string, unknown> = {};
 	for (const reading of ['1.45rem', '1.75rem', '2.1rem']) {
 		await page.goto('/app/pl/ordinarium/qui-pridie');
@@ -928,7 +921,7 @@ test('a translation is attached to its verse without touching it', async ({ page
 	// stops belonging to the verse above, which is the one thing its
 	// position has to say. The viewport is pinned narrow — wide, przekład
 	// becomes the columns, whose alignment has its own test.
-	await page.setViewportSize({ width: 760, height: 1200 });
+	await page.setViewportSize({ width: 540, height: 1200 });
 	await page.goto('/app/pl/ordinarium/confiteor');
 	await setHelp(page, 2);
 	const { translations } = await inkGaps(page);
@@ -996,7 +989,7 @@ test('every kind of text ends where the Latin ends', async ({ page }) => {
 	// Pinned to the STACKED przekład: in the bilingual columns the two
 	// languages have a right edge each, by design — the one-margin rule
 	// is the one-column rule.
-	await page.setViewportSize({ width: 760, height: 900 });
+	await page.setViewportSize({ width: 540, height: 900 });
 	await page.goto('/app/pl/ordinarium/orate-fratres');
 	await setHelp(page, 2);
 
@@ -1044,7 +1037,7 @@ test('a translation wraps to its column, never to a private cap', async ({ page 
 	// absence itself: a translation that wraps used its whole measure
 	// first. (text-wrap: pretty may hold the last word back — one word of
 	// slack is the difference between an orphan spared and a cap.)
-	await page.setViewportSize({ width: 760, height: 900 });
+	await page.setViewportSize({ width: 540, height: 900 });
 	await page.goto('/app/pl/ordinarium/lavabo');
 	await setHelp(page, 2);
 

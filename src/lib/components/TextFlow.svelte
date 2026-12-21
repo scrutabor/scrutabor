@@ -159,56 +159,45 @@
 	.bilingual.partition .flow-row.partition-start > :global(.who) {
 		margin-top: max(0px, calc(var(--reading) * (0.517 + var(--gloss-gap)) - var(--previous-tail)));
 	}
-	@container bilingual (min-width: 44rem) {
-		.columns {
-			max-width: none;
-			margin-inline: 0;
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-			column-gap: 2.6rem;
-			align-items: baseline;
-		}
-		.columns .flow-row > :global(*) {
-			grid-column: 1 / -1;
-		}
-		.columns .flow-row > :global(.verse),
-		.columns .flow-row > :global(.seg-extra) {
-			margin-bottom: calc(var(--reading-bare) * 0.55);
-		}
-		.columns .flow-row > :global(.verse) {
-			grid-column: 1;
-			margin-top: 0;
-		}
-		.columns .flow-row > :global(.seg-extra) {
-			grid-column: 2;
-			margin-top: 0;
-			padding-inline-start: 0;
-		}
-		.columns .flow-row > :global(.seg-extra .translation) {
-			font-size: var(--reading-bare);
-			line-height: 1.5;
-			color: var(--ink);
-		}
-		.columns .flow-row[data-after='rubric'] > :global(.verse),
-		.columns .flow-row[data-after='who'] > :global(.verse),
-		.columns .flow-row[data-after='rubric'] > :global(.seg-extra),
-		.columns .flow-row[data-after='who'] > :global(.seg-extra),
-		.columns .flow-row.last > :global(.verse),
-		.columns .flow-row.last > :global(.seg-extra) {
-			margin-bottom: 0;
-		}
-		.columns .flow-row[data-before='rubric'] > :global(.who),
-		.columns .flow-row[data-before='rubric'] > :global(.rubric) {
-			margin-top: 0;
-		}
-		.columns .flow-row[data-before='rubric'] > :global(.rubric) {
-			margin-top: calc(var(--reading) * var(--gloss-gap));
-		}
-		.bilingual.partition .flow-row.partition-start > :global(.rubric) {
-			margin-top: calc(var(--reading) * (1 + var(--gloss-gap)));
-		}
-		.bilingual.partition .flow-row.partition-start > :global(.who) {
-			margin-top: calc(var(--reading) * (0.517 + var(--gloss-gap)));
+	/* Placement has no effect in stacked rows. The reader and paper enable
+	   their grids at different measures, with paper reserving whole openings. */
+	.columns {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		column-gap: var(--column-gap, 2.6rem);
+		align-items: baseline;
+	}
+	.columns .flow-row > :global(*) {
+		grid-column: 1 / -1;
+	}
+	.columns .flow-row > :global(.verse) {
+		grid-column: 1;
+	}
+	.columns .flow-row > :global(.seg-extra) {
+		grid-column: 2;
+	}
+	.columns .flow-row:is([data-after='rubric'], [data-after='who'], .last) {
+		--paired-gap: 0px;
+	}
+	@media screen and (min-width: 650px) {
+		@container bilingual (min-width: 31rem) {
+			.columns {
+				max-width: none;
+				margin-inline: 0;
+				display: grid;
+			}
+			.columns .flow-row[data-before='rubric'] > :global(.who),
+			.columns .flow-row[data-before='rubric'] > :global(.rubric) {
+				margin-top: 0;
+			}
+			.columns .flow-row[data-before='rubric'] > :global(.rubric) {
+				margin-top: calc(var(--reading) * var(--gloss-gap));
+			}
+			.bilingual.partition .flow-row.partition-start > :global(.rubric) {
+				margin-top: calc(var(--reading) * (1 + var(--gloss-gap)));
+			}
+			.bilingual.partition .flow-row.partition-start > :global(.who) {
+				margin-top: calc(var(--reading) * (0.517 + var(--gloss-gap)));
+			}
 		}
 	}
 	@media print {
@@ -256,6 +245,22 @@
 	}
 	@container bilingual (min-width: 44rem) {
 		@media print {
+			.columns {
+				display: grid;
+				max-width: none;
+				margin-inline: 0;
+			}
+			.columns .flow-row > :global(:is(.verse, .seg-extra)) {
+				margin-block: 0 var(--paired-gap, calc(var(--reading-bare) * 0.55));
+			}
+			.columns .flow-row > :global(.seg-extra) {
+				padding-inline-start: 0;
+			}
+			.columns .flow-row > :global(.seg-extra .translation) {
+				font-size: var(--reading-bare);
+				line-height: 1.5;
+				color: var(--ink);
+			}
 			.columns > .flow-unit {
 				display: grid;
 				grid-column: 1 / -1;
