@@ -1,5 +1,6 @@
 import { test, expect, setHelp, settled } from './fixtures';
 import type { Locator } from '@playwright/test';
+import { M } from '../src/lib/i18n';
 
 async function expectCentredClose(menu: Locator) {
 	const offset = await menu.locator('header').evaluate((header) => {
@@ -191,8 +192,13 @@ test('the Mass index lists movements, reserving reading modes for the texts', as
 		/\/ordo\?dies=2026-12-20/
 	);
 	await expect(page.locator('.reader-tabs')).toBeVisible();
-	const proper = page.locator('.part-head .mark').first();
+	// The loading heading is replaced when the day's text arrives. Measure
+	// the mark in the rendered Introit after its font has loaded.
+	await expect(page.locator('.picker.day .states')).toContainText(M.en.dayInPlace);
+	await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
+	const proper = page.locator('#part-introitus .print-opening .part-head .mark');
 	await expect(proper).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
 	expect(await proper.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(80);
 	await trail.getByRole('button', { name: 'Mass' }).click();
 	const menu = page.getByRole('dialog', { name: 'Mass', exact: true });
