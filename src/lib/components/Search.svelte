@@ -23,6 +23,7 @@
 <a
 	class="search-trigger"
 	href={searchHref}
+	data-sveltekit-reload
 	aria-label={msgs.searchLabel}
 	title={msgs.searchLabel}
 	onclick={focusPageSearch}

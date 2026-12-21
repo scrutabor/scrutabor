@@ -233,3 +233,47 @@ test('the previous edition’s dictionary and Proper addresses redirect @static-
 		'/app/pl/formularium/dominica-i-adventus#text-proprium-dominica-i-adventus-introitus'
 	);
 });
+
+for (const width of [390, 1024]) {
+	test(`closing the reader menu opens static documents at ${width}px @static-host`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 840 });
+		const requests: string[] = [];
+		page.on('request', (request) => {
+			const path = new URL(request.url()).pathname;
+			if (request.isNavigationRequest() || path.endsWith('/__data.json')) requests.push(path);
+		});
+		await page.goto('/app/en');
+		const date = await page.locator('.mass-date time').getAttribute('datetime');
+		const menu = page.locator('dialog[open]');
+		const phone = width === 390;
+		if (phone) await page.locator('.mobile-menu').click();
+		await page
+			.locator(phone ? 'dialog .sections button' : '.rail-items button')
+			.nth(1)
+			.click();
+		await menu.locator('a.mass-entry.ordo').click();
+		await expect(page.locator('a.movement')).toHaveCount(6);
+		expect(new URL(page.url()).searchParams.get('dies')).toBe(date);
+		await settled(page);
+
+		if (phone) await page.locator('.mobile-menu').click();
+		await page
+			.locator(phone ? 'dialog .sections button' : '.rail-items button')
+			.first()
+			.click();
+		await menu.locator('a[href$="/ave-maria"]').click();
+		await expect(page.locator('.book-top .save')).toBeVisible();
+		await settled(page);
+		if (phone) await page.locator('.mobile-menu').click();
+		await page.locator(phone ? 'dialog .search-trigger' : '.book-rail .search-trigger').click();
+		await expect(page.getByRole('searchbox')).toBeVisible();
+		expect(requests).toEqual([
+			'/app/en',
+			'/app/en/ordo',
+			'/app/en/orationes/ave-maria',
+			'/app/en/search'
+		]);
+	});
+}

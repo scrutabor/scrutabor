@@ -74,13 +74,15 @@
 
 <svelte:window onpointerdown={outside} onfocusin={outside} onkeydown={escape} />
 
+<!-- The menu closes before the router handles a click. Keep document
+     navigation on each link even after it loses the body ancestor. -->
 {#snippet listing()}
 	{#key selected}
 		<div class="listing">
 			{#if selected === 'bookmarks'}
 				{#each items as item (item.path)}
 					<div class="saved-row">
-						<a href={'/app' + item.path} onclick={onclose}
+						<a href={'/app' + item.path} data-sveltekit-reload onclick={onclose}
 							><span lang="la">{item.title}</span><small
 								>{item.path.slice(1, 3).toUpperCase()}</small
 							></a
@@ -101,6 +103,7 @@
 						class="mass-entry ordo"
 						href={startOrdo ??
 							(parent?.startsWith('/app/' + lang + '/ordo') ? parent : '/app/' + lang + '/ordo')}
+						data-sveltekit-reload
 						onclick={onclose}
 					>
 						<Icon name="lecta" size={25} />
@@ -108,7 +111,12 @@
 						<small>{copy.order}</small>
 						<Icon name="forward" size={19} />
 					</a>
-					<a class="mass-entry" href="/app/{lang}/formularium" onclick={onclose}>
+					<a
+						class="mass-entry"
+						href="/app/{lang}/formularium"
+						data-sveltekit-reload
+						onclick={onclose}
+					>
 						<Icon name="day" size={20} />
 						<span>{M[lang].dayPicker.catalogTitle}</span>
 						<Icon name="next" size={15} />
@@ -127,6 +135,7 @@
 								<a
 									href={'/app/' + lang + path}
 									aria-current={where.path === path ? 'page' : undefined}
+									data-sveltekit-reload
 									onclick={onclose}
 								>
 									<span lang="la">{t.title}</span>
@@ -159,10 +168,12 @@
 	<ReaderDialog {lang} title={copy.menu} {onclose}>
 		<div class="links">
 			<Search {lang} {onclose} />
-			<a href="/app/{lang}" onclick={onclose}>{copy.home}</a>
+			<a href="/app/{lang}" data-sveltekit-reload onclick={onclose}>{copy.home}</a>
 		</div>
 		{#if parent && parentLabel && !parent.startsWith('/app/' + lang + '/ordo') && !parent.endsWith('/formularium')}
-			<a class="parent" href={parent} lang={parentLang} onclick={onclose}>{parentLabel}</a>
+			<a class="parent" href={parent} lang={parentLang} data-sveltekit-reload onclick={onclose}
+				>{parentLabel}</a
+			>
 		{/if}
 		<div class="sections">
 			{#each keys as key (key)}
