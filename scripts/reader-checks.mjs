@@ -1,9 +1,10 @@
-// Plan once from the native Playwright inventory. Tags select examples inside
-// data-driven suites. The full jobs run Playwright's own unfiltered shards.
+// Commit checks select examples by tag. Full checks partition the entire
+// native Playwright inventory. Timings affect placement only.
 import { strict as assert } from 'node:assert';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import timings from './reader-timings.json' with { type: 'json' };
 
 const cli = 'node_modules/playwright/cli.js';
 const directory = 'playwright-report';
@@ -26,13 +27,21 @@ const partitions = {
 		'pages folder-addresses offline offline-route-render deep-links storage-denied sheet-focus-return search language-detection address-ownership retired-addresses'
 };
 const projects = {
-	hosted: 2,
-	offline: 4,
+	hosted: 4,
+	offline: 8,
 	'reader-firefox': 2,
-	'reader-webkit': 1,
+	'reader-webkit': 2,
 	'static-host': 1,
 	'hosted-sweep': 1
 };
+// Only these generated families have independent cases and no shared setup.
+// Keep other files intact, including future serial suites and their hooks.
+const divisible = new Set([
+	'enim-order',
+	'quinquagesima-constructions',
+	'shared-sexagesima-constructions',
+	'septuagesima-constructions'
+]);
 
 export function expand(paths) {
 	const extra = new Set();
@@ -139,15 +148,49 @@ function discover(args = []) {
 	return inventory(JSON.parse(json));
 }
 
-function fullJobs(rows) {
+// Use mean milliseconds per case so that a growing file gets a larger budget.
+// Start new files at four seconds per case until the next timing refresh.
+function partition(rows, count, costs) {
+	const pieces = [];
+	for (const [name, cases] of Map.groupBy(rows, (row) => row.name)) {
+		const ms = costs?.[name] ?? 4000;
+		assert(Number.isFinite(ms) && ms > 0, 'Invalid timing for ' + name);
+		const parts = divisible.has(name)
+			? Math.min(count, cases.length, Math.ceil((ms * cases.length) / 125_000))
+			: 1;
+		for (let i = 0; i < parts; i++) {
+			const start = Math.round((i * cases.length) / parts);
+			const end = Math.round(((i + 1) * cases.length) / parts);
+			pieces.push({ name, cases: cases.slice(start, end), weight: (end - start) * ms });
+		}
+	}
+
+	// Largest pieces first. Separate pieces from one file so Playwright
+	// cannot serialize them again on a single worker in the same job.
+	const bins = Array.from({ length: count }, () => ({ load: 0, files: new Set(), keys: [] }));
+	for (const piece of pieces.sort((a, b) => b.weight - a.weight)) {
+		const bin = bins
+			.filter((b) => !b.files.has(piece.name))
+			.reduce((a, b) => (a.load <= b.load ? a : b));
+		bin.load += piece.weight;
+		bin.files.add(piece.name);
+		bin.keys.push(...piece.cases.map((row) => row.key));
+	}
+	return bins.map((bin) => bin.keys);
+}
+
+/** @param {Record<string, Record<string, number>>} [estimates] */
+export function fullJobs(rows, estimates = timings) {
+	/** @type {Record<string, {project: string, keys: (string | number)[][]}>} */
 	const jobs = {};
 	for (const [project, n] of Object.entries(projects)) {
-		for (let i = 1; i <= n; i++) {
-			const shard = i + '/' + n;
-			const lane = project + (n === 1 ? '' : '-' + i);
-			const part = discover(['--project=' + project, '--shard=' + shard]);
-			jobs[lane] = { project, shard, keys: part.map((r) => r.key) };
-		}
+		const cases = rows.filter((row) => row.project === project);
+		const groups = partition(cases, n, estimates[project]);
+		groups.forEach((keys, index) => {
+			const lane = project + (n === 1 ? '' : '-' + (index + 1));
+			assert(keys.length, 'Empty browser group ' + lane);
+			jobs[lane] = { project, keys };
+		});
 	}
 	const ordered = (keys) => keys.map((k) => JSON.stringify(k)).sort();
 	assert.deepEqual(
@@ -181,13 +224,17 @@ function plan(base) {
 				f === 'LICENSE'
 			)
 	);
-	const jobs = base === '--full' || unknown ? fullJobs(rows) : commitJobs(rows, files);
+	const full = base === '--full' || unknown;
+	const jobs = full ? fullJobs(rows) : commitJobs(rows, files);
 	const matrix = Object.entries(jobs).map(([name, { project, keys }]) => {
 		console.log(name, keys.length);
 		return { name, project };
 	});
 	mkdirSync(directory, { recursive: true });
-	writeFileSync(planFile, JSON.stringify({ revision: process.env.GITHUB_SHA ?? 'local', jobs }));
+	writeFileSync(
+		planFile,
+		JSON.stringify({ revision: process.env.GITHUB_SHA ?? 'local', full, jobs })
+	);
 	if (process.env.GITHUB_OUTPUT)
 		appendFileSync(
 			process.env.GITHUB_OUTPUT,
@@ -223,9 +270,10 @@ export function verify(keys, report) {
 }
 
 function run(lane) {
-	const { revision, jobs } = JSON.parse(readFileSync(planFile, 'utf8'));
+	const { revision, full, jobs } = JSON.parse(readFileSync(planFile, 'utf8'));
 	assert.equal(revision, process.env.GITHUB_SHA ?? 'local');
 	const local = ['chromium', 'webkit', 'firefox'].includes(lane);
+	assert(!local || !full, 'Use the regular Playwright suite for a complete local run');
 	const entries = local
 		? Object.values(jobs).filter((j) =>
 				j.project.startsWith('reader-') ? j.project === 'reader-' + lane : lane === 'chromium'
@@ -239,19 +287,14 @@ function run(lane) {
 		'--workers=' + (local ? (lane === 'chromium' ? 9 : 5) : 2)
 	];
 	const keys = entries.flatMap((j) => j.keys);
-	const full = entries[0].shard;
-	if (full) {
-		assert(!local, 'Use the regular Playwright suite for a complete local run');
-		args.push('--project=' + entries[0].project, '--shard=' + full);
-	} else {
-		const list = directory + '/' + lane + '.txt';
-		writeFileSync(
-			list,
-			keys.map(([, p, f, , , ...titles]) => ['[' + p + ']', f, ...titles].join(' › ')).join('\n')
-		);
-		args.push('--test-list=' + list);
-	}
-	const expected = full ? keys : collection(keys, args.slice(4));
+	const list = directory + '/' + lane + '.txt';
+	writeFileSync(
+		list,
+		keys.map(([, p, f, , , ...titles]) => ['[' + p + ']', f, ...titles].join(' › ')).join('\n')
+	);
+	if (!local) args.push('--project=' + entries[0].project);
+	args.push('--test-list=' + list);
+	const expected = collection(keys, args.slice(4));
 	const env = {
 		...process.env,
 		CI: '1',

@@ -21,15 +21,33 @@ export function expectDocumentBoxUnchanged(
 	expect(documentBoxDelta(actual, expected), message).toEqual({ x: 0, y: 0, width: 0, height: 0 });
 }
 
+type Geometry = ReturnType<typeof interlinearGeometry>[number];
+
+export function expectNeighborInkClear(
+	group: Locator,
+	requirePrecedingRow: true
+): Promise<Geometry>;
+export function expectNeighborInkClear(
+	group: Locator,
+	requirePrecedingRow?: boolean
+): Promise<Geometry | undefined>;
 export async function expectNeighborInkClear(group: Locator, requirePrecedingRow = false) {
-	const [geometry] = await group.evaluate(interlinearGeometry, { neighbors: true });
-	expect(neighborInkCollisions(geometry), 'selection paint overlaps neighboring ink').toEqual([]);
-	if (requirePrecedingRow)
+	// Each measurement contains the glyphs of the entire reading. Check them in
+	// the page and transfer only collisions unless we need the previous row.
+	const snapshot = await group.evaluateHandle(interlinearGeometry, { neighbors: true });
+	try {
+		const collisions = await snapshot.evaluate(neighborInkCollisions);
+		expect(collisions, 'selection paint overlaps neighboring ink').toEqual([]);
+		if (!requirePrecedingRow) return;
+		const [geometry] = await snapshot.jsonValue();
 		expect(
 			precedingNeighborInk(geometry).length,
 			'measured preceding-row coverage'
 		).toBeGreaterThan(0);
-	return geometry;
+		return geometry;
+	} finally {
+		await snapshot.dispose();
+	}
 }
 
 /** A shared caption is one interaction, with help for every retained Latin word. */

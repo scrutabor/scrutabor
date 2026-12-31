@@ -277,7 +277,7 @@ export function interlinearGeometry(container: Element, options?: { neighbors?: 
 }
 
 /** Conservative paint/individual-glyph alarm; opt-in callers own healthy browser controls. */
-export function neighborInkCollisions(geometry: ReturnType<typeof interlinearGeometry>[number]) {
+export function neighborInkCollisions([geometry]: ReturnType<typeof interlinearGeometry>) {
 	const { paint, neighbors } = geometry;
 	if (
 		!paint ||

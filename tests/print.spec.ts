@@ -219,8 +219,8 @@ test('print preserves manually opened repeated prayers and leaves the others fol
 });
 
 test('print preserves the current Ordo folds and keeps prayer units intact', async ({ page }) => {
-	await page.goto('/app/pl/ordo/canon');
-	// The day's Canon may still be replacing its placeholders after hydration.
+	await page.goto('/app/pl/ordo/canon?dies=2026-12-20');
+	// Use a day with a formulary. Its Canon can still be loading after hydration.
 	await expect(page.locator('.picker.day .states')).toContainText(M.pl.dayInPlace);
 	await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
 	const folded = page.locator('.part.folded');

@@ -18,6 +18,8 @@ on:
       - 'src/service-worker*'
       - 'src/lib/loaders*'
       - 'tests/fixtures.ts'
+      - 'tests/interlinear-geometry.ts'
+      - 'tests/shared-gloss.ts'
   pull_request:
     paths: *sensitive
 

@@ -148,3 +148,16 @@ independent. In data-driven specs, mark representative cases with Playwright met
 `{ tag: '@commit' }`. Whole spec groups and additional coverage by changed area are in
 `scripts/reader-checks.mjs`. Unmarked cases remain in full runs. Every browser job checks
 its actual results against the planned projects, IDs, positions and titles.
+
+The full workflow schedules 18 browser jobs from one unfiltered Playwright collection.
+It assigns eight jobs to the downloaded edition, four to the hosted edition, two each
+to Firefox and WebKit, and one each to the static host and typography sweep.
+The planner balances files by expected duration and splits only the independent
+case families listed in `scripts/reader-checks.mjs`. Each job checks its filtered
+collection against the plan before testing and requires exactly one pass per case.
+
+Use `node scripts/reader-checks.mjs plan --full` to inspect the matrix. To refresh
+`scripts/reader-timings.json`, group a successful full run's Playwright results by
+project and spec name without the `.spec.ts` suffix. Store the mean case duration
+in milliseconds rounded to a positive integer for each multi-job project. New
+files default to four seconds per case. These estimates never determine coverage.
