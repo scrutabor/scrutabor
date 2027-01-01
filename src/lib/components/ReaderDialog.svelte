@@ -15,7 +15,7 @@
 		children: Snippet;
 		footer?: Snippet;
 		onclose: () => void;
-		placement?: 'preferences' | 'center' | 'bottom';
+		placement?: 'preferences' | 'center' | 'bottom' | 'navigation';
 	} = $props();
 	let frame: HTMLDialogElement;
 	const heading = $props.id();
@@ -117,6 +117,10 @@
 		overscroll-behavior: contain;
 		padding: 1.2em var(--inset) 0.85em;
 		min-height: 0;
+	}
+	.navigation .dialog-body {
+		display: flex;
+		flex-direction: column;
 	}
 	.preferences {
 		width: min(22.5rem, 100% - 2rem);

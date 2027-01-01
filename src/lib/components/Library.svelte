@@ -21,7 +21,6 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import { M, type Lang } from '$lib/i18n';
-	import type { Bookmark } from '$lib/bookmarks';
 	import { where } from '$lib/where.svelte';
 	import { menuLink } from '$lib/page-navigation';
 	import Icon from './Icon.svelte';
@@ -48,7 +47,7 @@
 		section: Section;
 		onselect: (key: Section) => void;
 		onreturn: () => void;
-		items: Bookmark[];
+		items: string[];
 		onremove: (path: string) => void;
 		onclose: () => void;
 	} = $props();
@@ -85,24 +84,37 @@
 {#snippet listing()}
 	{#key selected}
 		<div class="listing">
-			{#if selected === 'bookmarks'}
-				{#each items as item (item.path)}
-					<div class="saved-row">
-						<a href={'/app' + item.path} data-sveltekit-reload onclick={followLink}
-							><span lang="la">{item.title}</span><small
-								>{item.path.slice(1, 3).toUpperCase()}</small
-							></a
-						>
-						<button
-							class="icon-action"
-							type="button"
-							aria-label={copy.remove + ' · ' + item.title}
-							onclick={() => onremove(item.path)}><Icon name="bookmark" filled /></button
-						>
-					</div>
-				{:else}
-					<p>{copy.empty}</p>
-				{/each}
+			{#if selected === 'bookmarks' && !items.length}
+				<p class="empty">{copy.empty}</p>
+			{:else if selected === 'bookmarks'}
+				{#await import('$lib/bookmark-entries')}
+					<p role="status">…</p>
+				{:then { bookmarkEntries }}
+					{#each bookmarkEntries(items, lang) as item (item.path)}
+						<div class="saved-row">
+							<a
+								href={item.href}
+								aria-current={where.path === item.path ? 'page' : undefined}
+								data-sveltekit-reload
+								onclick={followLink}
+							>
+								<span lang="la">{item.title}</span>
+								{#if item.subtitle && item.subtitle !== item.title}<small>{item.subtitle}</small
+									>{/if}
+							</a>
+							<button
+								class="icon-action"
+								type="button"
+								aria-label={copy.remove + ' · ' + item.title}
+								onclick={() => onremove(item.path)}><Icon name="bookmark" filled /></button
+							>
+						</div>
+					{:else}
+						<p class="empty">{copy.empty}</p>
+					{/each}
+				{:catch}
+					<p role="status">{copy.failed}</p>
+				{/await}
 			{:else}
 				{#if selected === 'mass'}
 					<a
@@ -133,7 +145,7 @@
 				{:then library}
 					{#each library.shelves(lang) as shelf (shelf.category)}
 						{#if sections[selected].includes(shelf.category)}
-							{#if (selected === 'prayers' || selected === 'mass') && (!desktop.current || shelf.category !== 'orationes')}
+							{#if (selected === 'prayers' || selected === 'mass') && shelf.category !== 'orationes'}
 								<h3>{shelf.label[lang]}</h3>
 							{/if}
 							{#each shelf.texts as t (t.slug)}
@@ -171,7 +183,7 @@
 		{@render listing()}
 	</dialog>
 {:else}
-	<ReaderDialog {lang} title={copy.menu} {onclose}>
+	<ReaderDialog {lang} title={copy.menu} placement="navigation" {onclose}>
 		<div class="links">
 			<Search {lang} {onclose} />
 			<a href="/app/{lang}" data-sveltekit-reload onclick={followLink}>{copy.home}</a>
@@ -183,9 +195,9 @@
 		{/if}
 		<div class="sections">
 			{#each keys as key (key)}
-				<button type="button" aria-pressed={selected === key} onclick={() => onselect(key)}
-					>{copy[key]}</button
-				>
+				<button type="button" aria-pressed={selected === key} onclick={() => onselect(key)}>
+					<Icon name={categories[key]} size={20} />{copy[key]}
+				</button>
 			{/each}
 		</div>
 		{@render listing()}
@@ -229,7 +241,7 @@
 		letter-spacing: -0.02em;
 	}
 	.section-panel .listing {
-		max-height: none;
+		height: auto;
 		padding: 0.4rem 12px max(16px, env(safe-area-inset-bottom));
 	}
 	@media print {
@@ -238,11 +250,15 @@
 		}
 	}
 	.links,
-	.sections,
 	.saved-row {
 		display: flex;
 		align-items: center;
 		gap: 6px;
+	}
+	.links,
+	.parent,
+	.sections {
+		flex: none;
 	}
 	.links {
 		justify-content: space-between;
@@ -254,28 +270,53 @@
 		padding: 10px 0;
 	}
 	.sections {
-		flex-wrap: wrap;
-		margin: 0.6em 0 1em;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(min-content, 1fr));
+		margin: 0.6em 0 0.45em;
+		border-bottom: 1px solid var(--border);
 	}
 	.sections button {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		position: relative;
 		color: var(--ink-soft);
-		background: var(--rail);
+		background: none;
+		appearance: none;
 		border: none;
-		font: inherit;
-		min-height: 40px;
-		padding: 0 0.7em;
-		border-radius: 6px;
+		font: 500 min(0.82rem, 16px)/1.3 var(--ui);
+		min-height: 44px;
+		padding: 8px 3px 12px;
 		cursor: pointer;
 	}
 	.sections [aria-pressed='true'] {
 		color: var(--rubric);
-		box-shadow: inset 0 0 0 1.5px var(--accent);
-		background: var(--surface);
+		font-weight: 620;
+	}
+	.sections [aria-pressed='true']::after {
+		content: '';
+		position: absolute;
+		inset: auto 8% -1px;
+		height: 2px;
+		background: currentColor;
+	}
+	@media (hover: hover) {
+		.sections button:hover {
+			color: var(--rubric);
+		}
 	}
 	.listing {
-		max-height: 52dvh;
+		/* Keep the section controls still when switching to a shorter list. */
+		height: min(52dvh, 32rem);
+		min-height: min(6rem, 26dvh);
 		overflow-y: auto;
 		overscroll-behavior: contain;
+	}
+	.empty {
+		text-align: center;
+		margin-block: 2rem;
 	}
 	.listing a {
 		display: grid;
@@ -346,12 +387,14 @@
 	.ordo small {
 		grid-column: 2;
 	}
+	.saved-row {
+		border-bottom: 1px solid var(--border);
+	}
+	.saved-row a {
+		border: none;
+		min-width: 0;
+	}
 	.saved-row button {
 		color: var(--accent);
-	}
-	@media (pointer: coarse) {
-		.sections button {
-			min-height: 44px;
-		}
 	}
 </style>

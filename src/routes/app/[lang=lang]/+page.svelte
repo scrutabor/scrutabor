@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { catalogFor, textFor } from '$lib/catalog';
+	import { catalogFor } from '$lib/catalog';
 	import { startCatalog } from '$lib/start-catalog';
 	import { radiogroupKeydown } from '$lib/radio-nav';
 	import BookNav from '$lib/components/BookNav.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import DayPickerDialog from '$lib/components/DayPickerDialog.svelte';
-	import type { Bookmark } from '$lib/bookmarks';
 	import { M, type Lang } from '$lib/i18n';
 	import { isoDate } from '$lib/kalendarium';
 	import { nextMass, ordoHref, type OrdoChoice } from '$lib/ordo-choice';
@@ -33,7 +32,7 @@
 	});
 
 	let book: ReturnType<typeof BookNav>;
-	let bookmarks = $state<Bookmark[]>([]);
+	let bookmarks = $state<string[]>([]);
 	let offlineFallback = $state(false);
 	let today = $state('');
 	let picker = $state(false);
@@ -163,32 +162,32 @@
 		</header>
 
 		{#if bookmarks.length}
-			<section class="bookmarks">
-				<div class="list-head">
-					<h2><Icon name="bookmark" size={17} />{msgs.reader.bookmarks}</h2>
-					<button
-						class="all"
-						type="button"
-						aria-haspopup="dialog"
-						aria-label={lang === 'pl' ? 'Wszystkie zakładki' : 'All bookmarks'}
-						onclick={(event) => book.openSection('bookmarks', event.currentTarget)}
-					>
-						{lang === 'pl' ? 'Wszystkie' : 'All'}<Icon name="next" size={14} />
-					</button>
-				</div>
-				<div class="entries">
-					{#each bookmarks.slice(0, 3) as b (b.path)}
-						{@const [, language, category, slug] = b.path.split('/')}
-						{@render item(
-							'/app' + b.path,
-							b.title,
-							language === lang
-								? textFor(category, slug)?.localizedTitle[lang]
-								: language.toUpperCase()
-						)}
-					{/each}
-				</div>
-			</section>
+			{#await import('$lib/bookmark-entries') then { bookmarkEntries }}
+				{@const saved = bookmarkEntries(bookmarks, lang).slice(0, 3)}
+				{#if saved.length}
+					<section class="bookmarks">
+						<div class="list-head">
+							<h2><Icon name="bookmark" size={17} />{msgs.reader.bookmarks}</h2>
+							<button
+								class="all"
+								type="button"
+								aria-haspopup="dialog"
+								aria-label={lang === 'pl' ? 'Wszystkie zakładki' : 'All bookmarks'}
+								onclick={(event) => book.openSection('bookmarks', event.currentTarget)}
+							>
+								{lang === 'pl' ? 'Wszystkie' : 'All'}<Icon name="next" size={14} />
+							</button>
+						</div>
+						<div class="entries">
+							{#each saved as b (b.path)}
+								{@render item(b.href, b.title, b.subtitle)}
+							{/each}
+						</div>
+					</section>
+				{/if}
+			{:catch}
+				<p role="status">{msgs.reader.failed}</p>
+			{/await}
 		{/if}
 
 		<div class="catalog">

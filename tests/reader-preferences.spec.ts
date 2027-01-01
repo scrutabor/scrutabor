@@ -1,4 +1,4 @@
-import { test, expect, setHelp, settled } from './fixtures';
+import { atRoute, test, expect, setHelp, settled } from './fixtures';
 import type { Locator } from '@playwright/test';
 import { M } from '../src/lib/i18n';
 
@@ -145,6 +145,79 @@ test('appearance owns its accent, follows the system on Auto and resets with rea
 		await expect(html).toHaveAttribute('data-' + key, value);
 	expect(await number()).not.toBe('none');
 });
+test(
+	'one bookmark follows the reading language across the menu and home',
+	{ tag: '@reader' },
+	async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/app/en/orationes/ave-maria');
+		const save = page.locator('.book-top .save');
+		await save.click();
+		expect(
+			await page.evaluate(() => JSON.parse(localStorage.getItem('scrutabor-bookmarks')!))
+		).toEqual(['/orationes/ave-maria']);
+		await page.locator('.menu button').click();
+		await page.locator('.menu-row[lang=pl]').click();
+		await expect(page).toHaveURL(atRoute('/app/pl/orationes/ave-maria'));
+		await expect(save).toHaveAttribute('aria-pressed', 'true');
+		await page.locator('.mobile-menu').click();
+		await page.locator('dialog .sections button').last().click();
+		const saved = page.locator('dialog .saved-row a');
+		await expect(saved).toHaveAttribute('href', '/app/pl/orationes/ave-maria');
+		await expect(saved.locator('small')).toHaveText('Zdrowaś Maryjo');
+		await page.keyboard.press('Escape');
+		await page.goto('/app/pl');
+		const preview = page.locator('.bookmarks .entry');
+		await expect(preview.locator('small')).toHaveText('Zdrowaś Maryjo');
+		await preview.click();
+		await expect(page).toHaveURL(atRoute('/app/pl/orationes/ave-maria'));
+		await save.click();
+		await page.goto('/app/en/orationes/ave-maria');
+		await expect(save).toHaveAttribute('aria-pressed', 'false');
+	}
+);
+
+test(
+	'dark menu labels fit at the largest text size on phones and tablets',
+	{ tag: '@reader' },
+	async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 780 });
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.goto('/app/en');
+		await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await page.locator('.mobile-menu').click();
+		const sections = page.locator('dialog .sections button');
+		await expect(sections).toHaveCount(4);
+		await page.evaluate(() => document.fonts.ready);
+		const boxes = await sections.evaluateAll((buttons) =>
+			buttons.map((b) => b.getBoundingClientRect().toJSON())
+		);
+		expect(new Set(boxes.map((b) => b.top)).size).toBe(1);
+		for (const box of boxes) {
+			expect(box.height).toBeGreaterThanOrEqual(44);
+			expect(box.right).toBeLessThanOrEqual(320);
+		}
+		await sections.last().click();
+		await expect(sections.last()).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.locator('.listing .empty')).toBeVisible();
+		expect((await sections.last().boundingBox())!.y).toBe(boxes[3].top);
+		await expect(sections.first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await page.setViewportSize({ width: 820, height: 1180 });
+		const rail = page.locator('.rail-items button');
+		await expect(rail.last()).toHaveAttribute('aria-expanded', 'true');
+		const lines = await rail.evaluateAll((buttons) =>
+			buttons.map((button) => {
+				const range = document.createRange();
+				range.selectNodeContents(button.lastChild!);
+				return range.getClientRects().length;
+			})
+		);
+		expect(lines).toEqual([1, 1, 1, 1]);
+	}
+);
+
 test('The menu holds global search and saved readings on the phone', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 720 });
 	await page.goto('/app/en/orationes/signum-crucis');

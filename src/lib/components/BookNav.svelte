@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { M, type Lang } from '$lib/i18n';
 	import { where } from '$lib/where.svelte';
-	import { readBookmarks, bookmarkKey, updateBookmarks, type Bookmark } from '$lib/bookmarks';
+	import { readBookmarks, toggleBookmark } from '$lib/bookmarks';
 	import favicon from '$lib/assets/favicon.svg';
 	import LangMenu from './LangMenu.svelte';
 	import ReadingPreferences from './ReadingPreferences.svelte';
@@ -29,7 +29,7 @@
 		current?: string;
 		currentLang?: string;
 		category?: string;
-		items?: Bookmark[];
+		items?: string[];
 		startOrdo?: string;
 	} = $props();
 	const copy = $derived(M[lang].reader);
@@ -38,8 +38,7 @@
 	const label = $derived(current ?? title);
 	let section = $state<Section | null>(null);
 	let opener: HTMLButtonElement;
-	const path = $derived(bookmarkKey(lang, where.path));
-	const marked = $derived(items.some((x) => x.path === path));
+	const marked = $derived(items.includes(where.path));
 	function refresh() {
 		items = readBookmarks();
 	}
@@ -60,8 +59,8 @@
 		section = null;
 		opener.focus({ preventScroll: true });
 	}
-	function remove(key: string) {
-		items = updateBookmarks(items, key);
+	function toggle(path: string) {
+		items = toggleBookmark(items, path);
 	}
 </script>
 
@@ -133,7 +132,7 @@
 					class="icon-action save requires-script"
 					aria-pressed={marked}
 					aria-label={marked ? copy.remove : copy.save}
-					onclick={() => (items = updateBookmarks(items, path, marked ? undefined : title))}
+					onclick={() => toggle(where.path)}
 				>
 					<Icon name="bookmark" filled={marked} />
 				</button>
@@ -155,7 +154,7 @@
 		onselect={(key) => (section = key)}
 		{items}
 		onreturn={closePanel}
-		onremove={remove}
+		onremove={toggle}
 		onclose={() => (section = null)}
 	/>
 {/if}
@@ -184,6 +183,9 @@
 		font-size: min(0.75rem, 13px);
 		overflow-y: auto;
 		scrollbar-width: thin;
+	}
+	:global([data-theme='dark']) .book-rail {
+		background: var(--bg);
 	}
 	button {
 		display: inline-flex;
@@ -242,10 +244,18 @@
 		height: 21px;
 		stroke-width: 1.6;
 	}
-	.rail-items button:hover,
-	.book-rail :global(.search-trigger:hover) {
-		color: var(--rubric);
-		background: var(--surface);
+	@media (hover: hover) {
+		.rail-items button:hover,
+		.book-rail :global(.search-trigger:hover) {
+			color: var(--rubric);
+			background: var(--surface);
+		}
+	}
+	:global([data-theme='dark']) .rail-items:not(:has([aria-expanded='true'])) button[aria-current],
+	:global([data-theme='dark']) .rail-items button[aria-expanded='true'] {
+		background: linear-gradient(var(--rubric), var(--rubric)) left center / 2px 64% no-repeat
+			var(--word-wash);
+		box-shadow: none;
 	}
 	.book-top,
 	.nav-right,

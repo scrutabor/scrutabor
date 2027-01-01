@@ -145,7 +145,8 @@
 }
 @media screen and (min-width: 650px) {
 	html:has(.book-nav) {
-		--rail-width: clamp(84px, 8.9vw, 100px);
+		/* Give enlarged labels room on portrait tablets. */
+		--rail-width: clamp(min(5.25rem, 96px), 8.9vw, 100px);
 	}
 	:root {
 		--bar-height: max(62px, 3.5rem);
