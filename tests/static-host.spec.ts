@@ -6,7 +6,7 @@
 // there, and a page the build never emitted still reaches the server
 // runtime. Two release-blocking defects hid behind exactly that difference,
 // so what happens between the reader and the static host is proven here.
-import { expect, settled, test } from './fixtures';
+import { bare, expect, settled, test } from './fixtures';
 
 const PATER = '/app/pl/orationes/pater-noster';
 
@@ -279,3 +279,110 @@ for (const width of [390, 1024]) {
 		}
 	);
 }
+
+test.describe('waiting for the next document', () => {
+	test.use({ serviceWorkers: 'block' });
+
+	const prayer = '/app/en/orationes/ave-maria';
+	for (const [name, from, trigger, choice, to] of [
+		['prayer', '/app/en', '.mobile-menu', 'dialog a[href$="/ave-maria"]', prayer],
+		[
+			'desktop panel',
+			'/app/en',
+			'.rail-items button:first-child',
+			'dialog a[href$="/ave-maria"]',
+			prayer
+		],
+		['search', prayer, '.mobile-menu', 'dialog .search-trigger', '/app/en/search'],
+		['language', prayer, '.menu button', '.menu-row[lang="pl"]', '/app/pl/orationes/ave-maria'],
+		['calendar', '/app/en', '.mass-date', '.day-dialog .primary', '/app/en/ordo'],
+		[
+			'Mass movement',
+			'/app/en/ordo/canon?dies=2026-12-20',
+			'.order-button',
+			'.order-sections a[href*="/catechumenorum"]',
+			'/app/en/ordo/catechumenorum'
+		]
+	]) {
+		test(
+			`${name} stays visible during navigation @static-host`,
+			{ tag: '@reader' },
+			async ({ page }) => {
+				await page.setViewportSize({ width: name === 'desktop panel' ? 1024 : 390, height: 844 });
+				// Register before the app's own pagehide cleanup for Back. This
+				// catches premature dismissal even on a fast local connection.
+				await page.addInitScript((selector) => {
+					window.addEventListener(
+						'pagehide',
+						() => {
+							const item = document.querySelector(selector);
+							sessionStorage.setItem('menu-at-departure', String(!!item?.getClientRects().length));
+						},
+						{ capture: true, once: true }
+					);
+				}, choice);
+				await page.goto(from);
+				await page.locator(trigger).click();
+				const requests: string[] = [];
+				page.on('request', (request) => {
+					const path = new URL(request.url()).pathname;
+					if (request.isNavigationRequest() || path.endsWith('/__data.json')) requests.push(path);
+				});
+				await page.locator(choice).click();
+				await expect(page).toHaveURL((url) => url.pathname === to);
+				expect(requests).toEqual([to]);
+				expect(await page.evaluate(() => sessionStorage.getItem('menu-at-departure'))).toBe('true');
+				await settled(page);
+				await expect(page.locator('main')).toBeVisible();
+				if (name === 'Mass movement')
+					expect(new URL(page.url()).searchParams.get('dies')).toBe('2026-12-20');
+				await page.goBack();
+				await settled(page);
+				await expect(page.locator(trigger)).toBeVisible();
+				await expect(page.locator(choice)).toBeHidden();
+			}
+		);
+	}
+});
+
+// Native disclosures already work in the prerendered document. Complete
+// the toggle before releasing the scripts so hydration cannot catch it.
+bare.describe('early bibliography selection', () => {
+	bare.use({ serviceWorkers: 'block' });
+	for (const lang of ['en', 'pl']) {
+		bare(
+			`${lang} loads citations opened before startup @static-host`,
+			{ tag: '@reader' },
+			async ({ page }) => {
+				await page.setViewportSize({ width: 390, height: 844 });
+				let release!: () => void;
+				const scripts = new Promise<void>((resolve) => (release = resolve));
+				await page.route('**/_app/immutable/**/*.js', async (route) => {
+					await scripts;
+					await route.fallback();
+				});
+				const entries = page.locator('.source details');
+				try {
+					await page.goto(`/app/${lang}/bibliographia`, { waitUntil: 'domcontentloaded' });
+					for (const index of [0, 1, 1]) {
+						await entries.nth(index).evaluate(
+							(node) =>
+								new Promise<void>((resolve) => {
+									node.addEventListener('toggle', () => resolve(), { once: true });
+									node.querySelector('summary')!.click();
+								})
+						);
+					}
+					await expect(page.locator('html')).not.toHaveAttribute('data-hydrated', 'true');
+				} finally {
+					release();
+				}
+				await settled(page);
+				await expect(entries.first().locator('.evidence-group').first()).toBeVisible();
+				await expect(entries.nth(1).locator('.source-body')).toBeEmpty();
+				await entries.nth(1).locator('summary').click();
+				await expect(entries.nth(1).locator('.evidence-group').first()).toBeVisible();
+			}
+		);
+	}
+});

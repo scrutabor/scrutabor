@@ -1,20 +1,22 @@
 <script lang="ts">
 	import { M, type Lang } from '$lib/i18n';
+	import { isPlainClick } from '$lib/page-navigation';
+	import { where } from '$lib/where.svelte';
 
 	let { lang, onclose }: { lang: Lang; onclose?: () => void } = $props();
 	const msgs = $derived(M[lang]);
-	const searchHref = $derived(`/app/${lang}/search`);
+	// Refocusing the field is local. A page link here would let the folder
+	// router replace the query before the click reaches this component.
+	const searchHref = $derived(
+		where.path === '/search' ? '#book-search-page' : `/app/${lang}/search`
+	);
 
 	function focusPageSearch(event: MouseEvent) {
-		// A modifier or a non-primary button asks the browser for its own
-		// behavior — a new tab, a new window. Only a plain click is ours.
-		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-			return;
-		}
-		onclose?.();
+		if (!isPlainClick(event)) return;
 		const pageField = document.getElementById('book-search-page') as HTMLInputElement | null;
 		if (!pageField) return;
 		event.preventDefault();
+		onclose?.();
 		if (onclose) requestAnimationFrame(() => pageField.focus({ preventScroll: true }));
 		else pageField.focus({ preventScroll: true });
 	}

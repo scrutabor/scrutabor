@@ -4,6 +4,7 @@
 	import { LANGS, M, type Lang } from '$lib/i18n';
 	import { pageUrl } from '$lib/url';
 	import { where } from '$lib/where.svelte';
+	import { menuLink } from '$lib/page-navigation';
 
 	// `base` is what stands before the language segment: the book lives
 	// under /app, the landing pages at the origin root — the menu serves
@@ -27,15 +28,13 @@
 	{#snippet children(close)}
 		{#each LANGS.filter((candidate) => where.languages.includes(candidate)) as l (l)}
 			<li>
-				<!-- Closing the menu detaches its links before the router can
-				     inherit the body's static-page navigation setting. -->
 				<a
 					class="menu-row"
 					href={pathFor(l)}
 					data-sveltekit-reload
 					aria-current={l === lang ? 'true' : undefined}
 					lang={l}
-					onclick={close}
+					onclick={menuLink(close)}
 				>
 					<Flag lang={l} />
 					<span>{M[l].langName}</span>

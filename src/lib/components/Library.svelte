@@ -23,6 +23,7 @@
 	import { M, type Lang } from '$lib/i18n';
 	import type { Bookmark } from '$lib/bookmarks';
 	import { where } from '$lib/where.svelte';
+	import { menuLink } from '$lib/page-navigation';
 	import Icon from './Icon.svelte';
 	import ReaderDialog from './ReaderDialog.svelte';
 	import Search from './Search.svelte';
@@ -70,19 +71,24 @@
 	function escape(event: KeyboardEvent) {
 		if (panel && event.key === 'Escape') onreturn();
 	}
+
+	const followLink = menuLink(() => onclose());
 </script>
 
-<svelte:window onpointerdown={outside} onfocusin={outside} onkeydown={escape} />
+<svelte:window
+	onpointerdown={outside}
+	onfocusin={outside}
+	onkeydown={escape}
+	onpagehide={onclose}
+/>
 
-<!-- The menu closes before the router handles a click. Keep document
-     navigation on each link even after it loses the body ancestor. -->
 {#snippet listing()}
 	{#key selected}
 		<div class="listing">
 			{#if selected === 'bookmarks'}
 				{#each items as item (item.path)}
 					<div class="saved-row">
-						<a href={'/app' + item.path} data-sveltekit-reload onclick={onclose}
+						<a href={'/app' + item.path} data-sveltekit-reload onclick={followLink}
 							><span lang="la">{item.title}</span><small
 								>{item.path.slice(1, 3).toUpperCase()}</small
 							></a
@@ -104,7 +110,7 @@
 						href={startOrdo ??
 							(parent?.startsWith('/app/' + lang + '/ordo') ? parent : '/app/' + lang + '/ordo')}
 						data-sveltekit-reload
-						onclick={onclose}
+						onclick={followLink}
 					>
 						<Icon name="lecta" size={25} />
 						<span lang="la">Ordo Missæ</span>
@@ -115,7 +121,7 @@
 						class="mass-entry"
 						href="/app/{lang}/formularium"
 						data-sveltekit-reload
-						onclick={onclose}
+						onclick={followLink}
 					>
 						<Icon name="day" size={20} />
 						<span>{M[lang].dayPicker.catalogTitle}</span>
@@ -136,7 +142,7 @@
 									href={'/app/' + lang + path}
 									aria-current={where.path === path ? 'page' : undefined}
 									data-sveltekit-reload
-									onclick={onclose}
+									onclick={followLink}
 								>
 									<span lang="la">{t.title}</span>
 									{#if t.localizedTitle[lang] && t.localizedTitle[lang] !== t.title}<small
@@ -168,10 +174,10 @@
 	<ReaderDialog {lang} title={copy.menu} {onclose}>
 		<div class="links">
 			<Search {lang} {onclose} />
-			<a href="/app/{lang}" data-sveltekit-reload onclick={onclose}>{copy.home}</a>
+			<a href="/app/{lang}" data-sveltekit-reload onclick={followLink}>{copy.home}</a>
 		</div>
 		{#if parent && parentLabel && !parent.startsWith('/app/' + lang + '/ordo') && !parent.endsWith('/formularium')}
-			<a class="parent" href={parent} lang={parentLang} data-sveltekit-reload onclick={onclose}
+			<a class="parent" href={parent} lang={parentLang} data-sveltekit-reload onclick={followLink}
 				>{parentLabel}</a
 			>
 		{/if}

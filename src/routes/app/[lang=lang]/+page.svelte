@@ -53,7 +53,6 @@
 	);
 
 	function openChoice(selected: OrdoChoice) {
-		picker = false;
 		openPage(ordoHref(ordo, selected));
 	}
 
@@ -111,6 +110,8 @@
 		<Icon name="next" size={15} />
 	</a>
 {/snippet}
+
+<svelte:window onpagehide={() => (picker = false)} />
 
 <svelte:head>
 	<title

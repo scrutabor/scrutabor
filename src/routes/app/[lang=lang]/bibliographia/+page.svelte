@@ -161,10 +161,15 @@
 	const locator = (group: BibliographyDetailGroup) =>
 		[group.section, group.printed, group.scan].filter(Boolean).join(' · ');
 
-	async function disclose(event: Event, source: BibliographySource) {
-		const node = event.currentTarget as HTMLDetailsElement;
+	// A native disclosure can already be open when the scripts arrive.
+	// Check once on attachment and again on each subsequent toggle.
+	function disclose(node: HTMLDetailsElement, source: BibliographySource) {
+		if (node.open) void loadDetails(source);
+	}
+
+	async function loadDetails(source: BibliographySource) {
 		const key = sourceKey(source);
-		if (!node.open || details[key] || loading[key]) return;
+		if (details[key] || loading[key]) return;
 		loading[key] = true;
 		failed[key] = false;
 		try {
@@ -200,7 +205,10 @@
 					<ul class="sources">
 						{#each section.sources as source (source.id)}
 							<li class="source">
-								<details ontoggle={(event) => disclose(event, source)}>
+								<details
+									use:disclose={source}
+									ontoggle={(event) => disclose(event.currentTarget, source)}
+								>
 									<summary>
 										<span class="source-name">
 											<cite lang="und">{source.title}</cite>

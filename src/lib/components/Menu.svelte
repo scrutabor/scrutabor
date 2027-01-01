@@ -56,7 +56,7 @@
 	}
 </script>
 
-<svelte:window onclick={onWindowClick} onkeydown={onKey} />
+<svelte:window onclick={onWindowClick} onkeydown={onKey} onpagehide={() => (open = false)} />
 
 <!-- A DISCLOSURE, not a listbox: a button that shows a plain list of links
      or buttons, each doing its own job. It wore role="listbox" once, which

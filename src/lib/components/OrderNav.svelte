@@ -67,7 +67,7 @@
 	const href = (id: string) => dayHref('/app/' + lang + '/ordo/' + id);
 </script>
 
-<svelte:window onscroll={measure} />
+<svelte:window onscroll={measure} onpagehide={() => (open = false)} />
 {#snippet arrow(icon: 'back' | 'forward', part: Part | undefined, other: OrdoMovement | undefined)}
 	{#if part}
 		<button type="button" class="step" onclick={() => jump(part)}>
@@ -110,7 +110,7 @@
 						>
 					{/each}
 				{:else}
-					<a href={href(m.id)} onclick={() => (open = false)}
+					<a href={href(m.id)} data-sveltekit-reload
 						><span>{m.label[lang]}</span><Icon name="forward" size={15} /></a
 					>
 				{/if}

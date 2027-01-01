@@ -461,3 +461,18 @@ test('the visible search control refocuses the full search field without losing 
 	await expect(field).toHaveValue('Pater');
 	await expect(page.getByRole('dialog')).not.toBeVisible();
 });
+
+test('choosing Search again in the phone menu keeps the query and its address', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/app/en/search?q=Pater');
+	const field = page.getByRole('searchbox');
+	await expect(field).toHaveValue('Pater');
+	await page.locator('.mobile-menu').click();
+	await page.locator('dialog .search-trigger').click();
+	await expect(page.getByRole('dialog')).toBeHidden();
+	await expect(field).toBeFocused();
+	await expect(field).toHaveValue('Pater');
+	await expect(page).toHaveURL(atRoute('/app/en/search', '?q=Pater'));
+});

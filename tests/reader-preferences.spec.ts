@@ -272,6 +272,25 @@ test('prayers include both the litanies and the prayers for the dead', async ({ 
 	await expect(phone.locator('a[href*="/defunctorum/"][aria-current=page]')).toHaveCount(1);
 });
 
+test('selecting the current prayer or language dismisses the phone menu without reloading', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/app/en/orationes/ave-maria');
+	const navigations: string[] = [];
+	page.on('request', (request) => {
+		if (request.isNavigationRequest()) navigations.push(request.url());
+	});
+	await page.locator('.mobile-menu').click();
+	await page.locator('dialog a[aria-current=page]').click();
+	await expect(page.getByRole('dialog')).toBeHidden();
+	await page.locator('.menu button').click();
+	await page.locator('.menu-row[lang=en]').click();
+	await expect(page.locator('.menu ul')).toBeHidden();
+	await expect(page.locator('h1')).toHaveText('Ave María');
+	expect(navigations).toEqual([]);
+});
+
 test('Mass stays bilingual as the screen narrows and the jump list follows the day', async ({
 	page
 }) => {
