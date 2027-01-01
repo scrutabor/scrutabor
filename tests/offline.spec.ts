@@ -268,7 +268,7 @@ test('walking the book after a dwell does not drag old positions along @folder',
 	// book's own home, exactly as a reader browses.
 	for (const slug of ['sanctus', 'agnus-dei']) {
 		await page.getByRole('link', { name: 'strona główna modlitewnika' }).click();
-		await page.locator('details.catalog > summary').click();
+		await page.getByRole('radio', { name: 'Msza', exact: true }).click();
 		await page.locator(`a[href="/app/pl/ordinarium/${slug}"]`).click();
 		await expect(page.locator('.page.reading h1')).toBeVisible();
 		// A followed link opens the new page at its top; the Credo's stale

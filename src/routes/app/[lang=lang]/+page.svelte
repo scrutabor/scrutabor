@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { catalogFor, textFor, type CatalogText } from '$lib/catalog';
+	import { catalogFor, textFor } from '$lib/catalog';
+	import { startCatalog } from '$lib/start-catalog';
+	import { radiogroupKeydown } from '$lib/radio-nav';
 	import BookNav from '$lib/components/BookNav.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import DayPickerDialog from '$lib/components/DayPickerDialog.svelte';
@@ -17,18 +19,18 @@
 	const lang = $derived(data.lang as Lang);
 	const msgs = $derived(M[lang]);
 	const available = $derived(new Set(data.available as string[]));
-	const shelves = $derived(catalogFor(available).filter((section) => section.texts.length));
-	const prayers = $derived(
-		shelves.find((s) => s.category === 'orationes')?.texts.slice(0, 3) ?? []
-	);
-	const reflection = $derived(
-		['orationes/angelus-domini', 'orationes/magnificat', 'psalmi/118-he']
-			.filter((key) => available.has(key))
-			.map((key) => {
-				const [category, slug] = key.split('/');
-				return textFor(category, slug)!;
-			})
-	);
+	const shelves = $derived(startCatalog(catalogFor(available)));
+	let mounted = $state(false);
+	const canFilter = $derived(mounted && shelves.length > 1);
+	let filters = $state<HTMLElement>();
+	let selected = $state('');
+	const active = $derived(shelves.find((s) => s.category === selected) ?? shelves[0]);
+	const onFilterKey = radiogroupKeydown({
+		options: () => shelves.map((s) => s.category),
+		current: () => active.category,
+		choose: (category) => (selected = category),
+		group: () => filters
+	});
 
 	let book: ReturnType<typeof BookNav>;
 	let bookmarks = $state<Bookmark[]>([]);
@@ -56,6 +58,7 @@
 	}
 
 	onMount(() => {
+		mounted = true;
 		// The service worker can return this page at an uncached reading address.
 		const path = pageUrl().pathname.replace(/\/$/, '');
 		offlineFallback = path !== `/app/${lang}` && path !== `/${lang}`;
@@ -109,30 +112,6 @@
 	</a>
 {/snippet}
 
-{#snippet entries(list: CatalogText[])}
-	{#each list as t (t.slug)}
-		{@render item(`/app/${lang}/${t.category}/${t.slug}`, t.title, t.localizedTitle[lang])}
-	{/each}
-{/snippet}
-
-{#snippet all(section: 'prayers' | 'bookmarks')}
-	<button
-		class="all requires-script"
-		type="button"
-		aria-haspopup="dialog"
-		aria-label={lang === 'pl'
-			? section === 'prayers'
-				? 'Wszystkie modlitwy'
-				: 'Wszystkie zakładki'
-			: section === 'prayers'
-				? 'All prayers'
-				: 'All bookmarks'}
-		onclick={(event) => book.openSection(section, event.currentTarget)}
-	>
-		{lang === 'pl' ? 'Wszystkie' : 'All'}<Icon name="next" size={14} />
-	</button>
-{/snippet}
-
 <svelte:head>
 	<title
 		>Scrutabor — {msgs.tagline[0].toLowerCase() + msgs.tagline.slice(1).replace(/\.$/, '')}</title
@@ -175,7 +154,6 @@
 				<a class="flow" href={startOrdo}>
 					<Icon name="lecta" size={19} /><span class="flow-title" lang="la">Ordo Missæ</span>
 					<span class="sr-only">{msgs.ordoLead}</span>
-					<Icon name="forward" size={18} />
 				</a>
 				<a class="formulary-catalog" href="/app/{lang}/formularium">
 					<Icon name="day" size={18} />{msgs.dayPicker.catalogTitle}
@@ -183,20 +161,21 @@
 			</div>
 		</header>
 
-		<div class="shortcuts">
-			<section>
+		{#if bookmarks.length}
+			<section class="bookmarks">
 				<div class="list-head">
-					<h2><Icon name="book" size={17} />{msgs.reader.prayers}</h2>
-					{@render all('prayers')}
+					<h2><Icon name="bookmark" size={17} />{msgs.reader.bookmarks}</h2>
+					<button
+						class="all"
+						type="button"
+						aria-haspopup="dialog"
+						aria-label={lang === 'pl' ? 'Wszystkie zakładki' : 'All bookmarks'}
+						onclick={(event) => book.openSection('bookmarks', event.currentTarget)}
+					>
+						{lang === 'pl' ? 'Wszystkie' : 'All'}<Icon name="next" size={14} />
+					</button>
 				</div>
-				{@render entries(prayers)}
-			</section>
-			<section>
-				{#if bookmarks.length}
-					<div class="list-head">
-						<h2><Icon name="bookmark" size={17} />{msgs.reader.bookmarks}</h2>
-						{@render all('bookmarks')}
-					</div>
+				<div class="entries">
 					{#each bookmarks.slice(0, 3) as b (b.path)}
 						{@const [, language, category, slug] = b.path.split('/')}
 						{@render item(
@@ -207,15 +186,53 @@
 								: language.toUpperCase()
 						)}
 					{/each}
-				{:else}
-					<div class="list-head">
-						<h2>
-							<Icon name="psalm" size={17} />{lang === 'pl' ? 'Do rozważania' : 'For reflection'}
-						</h2>
-					</div>
-					{@render entries(reflection)}
-				{/if}
+				</div>
 			</section>
+		{/if}
+
+		<div class="catalog">
+			<!-- Until the controls mount, every section is an ordinary list of links. -->
+			{#if canFilter}
+				<!-- svelte-ignore a11y_interactive_supports_focus -->
+				<div
+					class="filters"
+					role="radiogroup"
+					aria-label={msgs.reader.home}
+					bind:this={filters}
+					onkeydown={onFilterKey}
+				>
+					{#each shelves as section (section.category)}
+						{@const label =
+							section.category === 'ordinarium' ? msgs.reader.mass : section.label[lang]}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={section === active}
+							tabindex={section === active ? 0 : -1}
+							onclick={() => (selected = section.category)}
+						>
+							{label[0].toUpperCase() + label.slice(1)}
+						</button>
+					{/each}
+				</div>
+			{/if}
+			{#each shelves as section (section.category)}
+				<section hidden={canFilter && section !== active}>
+					<h2 class:sr-only={canFilter}>{section.label[lang]}</h2>
+					{#each section.groups as group (group)}
+						{#if group.label}<h3>{group.label[lang]}</h3>{/if}
+						<div class="entries">
+							{#each group.texts as t (t.category + '/' + t.slug)}
+								{@render item(
+									`/app/${lang}/${t.category}/${t.slug}`,
+									t.title,
+									t.localizedTitle[lang]
+								)}
+							{/each}
+						</div>
+					{/each}
+				</section>
+			{/each}
 		</div>
 
 		<div class="epigraph">
@@ -226,23 +243,6 @@
 			<p class="motto-ref"><a href="/app/{lang}/psalmi/118-he?v=34">{msgs.mottoRef}</a></p>
 		</div>
 
-		<!-- The complete index stays available even if the script cannot load. -->
-		<details class="catalog">
-			<summary>{msgs.reader.home}<Icon name="down" size={14} /></summary>
-			<div class="catalog-spread">
-				{#each shelves as section (section.category)}
-					<section>
-						<h2>{section.label[lang]}</h2>
-						{#each section.texts as t (t.slug)}
-							<a class="card" href="/app/{lang}/{t.category}/{t.slug}">
-								<span class="card-title" lang="la">{t.title}</span>
-								<span class="hung-note">{t.localizedTitle[lang] ?? t.title}</span>
-							</a>
-						{/each}
-					</section>
-				{/each}
-			</div>
-		</details>
 		<footer class="catalog-footer">
 			<nav class="footer-links" aria-label={footerCopy.aria}>
 				<a class="card footer-link" href="/app/{lang}/grammatica">
@@ -287,8 +287,7 @@
 		overflow-wrap: anywhere;
 	}
 	a,
-	button,
-	summary {
+	button {
 		color: inherit;
 		text-decoration: none;
 	}
@@ -301,8 +300,7 @@
 		gap: 9px;
 	}
 	button,
-	.formulary-catalog,
-	summary {
+	.formulary-catalog {
 		border: 0;
 		background: none;
 		color: var(--rubric);
@@ -313,7 +311,6 @@
 	}
 	button:hover,
 	.formulary-catalog:hover,
-	summary:hover,
 	.working a:hover,
 	.colophon a:hover,
 	.motto-ref a:hover {
@@ -359,21 +356,49 @@
 		line-height: 1.2;
 		gap: 12px;
 	}
-	.flow :global(svg:last-child) {
-		margin-left: 8px;
-	}
 	.flow:hover {
 		background: var(--word-ink);
 	}
-	.shortcuts,
+	.entries,
 	.footer-links {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		column-gap: 6cqi;
 	}
-	.shortcuts {
+	.catalog,
+	.bookmarks {
 		margin-top: clamp(1.45rem, 4cqi, 2.1rem);
-		row-gap: 0.8rem;
+	}
+	.catalog .entry:only-child {
+		grid-column: 1 / -1;
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: clamp(0.7rem, 5cqi, 2.5rem);
+		border-bottom: 1px solid var(--border);
+		margin-bottom: -1px;
+	}
+	.filters button {
+		position: relative;
+		color: var(--ink-soft);
+		justify-content: center;
+		min-width: 44px;
+	}
+	.filters button:hover,
+	.filters button[aria-checked='true'] {
+		color: var(--rubric);
+		text-decoration: none;
+	}
+	.filters button[aria-checked='true'] {
+		font-weight: 620;
+	}
+	.filters button[aria-checked='true']::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 -1px;
+		height: 2px;
+		background: currentColor;
 	}
 	.list-head {
 		display: flex;
@@ -382,13 +407,36 @@
 		flex-wrap: wrap;
 		gap: 0 6px;
 	}
-	h2 {
+	h2:not(.sr-only),
+	h3 {
 		color: var(--rubric);
 		text-transform: uppercase;
 		letter-spacing: 0.115em;
 		font: 620 min(0.74rem, 14px)/1.35 var(--ui);
+	}
+	h2:not(.sr-only) {
 		min-height: 44px;
 		margin: 0;
+	}
+	h3 {
+		display: flex;
+		align-items: center;
+		gap: 1em;
+		margin: 1.4rem 0 0.2rem;
+	}
+	h3::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--border);
+	}
+	h3 + .entries .entry:first-child {
+		border-top: 0;
+	}
+	@container start (width > 32rem) {
+		h3 + .entries .entry:nth-child(2) {
+			border-top: 0;
+		}
 	}
 	.all {
 		color: var(--ink-soft);
@@ -432,7 +480,7 @@
 		color: var(--rubric);
 	}
 	.epigraph {
-		border-top: 1px solid var(--border);
+		border-block: 1px solid var(--border);
 		margin-top: 1.4rem;
 		text-align: center;
 		padding: 1.25rem 0;
@@ -451,33 +499,6 @@
 		text-transform: uppercase;
 		letter-spacing: 0.09em;
 	}
-	.catalog {
-		border-block: 1px solid var(--border);
-	}
-	summary {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 7px;
-		list-style: none;
-		line-height: 44px;
-		color: var(--ink-soft);
-		text-align: center;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	.catalog[open] summary :global(svg) {
-		transform: rotate(180deg);
-	}
-	.catalog-spread {
-		padding: 0 0 1.3rem;
-		columns: 2;
-		column-gap: 6cqi;
-	}
-	.catalog-spread section {
-		break-inside: avoid;
-	}
 	.card {
 		background: none;
 		border: 0;
@@ -488,11 +509,8 @@
 		align-items: baseline;
 		min-height: 44px;
 	}
-	.catalog-spread .card {
-		border-top: 1px solid var(--border);
-	}
 	.card-title {
-		font-size: 1.18rem;
+		font-size: 1.32rem;
 		font-weight: 500;
 	}
 	.footer-link {
@@ -518,16 +536,17 @@
 		margin-top: 0.18rem;
 	}
 	@container start (max-width:32rem) {
-		.shortcuts,
+		.entries,
 		.footer-links {
 			grid-template-columns: 1fr;
 		}
-		.catalog-spread {
-			columns: 1;
+		.filters {
+			justify-content: space-between;
+			column-gap: 0.5rem;
 		}
-		.shortcuts {
+		.catalog,
+		.bookmarks {
 			margin-top: 0.9rem;
-			row-gap: 0.55rem;
 		}
 		.actions {
 			gap: 0.15rem 1rem;
@@ -536,6 +555,9 @@
 		.entry {
 			padding: 0.44rem 0;
 			min-height: 3.05rem;
+		}
+		.card-title {
+			font-size: 1.2rem;
 		}
 		.names {
 			flex: 1;
@@ -572,12 +594,18 @@
 			gap: 8px;
 			font-size: min(1.32rem, 11cqi);
 		}
-		.flow :global(svg:last-child) {
-			margin-left: 0;
+		.filters button {
+			font-size: 0.8rem;
 		}
 		.names {
 			flex-direction: column;
 			align-items: stretch;
+		}
+	}
+	@container start (max-width:16rem) {
+		.filters {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

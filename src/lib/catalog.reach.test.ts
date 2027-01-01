@@ -1,7 +1,8 @@
 import { readingIntroductionOwners } from './introductiones';
 import { describe, expect, it } from 'vitest';
-import { CATALOG } from './catalog';
+import { CATALOG, catalogFor } from './catalog';
 import { CATALOG_ORDER } from './catalog-order';
+import { startCatalog } from './start-catalog';
 import { CORPUS_METRICS, TEXT_KEYS, hasText } from './corpus';
 import { ORDO } from './ordo';
 import { PROPER_DAYS } from './proprium';
@@ -82,5 +83,33 @@ describe("the prayers shelf keeps the book's order", () => {
 		const prayers = CATALOG_ORDER.find((section) => section.category === 'orationes')?.texts ?? [];
 		expect(prayers).toContain('anima-christi');
 		expect(prayers[prayers.indexOf('anima-christi') + 1]).toBe('adoro-te-devote');
+	});
+});
+
+describe('the start page index', () => {
+	it('keeps new psalms in order and uncategorized prayers visible without empty headings', () => {
+		const sections = catalogFor(new Set(['psalmi/118-he', 'orationes/benedic-domine']));
+		const psalms = sections.find((s) => s.category === 'psalmi')!;
+		const prayers = sections.find((s) => s.category === 'orationes')!;
+		psalms.texts.push({ ...psalms.texts[0], slug: 'another-psalm' });
+		prayers.texts.push({ ...prayers.texts[0], slug: 'another-prayer' });
+		const [prayerTab, psalmTab] = startCatalog(sections);
+		expect(psalmTab.groups.flatMap((g) => g.texts.map((t) => t.slug))).toEqual([
+			'118-he',
+			'another-psalm'
+		]);
+		expect(prayerTab.groups.map((g) => g.texts.map((t) => t.slug))).toEqual([
+			['another-prayer'],
+			['benedic-domine']
+		]);
+		expect(prayers.texts.map((t) => t.slug)).toEqual(['benedic-domine', 'another-prayer']);
+	});
+
+	it('shows prayers for the dead under Prayers even in a language with no other prayers', () => {
+		const tabs = startCatalog(catalogFor(new Set(['defunctorum/requiem-aeternam'])));
+		expect(tabs.map((tab) => tab.category)).toEqual(['orationes']);
+		expect(tabs[0].groups).toHaveLength(1);
+		expect(tabs[0].groups[0].label?.en).toBe('for the dead');
+		expect(tabs[0].groups[0].texts[0].slug).toBe('requiem-aeternam');
 	});
 });

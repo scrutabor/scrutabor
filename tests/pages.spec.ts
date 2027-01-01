@@ -17,24 +17,28 @@ const LANGUAGE_TITLES = {
 };
 
 test(
-	'the next Mass leads the start page above the two reading lists',
+	'the next Mass leads the start page above the responsive prayer index',
 	{ tag: '@commit' },
 	async ({ page }) => {
 		await page.goto('/app/pl');
-		const lists = page.locator('.shortcuts section');
-		await expect(lists).toHaveCount(2);
+		await expect(page.locator('a.flow svg')).toHaveCount(1);
+		const filters = page.locator('.catalog [role=radio]');
+		await expect(filters).toHaveText(['Modlitwy', 'Psalmy', 'Litanie', 'Msza']);
+		const entries = page.locator('.catalog section:visible a');
 		for (const width of [320, 390, 768, 1024, 1280, 1920, 3840]) {
 			await page.setViewportSize({ width, height: 1000 });
 			const lead = (await page.locator('a.flow').boundingBox())!;
 			const hero = (await page.locator('.catalog-hero').boundingBox())!;
-			const primary = (await lists.first().boundingBox())!;
-			const secondary = (await lists.last().boundingBox())!;
+			const first = (await filters.first().boundingBox())!;
+			const primary = (await entries.first().boundingBox())!;
+			const secondary = (await entries.nth(1).boundingBox())!;
 			expect(hero.y).toBeLessThan(120);
-			expect(lead.y + lead.height).toBeLessThanOrEqual(primary.y);
+			expect(lead.y + lead.height).toBeLessThanOrEqual(first.y);
+			expect(first.y + first.height).toBeLessThanOrEqual(primary.y);
 			expect(lead.x).toBeCloseTo(primary.x, 0);
 			if (width < 650) {
 				expect(secondary.x).toBeCloseTo(primary.x, 0);
-				expect(secondary.y).toBeGreaterThan(primary.y + primary.height);
+				expect(secondary.y).toBeCloseTo(primary.y + primary.height, 0);
 			} else {
 				expect(secondary.x).toBeGreaterThan(primary.x + primary.width + 20);
 				expect(secondary.y).toBeCloseTo(primary.y, 0);
@@ -109,22 +113,35 @@ test.describe('west of UTC', () => {
 });
 
 test(
-	'the start page opens the lists and reflects changes to saved prayers',
+	'the six opening prayers remain together when a bookmark is added or removed',
 	{ tag: '@commit' },
 	async ({ page }) => {
 		await page.goto('/app/en');
-		await expect(page.locator('.shortcuts section').last()).toContainText('For reflection');
-		await page.locator('.shortcuts button').first().click();
-		await page.locator('dialog .listing a[href$="/ave-maria"]').click();
+		const opening = page
+			.locator('.catalog section:visible .entries')
+			.first()
+			.locator('.entry:nth-child(-n+6)');
+		const titles = [
+			'Pater noster',
+			'Ave María',
+			'Glória Patri',
+			'Ángelus Dómini',
+			'Magníficat',
+			'Signum crucis'
+		];
+		await expect(opening.locator('[lang=la]')).toHaveText(titles);
+		await opening.nth(1).click();
 		await page.locator('.book-top .save').click();
 		await page.locator('.trail .home').click();
-		const marks = page.locator('.shortcuts section').last();
+		const marks = page.locator('section.bookmarks');
 		await expect(marks).toContainText('Bookmarks');
+		await expect(opening.locator('[lang=la]')).toHaveText(titles);
 		await expect(marks.locator('a')).toHaveAttribute('href', '/app/en/orationes/ave-maria');
 		await marks.locator('button').click();
 		await page.locator('dialog .saved-row button').click();
 		await page.keyboard.press('Escape');
-		await expect(marks).toContainText('For reflection');
+		await expect(marks).toHaveCount(0);
+		await expect(opening.locator('[lang=la]')).toHaveText(titles);
 	}
 );
 
@@ -504,7 +521,7 @@ test('static page links request documents and never route data sidecars @online'
 	});
 	await page.goto('/app/pl');
 	requests.length = 0;
-	await page.locator('.shortcuts a[href="/app/pl/orationes/pater-noster"]').click();
+	await page.locator('.catalog a[href="/app/pl/orationes/pater-noster"]').click();
 	await expect(page.locator('h1')).toHaveText('Pater noster');
 
 	expect(requests.some(({ path }) => path.endsWith('/__data.json'))).toBe(false);
@@ -551,78 +568,113 @@ test('a concept example deep-links into the prayer', async ({ page }) => {
 	await expect(page.locator('.word.selected')).toBeInViewport();
 });
 
-test('landing shows the catalog and separates reference pages from edition status', async ({
-	page
-}) => {
-	await page.goto('/app/pl');
-	await page.locator('details.catalog > summary').click();
-	// exactly the catalog, nothing dropped and nothing invented
-	const texts = CATALOG_ORDER.flatMap((section) =>
-		section.texts.map((slug) => ({ category: section.category, slug }))
-	);
-	// the cards are the texts and nothing else — the flow is not one of them
-	await expect(page.locator('.catalog-spread .card')).toHaveCount(texts.length);
-	for (const t of texts) {
-		const key = `${t.category}/${t.slug}`;
-		await expect(page.locator(`.card[href="/app/pl/${t.category}/${t.slug}"]`)).toContainText(
-			LATIN_TITLES.get(key)!
+bareTest(
+	'the full start page index works without application scripts @online',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.route('**/_app/immutable/**/*.js', (route) => route.abort());
+		await page.goto('/app/en');
+		const catalog = page.locator('.catalog');
+		await expect(catalog.locator('.filters')).toHaveCount(0);
+		await expect(catalog.getByRole('heading', { name: /^for the dead$/i, level: 3 })).toBeVisible();
+		await expect(catalog.getByRole('heading', { name: /^psalms$/i, level: 2 })).toBeVisible();
+		await expect(page.locator('.catalog .entry:visible')).toHaveCount(
+			CATALOG_ORDER.flatMap((s) => s.texts).length
 		);
 	}
-	const references = page.locator('.footer-links');
-	await expect(references.locator('.footer-link')).toHaveCount(2);
-	await expect(references.locator('.footer-arrow')).toHaveCount(0);
-	await expect(references.locator('a[href="/app/pl/grammatica"]')).toContainText(
-		'Pojęcia, składnia i wymowa'
-	);
-	await expect(references.locator('a[href="/app/pl/bibliographia"]')).toContainText(
-		'Źródła tekstów i przekładów'
-	);
-	await expect(page.locator('.working')).toContainText(
-		'Wydanie robocze przed przeglądem eksperckim'
-	);
-	const footerGeometry = await page.locator('.catalog-footer').evaluate((footer) => {
-		const frame = footer.getBoundingClientRect();
-		const links = [...footer.querySelectorAll('.footer-link')].map((link) =>
-			link.getBoundingClientRect()
+);
+
+test(
+	'landing shows the catalog and separates reference pages from edition status',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/pl');
+		const catalog = page.locator('.catalog');
+		await expect(catalog.locator('details')).toHaveCount(0);
+		const prayers = catalog.getByRole('radio', { name: 'Modlitwy' });
+		await expect(prayers).toBeChecked();
+		await expect(catalog.locator('a[href$="/sancte-michael"]')).toBeVisible();
+		await expect(catalog.getByRole('heading', { name: /^za zmarłych$/i, level: 3 })).toBeVisible();
+		await expect(catalog.locator('a[href$="/requiem-aeternam"]')).toBeVisible();
+		await expect(catalog.locator('a[href$="/de-profundis"]')).toBeVisible();
+		const psalm = catalog.locator('a[href$="/psalmi/118-he"]');
+		await expect(psalm).toBeHidden();
+		await prayers.press('ArrowRight');
+		await expect(catalog.getByRole('radio', { name: 'Psalmy' })).toBeFocused();
+		await expect(psalm).toBeVisible();
+		await expect(catalog.locator('a[href$="/de-profundis"]')).toBeHidden();
+		await catalog.getByRole('radio', { name: 'Litanie' }).click();
+		await expect(catalog.locator('a[href$="/lauretanae"]')).toBeVisible();
+		await catalog.getByRole('radio', { name: 'Msza' }).click();
+		await expect(catalog.locator('a[href$="/credo"]')).toBeVisible();
+		await prayers.click();
+		// exactly the catalog, nothing dropped and nothing invented
+		const texts = CATALOG_ORDER.flatMap((section) =>
+			section.texts.map((slug) => ({ category: section.category, slug }))
 		);
-		return {
-			frameLeft: frame.left,
-			frameRight: frame.right,
-			firstLeft: links[0].left,
-			lastRight: links.at(-1)!.right,
-			widths: links.map((link) => link.width)
-		};
-	});
-	expect(Math.abs(footerGeometry.firstLeft - footerGeometry.frameLeft)).toBeLessThanOrEqual(1);
-	expect(Math.abs(footerGeometry.lastRight - footerGeometry.frameRight)).toBeLessThanOrEqual(1);
-	expect(Math.abs(footerGeometry.widths[0] - footerGeometry.widths[1])).toBeLessThanOrEqual(1);
-	const prayerTitleSize = await page
-		.locator('.catalog-spread .card-title')
-		.first()
-		.evaluate((title) => getComputedStyle(title).fontSize);
-	for (const link of await references.locator('.footer-link').all()) {
-		const typography = await link.evaluate((element) => {
-			const title = element.querySelector('.card-title')!;
-			const note = element.querySelector('.hung-note')!;
+		await expect(catalog.locator('.entry')).toHaveCount(texts.length);
+		for (const t of texts) {
+			const key = `${t.category}/${t.slug}`;
+			await expect(catalog.locator(`.entry[href="/app/pl/${t.category}/${t.slug}"]`)).toContainText(
+				LATIN_TITLES.get(key)!
+			);
+		}
+		const references = page.locator('.footer-links');
+		await expect(references.locator('.footer-link')).toHaveCount(2);
+		await expect(references.locator('.footer-arrow')).toHaveCount(0);
+		await expect(references.locator('a[href="/app/pl/grammatica"]')).toContainText(
+			'Pojęcia, składnia i wymowa'
+		);
+		await expect(references.locator('a[href="/app/pl/bibliographia"]')).toContainText(
+			'Źródła tekstów i przekładów'
+		);
+		await expect(page.locator('.working')).toContainText(
+			'Wydanie robocze przed przeglądem eksperckim'
+		);
+		const footerGeometry = await page.locator('.catalog-footer').evaluate((footer) => {
+			const frame = footer.getBoundingClientRect();
+			const links = [...footer.querySelectorAll('.footer-link')].map((link) =>
+				link.getBoundingClientRect()
+			);
 			return {
-				titleSize: getComputedStyle(title).fontSize,
-				noteAlign: getComputedStyle(note).textAlign
+				frameLeft: frame.left,
+				frameRight: frame.right,
+				firstLeft: links[0].left,
+				lastRight: links.at(-1)!.right,
+				widths: links.map((link) => link.width)
 			};
 		});
-		expect(typography.titleSize).toBe(prayerTitleSize);
-		expect(typography.noteAlign).toBe('start');
-	}
-	await expect(page.locator('.motto')).toContainText('scrutabor legem tuam');
+		expect(Math.abs(footerGeometry.firstLeft - footerGeometry.frameLeft)).toBeLessThanOrEqual(1);
+		expect(Math.abs(footerGeometry.lastRight - footerGeometry.frameRight)).toBeLessThanOrEqual(1);
+		expect(Math.abs(footerGeometry.widths[0] - footerGeometry.widths[1])).toBeLessThanOrEqual(1);
+		const prayerTitleSize = await page
+			.locator('.catalog .names')
+			.first()
+			.evaluate((title) => getComputedStyle(title).fontSize);
+		for (const link of await references.locator('.footer-link').all()) {
+			const typography = await link.evaluate((element) => {
+				const title = element.querySelector('.card-title')!;
+				const note = element.querySelector('.hung-note')!;
+				return {
+					titleSize: getComputedStyle(title).fontSize,
+					noteAlign: getComputedStyle(note).textAlign
+				};
+			});
+			expect(typography.titleSize).toBe(prayerTitleSize);
+			expect(typography.noteAlign).toBe('start');
+		}
+		await expect(page.locator('.motto')).toContainText('scrutabor legem tuam');
 
-	await page.goto('/app/en');
-	await expect(page.locator('.footer-links')).toContainText(
-		'Grammar Concepts, syntax, and pronunciation'
-	);
-	await expect(page.locator('.footer-links')).toContainText(
-		'Bibliography Sources for texts and translations'
-	);
-	await expect(page.locator('.working')).toContainText('Working edition awaiting expert review');
-});
+		await page.goto('/app/en');
+		await expect(page.locator('.footer-links')).toContainText(
+			'Grammar Concepts, syntax, and pronunciation'
+		);
+		await expect(page.locator('.footer-links')).toContainText(
+			'Bibliography Sources for texts and translations'
+		);
+		await expect(page.locator('.working')).toContainText('Working edition awaiting expert review');
+	}
+);
 
 bareTest('every reading names itself below its Latin title', async ({ page }, testInfo) => {
 	const languages = ['pl', 'en'] as const;

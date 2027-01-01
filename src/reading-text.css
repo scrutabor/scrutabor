@@ -86,6 +86,11 @@
 	.page.reading .verse {
 		position: relative;
 	}
+	/* Include the whole number column in both the highlight and its tap
+	   target. Leave room for the focus rule outside even two-digit numbers. */
+	html:not([data-numbers='off']) .page.reading .verse:has(> [data-line], > .verse-number) {
+		--selection-gutter: calc(var(--line-gutter) + 4px);
+	}
 	.page.reading .segment-control[data-line]::before,
 	.page.reading button.line-number,
 	.page.reading .mark.verse-number {
@@ -125,7 +130,7 @@
 		content: attr(data-line);
 	}
 	.page.reading .segment-control[data-line]::before {
-		left: calc(var(--reading) * 0.44 - var(--line-gutter));
+		left: calc(var(--selection-gutter) - var(--line-gutter));
 		top: calc(var(--reading) * 0.16 - var(--selection-block-start));
 	}
 	.page.reading .verse:is(.segment-selected, .cited) :is(.mark.verse-number, button.line-number),

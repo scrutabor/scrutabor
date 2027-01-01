@@ -42,6 +42,44 @@ test('psalm numbers and words keep separate targets when numbers are switched of
 	await expect(page).toHaveURL(/[?&]v=34$/);
 });
 
+test(
+	'selected prayer lines include the number inside the rule without shifting it',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		for (const [prayer, id] of [
+			['ave-maria', 's01'],
+			['te-deum', 's12']
+		]) {
+			await page.goto('/app/en/orationes/' + prayer);
+			const button = page.locator('#' + id + ' .segment-control[data-line]');
+			const geometry = () =>
+				button.evaluate((control) => {
+					const verse = control.closest('.verse')!;
+					const edge =
+						verse.getBoundingClientRect().left +
+						parseFloat(getComputedStyle(verse, '::before').left);
+					const number = getComputedStyle(control, '::before');
+					const left = control.getBoundingClientRect().left + parseFloat(number.left);
+					return {
+						edge,
+						left,
+						right: left + parseFloat(number.width),
+						text: verse.getBoundingClientRect().left
+					};
+				});
+			const before = await geometry();
+			await button.press('Enter');
+			await expect(button).toHaveAttribute('aria-pressed', 'true');
+			const after = await geometry();
+			expect(after).toEqual(before);
+			expect(after.edge).toBeGreaterThan(0);
+			expect(after.left - after.edge).toBeGreaterThanOrEqual(4);
+			expect(after.right).toBeCloseTo(after.text, 0);
+		}
+	}
+);
+
 test('the keyboard moves through role choices without paging through Mass', async ({ page }) => {
 	await page.goto('/app/en/ordo/canon?dies=2026-12-20');
 	const opener = page.locator('.picker[data-kind=role] .picker-trigger');

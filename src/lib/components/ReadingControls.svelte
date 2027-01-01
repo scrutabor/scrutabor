@@ -37,20 +37,18 @@
 		class:paired={value === 2 && paired && !!subtitle}
 		class:with-info={!!onabout}
 	>
-		<div>
-			<span class="language">{copy.latin}</span>
-			<h1 lang="la">{title}</h1>
-		</div>
-		{#if subtitle}<div>
-				<span class="language">{M[lang].langName}</span>
-				<p class="subtitle">{subtitle}</p>
-			</div>{/if}
+		<span class="language">{copy.latin}</span>
+		<h1 lang="la">{title}</h1>
+		{#if subtitle}
+			<span class="language">{M[lang].langName}</span>
+			<p class="subtitle">{subtitle}</p>
+		{/if}
 		{#if onabout}<button
 				type="button"
 				class="about-pill icon-action"
 				aria-label={M[lang].aboutLabel}
 				aria-expanded={aboutOpen}
-				onclick={onabout}><Icon name="info" size={17} /></button
+				onclick={onabout}><Icon name="help" size={19} /></button
 			>{/if}
 	</div>
 </div>
@@ -65,6 +63,8 @@
 			container: heading / inline-size;
 		}
 		.titles {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
 			position: relative;
 			overflow-wrap: anywhere;
 			letter-spacing: -0.02em;
@@ -100,10 +100,15 @@
 			padding-right: 2.5rem;
 		}
 		.about-pill {
-			color: var(--rubric);
+			color: var(--ink-soft);
 			position: absolute;
-			top: 0;
+			grid-row: 1 / 2;
+			top: 50%;
+			transform: translateY(-50%);
 			right: -10px;
+		}
+		.about-pill:hover {
+			color: var(--ink);
 		}
 		.reader-tabs {
 			margin-top: 0.9rem;
@@ -114,7 +119,6 @@
 		@media (min-width: 650px) {
 			@container heading (min-width:31rem) {
 				.paired {
-					display: grid;
 					grid-template-columns: repeat(2, minmax(0, 1fr));
 					column-gap: var(--column-gap);
 					align-items: baseline;
@@ -130,6 +134,7 @@
 				}
 				.paired .language {
 					display: block;
+					grid-row: 1;
 					color: var(--rubric);
 					text-transform: uppercase;
 					font: 600 0.7rem/1.3 var(--ui);
@@ -137,7 +142,7 @@
 					margin-bottom: 0.6em;
 				}
 				.paired .about-pill {
-					top: -0.8rem;
+					grid-row: 2 / 3;
 				}
 				.paired h1 {
 					padding-right: 0;

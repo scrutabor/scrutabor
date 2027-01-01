@@ -758,7 +758,8 @@
 	   the rendered tree when the reader chooses a line. */
 	.verse.segment-selectable::before {
 		position: absolute;
-		inset: var(--selection-block-start) 0 var(--selection-block-end) calc(var(--reading) * -0.44);
+		inset: var(--selection-block-start) 0 var(--selection-block-end)
+			calc(-1 * var(--selection-gutter));
 		border-radius: 0.24rem;
 		background: transparent;
 		content: '';
@@ -803,7 +804,8 @@
 	   word tap or text selection remains its own action. */
 	.segment-control {
 		position: absolute;
-		inset: var(--selection-block-start) 0 var(--selection-block-end) calc(var(--reading) * -0.44);
+		inset: var(--selection-block-start) 0 var(--selection-block-end)
+			calc(-1 * var(--selection-gutter));
 		padding: 0;
 		border: 0;
 		background: transparent;
@@ -1046,6 +1048,7 @@
 	   in whatever comes next: the fault is the verse's, so the verse pays.
 	   The mirror of --gloss-gap, which is ink hanging BELOW its box. */
 	.verse {
+		--selection-gutter: calc(var(--reading) * 0.44);
 		--word-selection-inline: -0.05em;
 		--selection-block-start: calc(var(--reading) * 0.14);
 		--selection-block-end: calc(var(--reading) * -0.08);

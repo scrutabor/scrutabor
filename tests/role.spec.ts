@@ -23,6 +23,8 @@ test('the pew sees what is said aloud, and the silent prayers folded', async ({ 
 
 test('one tap opens a silent prayer, and it stays open', async ({ page }) => {
 	await page.goto(CANON);
+	// A seasonal Communicantes can add a fold while the day's texts load.
+	await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
 	const before = await page.locator('.word').count();
 	const folds = page.locator('.unfold');
 	const foldsBefore = await folds.count();

@@ -22,6 +22,22 @@ test('the title and controls share a leading edge with room for information', as
 	}
 });
 
+test(
+	'prayer help is centred on the heading and uses secondary ink',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.goto('/app/en/orationes/symbolum-apostolorum');
+		for (const width of [320, 414, 1024]) {
+			await page.setViewportSize({ width, height: 844 });
+			const title = (await page.locator('.titles h1').boundingBox())!;
+			const icon = (await page.locator('.about-pill svg').boundingBox())!;
+			expect(icon.y + icon.height / 2).toBeCloseTo(title.y + title.height / 2, 0);
+		}
+		const ink = await page.locator('.titles .subtitle').evaluate((s) => getComputedStyle(s).color);
+		await expect(page.locator('.about-pill svg')).toHaveCSS('stroke', ink);
+	}
+);
+
 test('a gloss belongs to the word above it, and is legible', async ({ page }) => {
 	// Two things about the vertical rhythm, both the owner's calls.
 	//
