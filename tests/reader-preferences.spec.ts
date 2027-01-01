@@ -177,6 +177,17 @@ test(
 	}
 );
 
+async function expectSingleLineLabels(controls: Locator) {
+	const lines = await controls.evaluateAll((buttons) =>
+		buttons.map((button) => {
+			const range = document.createRange();
+			range.selectNodeContents(button.lastChild!);
+			return range.getClientRects().length;
+		})
+	);
+	expect(lines).toEqual([1, 1, 1, 1]);
+}
+
 test(
 	'dark menu labels fit at the largest text size on phones and tablets',
 	{ tag: '@reader' },
@@ -191,6 +202,7 @@ test(
 		const sections = page.locator('dialog .sections button');
 		await expect(sections).toHaveCount(4);
 		await page.evaluate(() => document.fonts.ready);
+		await expectSingleLineLabels(sections);
 		const boxes = await sections.evaluateAll((buttons) =>
 			buttons.map((b) => b.getBoundingClientRect().toJSON())
 		);
@@ -204,17 +216,15 @@ test(
 		await expect(page.locator('.listing .empty')).toBeVisible();
 		expect((await sections.last().boundingBox())!.y).toBe(boxes[3].top);
 		await expect(sections.first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await page.goto('/app/en/orationes/ave-maria');
+		await page.locator('.mobile-menu').click();
+		await expectSingleLineLabels(sections);
+		await sections.last().click();
+		await expectSingleLineLabels(sections);
 		await page.setViewportSize({ width: 820, height: 1180 });
 		const rail = page.locator('.rail-items button');
 		await expect(rail.last()).toHaveAttribute('aria-expanded', 'true');
-		const lines = await rail.evaluateAll((buttons) =>
-			buttons.map((button) => {
-				const range = document.createRange();
-				range.selectNodeContents(button.lastChild!);
-				return range.getClientRects().length;
-			})
-		);
-		expect(lines).toEqual([1, 1, 1, 1]);
+		await expectSingleLineLabels(rail);
 	}
 );
 

@@ -287,6 +287,8 @@
 		appearance: none;
 		border: none;
 		font: 500 min(0.82rem, 16px)/1.3 var(--ui);
+		/* Size each column to its label even inside a breakable prayer. */
+		overflow-wrap: normal;
 		min-height: 44px;
 		padding: 8px 3px 12px;
 		cursor: pointer;
