@@ -20,19 +20,13 @@
 	import { radiogroupKeydown } from '$lib/radio-nav';
 	import { writeStored } from '$lib/storage';
 
-	let {
-		lang,
-		value = $bindable(initialHelp()),
-		tabs = false
-	}: { lang: Lang; value?: number; tabs?: boolean } = $props();
+	let { lang, value = $bindable(initialHelp()) }: { lang: Lang; value?: number } = $props();
 
 	const LEVELS = [0, 2, 1] as const;
 
 	function choose(level: number) {
 		value = level;
 		writeStored('docenos-help', String(value));
-		// the pre-paint stamp stays LIVE, so mode-aware page CSS (the
-		// specimen's ink-equal panel seam, app.css) follows the control
 		document.documentElement.dataset.help = String(value);
 	}
 
@@ -61,7 +55,7 @@
 			<button
 				type="button"
 				role="radio"
-				aria-label={tabs ? M[lang].reader[modes[level]] : M[lang].levels[level]}
+				aria-label={M[lang].reader[modes[level]]}
 				aria-checked={value === level}
 				tabindex={value === level ? 0 : -1}
 				class="option"
@@ -69,13 +63,9 @@
 				data-level={level}
 				onclick={() => choose(level)}
 			>
-				{#if tabs}<span class="mode-tab" aria-hidden="true"
-						><Icon name={modes[level]} size={16} />{M[lang].reader[modes[level]]}</span
-					>
-				{:else}<span class="slot">
-						<span class="ghost" aria-hidden="true">{M[lang].levels[level]}</span>
-						<span class="real">{M[lang].levels[level]}</span>
-					</span>{/if}
+				<span class="mode-tab" aria-hidden="true"
+					><Icon name={modes[level]} size={16} />{M[lang].reader[modes[level]]}</span
+				>
 			</button>
 		{/each}
 	</div>

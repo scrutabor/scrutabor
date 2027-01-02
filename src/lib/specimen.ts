@@ -1,62 +1,96 @@
-// The landing's specimen verse, chosen against the language package that
-// will render it. The preferred verse is Psalm 118:34, but a package is allowed to be
-// partial, and a landing that error(500)s because one psalm is missing
-// would make the example a hard dependency of every future
-// language. The fallback walks the package's own texts and takes the
-// first glossed verse; a package with nothing to show yields null and the
-// landing simply renders without its specimen.
-import type { GlossDocument, TextDocument } from './corpus';
+// The name comes from Luke 11:1. The reader edition has each of the
+// four forms, but no standalone page for this quotation. Use its existing
+// parses and localized captions, without carrying over the surrounding
+// prayers, speaker instructions, alignments or editorial approvals.
+import type { Analysis, GlossDocument, TextDocument, TextEntry, Word } from './corpus';
 import { textKeysFor } from './corpus-metadata';
 import type { Lang } from './i18n';
 
 export interface Specimen {
 	doc: TextDocument;
 	gloss: GlossDocument;
+	motto: boolean;
 }
 
-export const PREFERRED = { key: 'psalmi/118-he', verse: 's02' };
+type Loader = (key: string, lang: Lang) => Promise<TextEntry | undefined>;
 
-type Entry = { text: TextDocument; gloss: GlossDocument } | undefined;
-type Loader = (key: string, lang: Lang) => Promise<Entry>;
-
-function carve(entry: NonNullable<Entry>, verseId?: string): Specimen | null {
-	const verse = verseId
-		? entry.text.segments.find((segment) => segment.id === verseId)
-		: entry.text.segments.find(
-				(segment) =>
-					segment.type === 'verse' &&
-					(segment.words?.length ?? 0) > 0 &&
-					entry.gloss.segments[segment.id] !== undefined
-			);
-	if (!verse || !verse.words?.length) return null;
-	const verseGloss = entry.gloss.segments[verse.id];
-	if (!verseGloss) return null;
-	const ids = new Set(verse.words.map((word) => word.id));
+async function motto(lang: Lang, load: Loader): Promise<Specimen | null> {
+	const [opening, prayer, gospel] = await Promise.all([
+		load('proprium/dominica-in-quinquagesima-offertorium', lang),
+		load('orationes/pater-noster', lang),
+		load('proprium/sancti-bartholomaei-apostoli-evangelium', lang)
+	]);
+	if (!opening || !prayer || !gospel) return null;
+	const tokens = [
+		[opening, 'w003', 'Dómine', ','],
+		[opening, 'w004', 'doce', ''],
+		[prayer, 'w041', 'nos', ''],
+		[gospel, 'w008', 'oráre', '.']
+	] as const;
+	const words: Word[] = [];
+	const captions: string[] = [];
+	for (const [entry, sourceId, form, post] of tokens) {
+		const word = entry.text.segments.flatMap((s) => s.words ?? []).find((w) => w.id === sourceId);
+		const caption = entry.gloss.words[sourceId]?.gloss;
+		if (!word || word.form !== form || !caption) return null;
+		words.push({
+			id: 'w00' + (words.length + 1),
+			form: word.form,
+			lemma: word.lemma,
+			morph: word.morph,
+			post
+		});
+		captions.push(caption);
+	}
+	const analysis: Analysis = { confidence: 'high', review: 'pending', sources: ['editorial'] };
+	const id = 'landing.luke-11-1';
+	// The four individual captions also read in sentence order in both editions.
+	const translation = captions[0] + ', ' + captions.slice(1).join(' ') + '.';
 	return {
-		doc: { ...entry.text, segments: [verse] },
+		motto: true,
+		doc: {
+			id,
+			schema_version: opening.text.schema_version,
+			title: 'Doce Nos',
+			status: 'draft',
+			analysis_defaults: analysis,
+			segments: [{ id: 's01', type: 'verse', words }]
+		},
 		gloss: {
-			...entry.gloss,
-			// the text's introduction belongs to its own page, not the landing
-			about: undefined,
-			about_citations: undefined,
-			segments: { [verse.id]: verseGloss },
-			words: Object.fromEntries(Object.entries(entry.gloss.words).filter(([id]) => ids.has(id)))
+			text: id,
+			schema_version: opening.gloss.schema_version,
+			lang,
+			status: 'draft',
+			analysis_defaults: analysis,
+			segments: { s01: { translation } },
+			words: Object.fromEntries(words.map(({ id }, i) => [id, { gloss: captions[i] }]))
 		}
 	};
 }
 
+// A partial language can still demonstrate a complete verse from its own shelf.
 export async function pickSpecimen(lang: Lang, load: Loader): Promise<Specimen | null> {
-	const preferred = await load(PREFERRED.key, lang);
-	if (preferred) {
-		const carved = carve(preferred, PREFERRED.verse);
-		if (carved) return carved;
-	}
+	const preferred = await motto(lang, load);
+	if (preferred) return preferred;
 	for (const key of textKeysFor(lang)) {
-		if (key === PREFERRED.key) continue;
 		const entry = await load(key, lang);
 		if (!entry) continue;
-		const carved = carve(entry);
-		if (carved) return carved;
+		const verse = entry.text.segments.find(
+			(s) => s.type === 'verse' && s.words?.length && entry.gloss.segments[s.id]
+		);
+		if (!verse?.words) continue;
+		const ids = new Set(verse.words.map((w) => w.id));
+		return {
+			motto: false,
+			doc: { ...entry.text, segments: [verse] },
+			gloss: {
+				...entry.gloss,
+				about: undefined,
+				about_citations: undefined,
+				segments: { [verse.id]: entry.gloss.segments[verse.id] },
+				words: Object.fromEntries(Object.entries(entry.gloss.words).filter(([id]) => ids.has(id)))
+			}
+		};
 	}
 	return null;
 }

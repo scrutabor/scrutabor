@@ -44,7 +44,8 @@
 	.page.centered > nav.book-nav {
 		display: block;
 	}
-	.book-nav .menu > button {
+	.book-nav .menu > button,
+	.welcome .menu > button {
 		font: inherit;
 		min-width: 44px;
 		height: 44px;
@@ -53,7 +54,8 @@
 		border-radius: 6px;
 		color: var(--ink);
 	}
-	.book-nav .menu-row {
+	.book-nav .menu-row,
+	.welcome .menu-row {
 		font-size: 1em;
 		min-height: 44px;
 	}

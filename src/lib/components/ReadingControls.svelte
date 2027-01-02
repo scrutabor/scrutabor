@@ -52,7 +52,7 @@
 			>{/if}
 	</div>
 </div>
-<div class="reader-tabs requires-script"><HelpLevels tabs {lang} bind:value /></div>
+<div class="reader-tabs requires-script"><HelpLevels {lang} bind:value /></div>
 
 <style>
 	.language {

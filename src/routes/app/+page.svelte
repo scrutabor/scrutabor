@@ -62,7 +62,6 @@
 <div class="page centered landing">
 	<main>
 		<Brand size={56} heading />
-		<p class="motto" lang="la">„Domine, doce nos orare.”</p>
 		<div class="langs">
 			{#each LANGS as lang (lang)}
 				<a class="lang-card" href="/app/{lang}" {lang}>
@@ -75,6 +74,6 @@
 </div>
 <!-- jscpd:ignore-end -->
 
-<!-- Styles: the brand furniture (.motto, .langs, .lang-card, .card-title,
+<!-- Styles: the brand furniture (.langs, .lang-card, .card-title,
      .card-note) is shared with the site root's router and lives in
      app.css — the two routers must stay the same object. -->

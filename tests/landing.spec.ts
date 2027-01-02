@@ -15,6 +15,8 @@ async function analysisTree(locator: Locator) {
 				return text || null;
 			}
 			if (!(node instanceof Element)) return null;
+			// Each context has its own review status. Compare the word and layout independently of that status.
+			if (node.classList.contains('verification')) return null;
 			return {
 				tag: node.tagName.toLowerCase(),
 				attributes: Object.fromEntries(
@@ -66,8 +68,12 @@ test.describe('landing @online', () => {
 		for (const lang of ['pl', 'en']) {
 			await page.goto(`/${lang}`);
 			await expect(page.getByRole('heading', { name: 'Doce Nos', exact: true })).toBeVisible();
-			await expect(page.locator('.origin [lang="la"]')).toHaveText('Domine, doce nos orare.');
-			await expect(page.locator('.origin cite')).toHaveText(lang === 'pl' ? 'Łk 11, 1' : 'Lk 11:1');
+			await expect(page.locator('.specimen cite')).toHaveCount(1);
+			await expect(page.locator('.passage button.word')).toHaveCount(4);
+			await expect(page.locator('main')).not.toContainText('scrutábor');
+			await expect(page.locator('.specimen cite')).toHaveText(
+				lang === 'pl' ? 'Łk 11, 1' : 'Lk 11:1'
+			);
 			await expect(page.locator(`link[rel="canonical"]`)).toHaveAttribute(
 				'href',
 				`https://docenos.org/${lang}`
@@ -92,66 +98,72 @@ test.describe('landing @online', () => {
 	test('the specimen is the book itself: the real control over the real verse', async ({
 		page
 	}) => {
-		// Not a picture of the mechanism — the mechanism: psalmi.118-he's
-		// verse 34 from the corpus, TextBody, and the same reading-mode
-		// control a reading page carries.
+		// The quotation uses the same text and mode controls as the reader.
 		await page.goto('/pl');
 		// by the level's identity, not its position: the display order is
 		// łaciński · dwujęzyczny · interlinearny while the stored values keep meaning
 		const radio = (level: number) => page.locator(`.specimen .help [data-level="${level}"]`);
-		await expect(page.locator('.specimen .help .real')).toHaveText([
-			'łaciński',
-			'dwujęzyczny',
-			'interlinearny'
+		await expect(page.locator('.specimen .mode-tab')).toHaveText([
+			'Łacina',
+			'Przekład',
+			'Interlinearnie'
 		]);
 		await expect(radio(1)).toHaveAttribute('aria-checked', 'true');
-		// the real corpus text: liturgical accents, and the colon the
-		// witnesses print after this phrase
-		await expect(page.locator('.specimen')).toContainText('scrutábor');
-		await expect(page.locator('.specimen')).toContainText('tuam:');
-		// łaciński: bare
 		await radio(0).click();
-		await expect(page.locator('.specimen rt')).toHaveCount(0);
-		// interlinearny: all fourteen glosses (the consecutive et as "a")
+		await expect(page.locator('.passage rt')).toHaveCount(0);
+		await expect(page.locator('.passage button.word')).toHaveText([
+			'Dómine,',
+			'doce',
+			'nos',
+			'oráre.'
+		]);
 		await radio(1).click();
-		await expect(page.locator('.specimen rt')).toHaveCount(14);
-		await expect(page.locator('.specimen rt').nth(3)).toHaveText('a');
-		// dwujęzyczny: the verse's own translation, the glosses yielding
+		await expect(page.locator('.passage rt')).toHaveText(['Panie', 'naucz', 'nas', 'modlić się']);
 		await radio(2).click();
-		await expect(page.locator('.specimen .translation')).toContainText('Daj mi zrozumienie');
+		await expect(page.locator('.specimen .translation')).toContainText(
+			'Panie, naucz nas modlić się.'
+		);
 		await expect(page.locator('.specimen rt')).toHaveCount(0);
-
 		await page.goto('/en');
-		await expect(page.locator('.specimen .help .real')).toHaveText([
+		await expect(page.locator('.specimen .mode-tab')).toHaveText([
 			'Latin',
-			'bilingual',
-			'interlinear'
+			'Bilingual',
+			'Interlinear'
 		]);
 		await setHelp(page, 1);
-		await expect(page.locator('.specimen .word-construction')).toHaveCount(2);
+		await expect(page.locator('.passage rt')).toHaveText(['Lord', 'teach', 'us', 'to pray']);
+		await setHelp(page, 2);
+		await expect(page.locator('.specimen .translation')).toContainText('Lord, teach us to pray.');
+		await page.goto('/app/en/psalmi/118-he?v=34');
+		await setHelp(page, 1);
 		await expect(page.getByRole('button', { name: 'legem tuam: — Your law' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'corde meo. — my heart' })).toBeVisible();
 		await setHelp(page, 2);
-		await expect(page.locator('.specimen .translation')).toContainText('Give me understanding');
+		await expect(page.locator('#v34.cited + .seg-extra .translation')).toContainText(
+			'Give me understanding'
+		);
 	});
 
-	test('the analysis box stands open on scrutábor, and taps re-aim it', async ({ page }) => {
+	test('the inline analysis opens on doce and follows each of the four words', async ({ page }) => {
 		await page.goto('/pl');
-		// Pre-selected on the name-word: the app's actual WordPanel is
-		// already in the page. Only its placement changes, so it has no close
-		// button and does not overlay the verse.
 		const panel = page.locator('aside.word-panel-inline');
-		await expect(panel.locator('.form')).toHaveText('scrutábor');
-		await expect(panel.locator('a[href="/app/pl/lemma?l=scrutor"]')).toBeVisible();
+		await expect(panel.locator('.form')).toHaveText('doce');
+		await expect(panel.locator('a[href="/app/pl/lemma?l=doceo"]')).toBeVisible();
 		await expect(panel.locator('.layer-label')).toHaveText(['hasło', 'forma']);
 		await expect(panel.locator('.pronunciation-lead .pron')).toBeVisible();
 		await expect(panel.locator('.close')).toHaveCount(0);
-		expect(await panel.evaluate((el) => getComputedStyle(el).position)).toBe('static');
-		// the tapped word carries the selection wash
-		await expect(page.locator('#w016')).toHaveClass(/selected/);
-		// a tap re-aims the box at another word
-		await page.locator('#w017').click();
-		await expect(panel.locator('.form')).toHaveText('legem');
+		await expect(panel).toHaveCSS('position', 'static');
+		await expect(page.locator('#w002')).toHaveClass(/selected/);
+		for (const [id, form] of [
+			['w001', 'Dómine'],
+			['w002', 'doce'],
+			['w003', 'nos'],
+			['w004', 'oráre']
+		]) {
+			await page.locator('#' + id).click();
+			await expect(panel.locator('.form')).toHaveText(form);
+			await expect(page.locator('.passage button.selected')).toHaveCount(1);
+		}
 	});
 
 	test('the specimen grows downward without moving preceding content', async ({ page }) => {
@@ -167,11 +179,10 @@ test.describe('landing @online', () => {
 				await page.evaluate((step) => localStorage.setItem('docenos-reading', step), size);
 				await page.goto(`/${lang}`);
 
-				// Latin gives each word its own button, including the two pairs that
-				// share a gloss in English. Measure after the saved size and fonts load.
+				// Measure every word after the saved size and fonts load.
 				await setHelp(page, 0);
 				const words = page.locator('.specimen button[id^="w"]');
-				await expect(words).toHaveCount(14);
+				await expect(words).toHaveCount(4);
 				const ids = await words.evaluateAll((buttons) => buttons.map((button) => button.id));
 
 				const readGeometry = () =>
@@ -262,8 +273,8 @@ test.describe('landing @online', () => {
 
 	test('a lemma opened from the specimen has a stable prayer-book home', async ({ page }) => {
 		await page.goto('/pl');
-		await page.locator('aside.word-panel-inline a[href="/app/pl/lemma?l=scrutor"]').click();
-		await page.waitForURL(atRoute('/app/pl/lemma', '?l=scrutor'));
+		await page.locator('aside.word-panel-inline a[href="/app/pl/lemma?l=doceo"]').click();
+		await page.waitForURL(atRoute('/app/pl/lemma', '?l=doceo'));
 		const trail = page.locator('nav .trail');
 		await expect(trail.locator('a')).toHaveCount(1);
 		await expect(trail.locator('a.home')).toHaveAttribute('href', '/app/pl');
@@ -289,13 +300,14 @@ test.describe('landing @online', () => {
 				};
 			});
 		await page.goto('/pl');
+		await page.locator('#w001').click();
 		const specimen = page.locator('.word-panel-inline .word-analysis');
 		const landing = await analysisTree(specimen);
 		const inline = await appearance();
 		await expect(frame).toHaveCSS('position', 'static');
 		await expect(frame.locator('.inner')).toHaveCSS('overflow-y', 'visible');
 
-		await page.goto('/app/pl/psalmi/118-he?w=w016');
+		await page.goto('/app/pl/psalmi/118-he?w=w004');
 		const panel = page.locator('aside.panel .word-analysis');
 		const reader = await analysisTree(panel);
 		expect(landing).toEqual(reader);
@@ -303,98 +315,73 @@ test.describe('landing @online', () => {
 		expect(inline).toEqual(await appearance());
 	});
 
-	test('a rejected word-note citation does not survive on the landing specimen', async ({
+	test('no rejected word-note citation survives on the landing or its original psalm', async ({
 		page
 	}) => {
 		await page.goto('/pl');
-		await page.locator('#w020').click();
-		const sources = page.locator('.word-panel-inline details.source-notes');
-		await expect(sources).toHaveCount(0);
-		await expect(page.locator('.word-panel-inline')).not.toContainText('Allen and Greenough');
+		for (const id of ['w001', 'w002', 'w003', 'w004']) {
+			await page.locator('#' + id).click();
+			await expect(page.locator('.word-panel-inline details.source-notes')).toHaveCount(0);
+			await expect(page.locator('.word-panel-inline')).not.toContainText('Allen and Greenough');
+		}
+		await page.goto('/app/pl/psalmi/118-he?w=w020');
+		await expect(page.locator('aside.panel')).toBeVisible();
+		await expect(page.locator('aside.panel')).not.toContainText('Allen and Greenough');
 	});
 
-	test('the specimen citation reaches the psalm page', async ({ page }) => {
+	test('the citation belongs to the interactive quotation alone', async ({ page }) => {
 		await page.goto('/pl');
-		await expect(page.locator('.stanza-link a')).toHaveAttribute(
-			'href',
-			'/app/pl/psalmi/118-he?v=34'
-		);
-		await page.locator('.stanza-link a').click();
-		await page.waitForURL(/\/app\/pl\/psalmi\/118-he\?v=34$/);
-		await expect(page.locator('h1')).toHaveText('Psalmus 118, HE');
+		await expect(page.getByText('Łk 11, 1', { exact: true })).toHaveCount(1);
+		await expect(page.locator('main a[href*="118-he"]')).toHaveCount(0);
+		await expect(page.locator('.specimen cite')).toHaveText('Łk 11, 1');
 	});
 
-	test('every way in stands in one row, ready or announced', async ({ page }) => {
+	test('only available ways into the book are links', async ({ page }) => {
 		await page.goto('/pl');
-		// two doors open today: the web (loud, full-width) and the zip —
-		// the PWA offer belongs to the browser once the reader is in the
-		// app, and the landing cannot honestly make it
 		await expect(page.locator('a.way')).toHaveCount(2);
 		await expect(page.locator('.way.primary')).toHaveAttribute('href', '/app/pl');
-		// three are announced: named, quiet, and NOT links — a door that
-		// opens nothing must not invite the hand
-		await expect(page.locator('.way.soon')).toHaveCount(3);
-		for (const channel of ['Google Play', 'App Store', 'F-Droid']) {
-			const tile = page.locator('.way.soon', { hasText: channel });
-			await expect(tile).toContainText('jeszcze niedostępne');
-			expect(await tile.evaluate((el) => el.tagName)).toBe('DIV');
-		}
+		const future = page.locator('.future');
+		await expect(future).toContainText('W przygotowaniu');
+		for (const channel of ['Google Play', 'App Store', 'F-Droid'])
+			await expect(future).toContainText(channel);
+		await expect(future.locator('a,button')).toHaveCount(0);
 	});
 
-	test('the row of ways lines up, whatever each tile carries', async ({ page }) => {
-		// The tiles were all one height and their contents were centred inside
-		// it, so the download tile — the only one with a fourth line, naming
-		// the edition — sat nine pixels above every other tile's icon and
-		// title. The boxes lined up and nothing in them did, which is what the
-		// owner saw (2026-08-07) and what no test could see. Both languages,
-		// because the English notes are the longer ones.
-		for (const lang of ['pl', 'en']) {
-			await page.setViewportSize({ width: 1280, height: 900 });
-			await page.goto(`/${lang}`);
-			const bands = await page.locator('.ways').evaluate((row) => {
-				const round = (n: number) => Math.round(n);
-				return [...row.querySelectorAll('.way')].map((way) => ({
-					icon: round(way.querySelector('svg')!.getBoundingClientRect().top),
-					title: round(way.querySelector('.way-title')!.getBoundingClientRect().top),
-					note: round(way.querySelector('.way-note')!.getBoundingClientRect().top)
-				}));
-			});
-			expect(bands.length).toBe(5);
-			for (const band of ['icon', 'title', 'note'] as const) {
-				const tops = bands.map((b) => b[band]);
-				// A pixel of slack, and no more. Icons of different shapes round
-				// their heights differently and that is invisible; the defect
-				// this holds was nine pixels, and so is anything like it.
-				expect(
-					Math.max(...tops) - Math.min(...tops),
-					`${lang}: the ${band}s do not share a line — ${tops.join(', ')}`
-				).toBeLessThanOrEqual(1);
+	test('the invitation and specimen share a spread on desktop and stack on phones', async ({
+		page
+	}) => {
+		for (const lang of ['en', 'pl']) {
+			for (const width of [1280, 390]) {
+				await page.setViewportSize({ width, height: 900 });
+				await page.goto('/' + lang);
+				await page.evaluate(() => document.fonts.ready);
+				const intro = await page.locator('.intro').boundingBox();
+				const sample = await page.locator('.specimen').boundingBox();
+				if (width > 900) expect(intro!.x + intro!.width).toBeLessThan(sample!.x);
+				else expect(intro!.y + intro!.height).toBeLessThan(sample!.y);
+				for (const way of await page.locator('.way').all()) {
+					const centres = await way.evaluate((el) =>
+						[el, el.querySelector('svg')!].map((e) => {
+							const r = e.getBoundingClientRect();
+							return r.y + r.height / 2;
+						})
+					);
+					expect(Math.abs(centres[0] - centres[1])).toBeLessThanOrEqual(1);
+				}
 			}
 		}
 	});
 
-	test('the ways that are not open yet are not dressed as buttons', async ({ page }) => {
-		// A border and a filled surface are what say "press me". The announced
-		// channels have neither — they stand in the row as the names they are
-		// (owner, 2026-08-07: "the unavailable tiles look active"). The markup
-		// has always had them as non-links, which is the half a screen reader
-		// hears; this is the half everyone else sees.
+	test('the invitation is distinct from the download and unavailable channels', async ({
+		page
+	}) => {
 		await page.goto('/pl');
-		const dressed = await page.locator('.ways').evaluate((row) =>
-			[...row.querySelectorAll('.way')].map((way) => {
-				const style = getComputedStyle(way);
-				return {
-					soon: way.classList.contains('soon'),
-					bordered: style.borderTopWidth !== '0px' && style.borderTopColor !== 'rgba(0, 0, 0, 0)',
-					filled: style.backgroundColor !== 'rgba(0, 0, 0, 0)'
-				};
-			})
-		);
-		for (const way of dressed) {
-			if (way.soon)
-				expect(way.bordered || way.filled, 'an announced channel looks live').toBe(false);
-			else expect(way.bordered, 'an open door has lost its plate').toBe(true);
-		}
+		const primary = page.locator('.way.primary');
+		await expect(primary).toBeVisible();
+		await expect(primary).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await expect(page.locator('.download')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await expect(page.locator('.future')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await expect(page.locator('.future')).toHaveCSS('border-top-width', '0px');
 	});
 
 	test('the download link points to the published book for this build', async ({ page }) => {

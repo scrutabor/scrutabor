@@ -1,10 +1,4 @@
-// The landing's specimen is real: verse 34 of Psalm 118 — the He stanza,
-// psalmi.118-he —
-// sliced to that one verse and served exactly as a reading page serves
-// its text (decisions #27: the corpus never reaches the browser bundle;
-// a page receives its own words and the lexicon entries they can ask
-// about, nothing more). The demonstration is therefore the mechanism
-// itself: the same mode control, the same panel, the same data.
+// Keep the landing sample and its page-sized lexicon on the server boundary.
 import { loadText, narrowLexicon } from '$lib/corpus';
 import type { Lang } from '$lib/i18n';
 import { pickSpecimen } from '$lib/specimen';

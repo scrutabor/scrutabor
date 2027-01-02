@@ -2,11 +2,6 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, noWordInTheAddress, setHelp, test } from './fixtures';
 
 const errors = new WeakMap<Page, string[]>();
-// The landing specimen w017: Polish captions legem alone, English shares legem tuam as “Your law”.
-const specimen = {
-	pl: { form: 'legem', gloss: 'prawo', members: [] as string[] },
-	en: { form: 'legem tuam', gloss: 'Your law', members: ['legem', 'tuam'] }
-};
 const word = (page: Page, id: string) => page.locator(`[id="${id}"].word`);
 const sheet = (page: Page) => page.locator('aside.panel[role="dialog"]');
 
@@ -124,19 +119,15 @@ for (const lang of ['pl', 'en'] as const) {
 		await page.goto(`/${lang}`);
 		await page.locator('.specimen .help [data-level="0"]').click();
 		const inline = page.locator('aside.word-panel-inline');
-		const target = word(page, 'w017');
+		const target = word(page, 'w003');
 		await expect(inline).toHaveCount(1);
 		await expect(inline).not.toBeFocused();
 		await target.click();
-		await expect(inline.locator('.form')).toHaveText(specimen[lang].form);
-		await expect(inline.locator('.context-layer > .gloss')).toHaveText(specimen[lang].gloss);
-		await expect(inline.locator('.construction-card .construction-title')).toHaveCount(
-			specimen[lang].members.length
+		await expect(inline.locator('.form')).toHaveText('nos');
+		await expect(inline.locator('.context-layer > .gloss')).toHaveText(
+			lang === 'pl' ? 'nas' : 'us'
 		);
-		if (specimen[lang].members.length)
-			await expect(inline.locator('.construction-card .construction-title')).toHaveText(
-				specimen[lang].members
-			);
+		await expect(inline.locator('.construction-card')).toHaveCount(0);
 		await expect(inline).not.toHaveAttribute('role', 'dialog');
 		await expect(inline).not.toHaveAttribute('tabindex', '-1');
 		await expect(inline.locator('button.close')).toHaveCount(0);
@@ -146,3 +137,21 @@ for (const lang of ['pl', 'en'] as const) {
 		await expect(target).toBeFocused();
 	});
 }
+
+test('the psalm preserves its shared gloss and individual analyses after the landing changes', async ({
+	page
+}) => {
+	for (const lang of ['pl', 'en']) {
+		await page.goto('/app/' + lang + '/psalmi/118-he?w=w017');
+		const panel = page.locator('aside.panel');
+		await expect(panel.locator('.form')).toHaveText(lang === 'pl' ? 'legem' : 'legem tuam');
+		await expect(panel.locator('.context-layer > .gloss')).toHaveText(
+			lang === 'pl' ? 'prawo' : 'Your law'
+		);
+		await expect(panel.locator('.construction-card .construction-title')).toHaveText(
+			lang === 'pl' ? [] : ['legem', 'tuam']
+		);
+		await page.keyboard.press('Escape');
+		await expect(panel).toHaveCount(0);
+	}
+});

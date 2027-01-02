@@ -251,10 +251,9 @@ test('the mobile header keeps the small Portal and the menu links search and hom
 	await settled(page);
 	await expect(menu).toBeHidden();
 	const mark = page.locator('.book-nav svg.portal:visible');
-	await expect(mark).toHaveCount(1);
-	await expect(mark).toHaveAttribute('width', '24');
-	await expect(mark.locator('path').first()).toHaveAttribute('d', portal.strong);
-	await expect(mark.locator('path').last()).toHaveAttribute('d', portal.smallLetter);
+	await expect(mark).toHaveCount(0);
+	await expect(page.locator('.book-top .wordmark')).toHaveText('Doce Nos');
+	await expect(page.locator('.book-top .wordmark')).toBeVisible();
 	await page.setViewportSize({ width: 1024, height: 720 });
 	await expect(mark).toHaveCount(1);
 	await expect(mark).toHaveAttribute('width', '31');
@@ -356,7 +355,11 @@ test('the Mass index lists movements, reserving reading modes for the texts', as
 	await expect(proper).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);
 	expect(await proper.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(80);
-	await trail.getByRole('button', { name: 'Mass' }).click();
+	await expect(trail.getByRole('link', { name: 'Mass', exact: true })).toHaveAttribute(
+		'href',
+		/\/en\?section=ordinarium$/
+	);
+	await page.locator('.rail-items').getByRole('button', { name: 'Mass', exact: true }).click();
 	const menu = page.getByRole('dialog', { name: 'Mass', exact: true });
 	await expect(menu.locator('a').first()).toHaveAttribute('href', /\/ordo\?dies=2026-12-20/);
 	await expect(menu.getByRole('link', { name: 'Mass formularies' })).toHaveAttribute(

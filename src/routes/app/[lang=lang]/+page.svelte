@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { replaceState } from '$app/navigation';
 	import { catalogFor } from '$lib/catalog';
 	import { startCatalog } from '$lib/start-catalog';
 	import { radiogroupKeydown } from '$lib/radio-nav';
@@ -27,9 +28,17 @@
 	const onFilterKey = radiogroupKeydown({
 		options: () => shelves.map((s) => s.category),
 		current: () => active.category,
-		choose: (category) => (selected = category),
+		choose: selectShelf,
 		group: () => filters
 	});
+
+	function selectShelf(category: string) {
+		selected = category;
+		const url = pageUrl();
+		if (category === shelves[0]?.category) url.searchParams.delete('section');
+		else url.searchParams.set('section', category);
+		replaceState(url, {});
+	}
 
 	let book: ReturnType<typeof BookNav>;
 	let bookmarks = $state<string[]>([]);
@@ -58,7 +67,9 @@
 	onMount(() => {
 		mounted = true;
 		// The service worker can return this page at an uncached reading address.
-		const path = pageUrl().pathname.replace(/\/$/, '');
+		const url = pageUrl();
+		selected = url.searchParams.get('section') ?? '';
+		const path = url.pathname.replace(/\/$/, '');
 		offlineFallback = path !== `/app/${lang}` && path !== `/${lang}`;
 
 		// Static copies have no local clock. Recheck on resume as mobile browsers
@@ -209,7 +220,7 @@
 							role="radio"
 							aria-checked={section === active}
 							tabindex={section === active ? 0 : -1}
-							onclick={() => (selected = section.category)}
+							onclick={() => selectShelf(section.category)}
 						>
 							{label[0].toUpperCase() + label.slice(1)}
 						</button>
@@ -233,19 +244,6 @@
 					{/each}
 				</section>
 			{/each}
-		</div>
-
-		<div class="epigraph">
-			{#if active?.category === 'psalmi'}
-				<p class="motto" lang="la">
-					{lang === 'pl' ? '„' : '“'}Da mihi intellectum, et scrutabor legem tuam, et custodiam
-					illam in toto corde meo.”
-				</p>
-				<p class="motto-ref"><a href="/app/{lang}/psalmi/118-he?v=34">{msgs.psalmRef}</a></p>
-			{:else}
-				<p class="motto" lang="la">{lang === 'pl' ? '„' : '“'}Domine, doce nos orare.”</p>
-				<p class="motto-ref">{msgs.mottoRef}</p>
-			{/if}
 		</div>
 
 		<footer class="catalog-footer">
@@ -317,8 +315,7 @@
 	button:hover,
 	.formulary-catalog:hover,
 	.working a:hover,
-	.colophon a:hover,
-	.motto-ref a:hover {
+	.colophon a:hover {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
@@ -484,26 +481,6 @@
 	.entry:hover :global(svg) {
 		color: var(--rubric);
 	}
-	.epigraph {
-		border-block: 1px solid var(--border);
-		margin-top: 1.4rem;
-		text-align: center;
-		padding: 1.25rem 0;
-	}
-	.motto {
-		margin: 0 auto;
-		font-size: 1.1rem;
-		line-height: 1.32;
-		color: var(--ink-soft);
-		text-wrap: balance;
-	}
-	.motto-ref {
-		margin: 0.48rem 0 0;
-		color: var(--rubric);
-		font: 520 0.72rem/1.35 var(--ui);
-		text-transform: uppercase;
-		letter-spacing: 0.09em;
-	}
 	.card {
 		background: none;
 		border: 0;
@@ -575,10 +552,6 @@
 		}
 		.names small {
 			font-size: 0.78rem;
-		}
-		.epigraph {
-			margin-top: 0.75rem;
-			padding: 1rem 0;
 		}
 	}
 	@container start (max-width:23rem) {

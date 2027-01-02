@@ -131,7 +131,9 @@ test(
 		];
 		await expect(opening.locator('[lang=la]')).toHaveText(titles);
 		await opening.nth(1).click();
-		await page.locator('.book-top .save').click();
+		const save = page.locator('.book-top .save');
+		await save.click();
+		await expect(save).toHaveAttribute('aria-pressed', 'true');
 		await page.locator('.trail .home').click();
 		const marks = page.locator('section.bookmarks');
 		await expect(marks).toContainText('Bookmarks');
@@ -142,6 +144,36 @@ test(
 		await page.keyboard.press('Escape');
 		await expect(marks).toHaveCount(0);
 		await expect(opening.locator('[lang=la]')).toHaveText(titles);
+	}
+);
+
+bareTest(
+	'the bookmark waits for the prayer address on a cold load @online',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		let release!: () => void;
+		const scripts = new Promise<void>((resolve) => (release = resolve));
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			await scripts;
+			await route.continue();
+		});
+		const save = page.locator('.book-top .save');
+		try {
+			await page.goto('/app/pl/orationes/ave-maria', { waitUntil: 'domcontentloaded' });
+			await expect(save).toBeVisible();
+			await expect(page.locator('html')).not.toHaveAttribute('data-hydrated', 'true');
+			await expect(save).toBeDisabled();
+		} finally {
+			release();
+		}
+		await expect(save).toBeEnabled();
+		await save.click();
+		await expect(save).toHaveAttribute('aria-pressed', 'true');
+		await page.locator('.trail .home').click();
+		await expect(page.locator('section.bookmarks a')).toHaveAttribute(
+			'href',
+			'/app/pl/orationes/ave-maria'
+		);
 	}
 );
 
@@ -200,20 +232,36 @@ test('every page holds the same frame, and prose the same measure', async ({ pag
 	}
 });
 
-test('the catalogue gives the origin of Doce Nos and opens the cited psalm under Psalms', async ({
-	page
-}) => {
-	await page.goto('/app/pl');
-	await expect(page.locator('.motto')).toContainText('Domine, doce nos orare');
-	await expect(page.locator('.motto-ref')).toHaveText('Łk 11, 1');
-	await page.locator('.catalog').getByRole('radio', { name: 'Psalmy' }).click();
-	await expect(page.locator('.motto')).toContainText('scrutabor legem tuam');
-	const cite = page.locator('.motto-ref a');
-	await expect(cite).toHaveAttribute('href', /psalmi\/118-he(?:\.html)?\?v=34$/);
-	await cite.click();
-	await expect(page).toHaveURL(atRoute('/app/pl/psalmi/118-he', '?v=34'));
-	await expect(page.locator('h1')).toHaveText('Psalmus 118, HE');
-});
+test(
+	'section breadcrumbs open the matching shelf and leave the menu closed',
+	{ tag: '@commit' },
+	async ({ page }) => {
+		await page.setViewportSize({ width: 1200, height: 800 });
+		for (const [path, label, category, tab, entry] of [
+			['ordo', 'Msza', 'ordinarium', 'Msza', 'credo'],
+			['orationes/pater-noster', 'Modlitwy', 'orationes', 'Modlitwy', 'pater-noster'],
+			['litaniae/lauretanae', 'Modlitwy', 'litaniae', 'Litanie', 'lauretanae'],
+			['defunctorum/requiem-aeternam', 'Modlitwy', 'orationes', 'Modlitwy', 'requiem-aeternam'],
+			['psalmi/118-he', 'Psalmy', 'psalmi', 'Psalmy', '118-he']
+		]) {
+			await page.goto('/app/pl/' + path);
+			const link = page.locator('.trail .section a');
+			await expect(link).toHaveText(label);
+			await link.click();
+			await expect(page).toHaveURL(atRoute('/app/pl', '?section=' + category));
+			await expect(page.locator('dialog[open]')).toHaveCount(0);
+			await expect(
+				page.locator('.catalog').getByRole('radio', { name: tab, exact: true })
+			).toBeChecked();
+			await expect(page.locator('.catalog a[href$="/' + entry + '"]')).toBeVisible();
+			await expect(page.locator('.epigraph')).toHaveCount(0);
+		}
+		await page.locator('.catalog a[href$="/psalmi/118-he"]').click();
+		await expect(page.locator('h1')).toHaveText('Psalmus 118, HE');
+		await page.goto('/app/pl/psalmi/118-he?v=34');
+		await expect(page.locator('#v34.cited')).toContainText('scrutábor');
+	}
+);
 
 test('lemma page shows head, senses, derivatives and concordance', async ({ page }) => {
 	await page.goto('/app/pl/lemma?l=panis');
@@ -392,7 +440,7 @@ test('the prayer-book trail uses one stable local home', { tag: '@commit' }, asy
 	await page.goto('/app/pl/ordo/offertorium');
 	const ordo = page.locator('nav .trail');
 	await expect(ordo.locator('li')).toHaveCount(4);
-	await expect(ordo.locator('button')).toHaveText('Msza');
+	await expect(ordo.locator('.section a')).toHaveText('Msza');
 	await expect(ordo.locator('[aria-current=page]')).toHaveText('Offertórium');
 	await expect(ordo.locator('a').last()).toHaveText('Ordo Missæ');
 	await expect(ordo.locator('a').last()).toHaveAttribute('lang', 'la');
@@ -420,7 +468,7 @@ test(
 			await page.goto(url);
 			const home = await box('nav .trail a.home');
 			const separator = await box('nav .trail .sep');
-			const parent = await box('nav .trail li a:not(.home)');
+			const parent = await box('nav .trail li.parent a');
 			const current = await box('nav .trail [aria-current=page]');
 			expect(Math.abs(centre(current) - centre(home))).toBeLessThan(1);
 
@@ -669,7 +717,7 @@ test(
 			expect(typography.titleSize).toBe(prayerTitleSize);
 			expect(typography.noteAlign).toBe('start');
 		}
-		await expect(page.locator('.motto')).toContainText('Domine, doce nos orare');
+		await expect(page.locator('.epigraph, .motto')).toHaveCount(0);
 
 		await page.goto('/app/en');
 		await expect(page.locator('.footer-links')).toContainText(

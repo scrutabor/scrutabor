@@ -8,5 +8,5 @@
 
 {#if base === '/app'}<BookNav {lang} />
 {:else}
-	<nav><LangMenu {lang} {base} /><ReadingPreferences {lang} /></nav>
+	<nav><LangMenu {lang} {base} letters /><ReadingPreferences {lang} /></nav>
 {/if}

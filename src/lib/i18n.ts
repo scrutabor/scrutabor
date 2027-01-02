@@ -13,14 +13,12 @@ export interface Messages {
 	langName: string;
 	tagline: string;
 	mottoRef: string;
-	psalmRef: string;
 	/** The colophon's word for an edition of the app. */
 	edition: string;
 	/** Accessible name for the compact home control inside the prayer book. */
 	bookHome: string;
 	/** The three reading modes, as the words the control shows: bare
 	 * Latin, the word-by-word, the bilingual view. */
-	levels: [string, string, string];
 	levelsLabel: string;
 	reader: {
 		preferences: string;
@@ -316,10 +314,8 @@ const MESSAGES: Record<Lang, Messages> = {
 		langName: 'Polski',
 		tagline: 'Modlitwa po łacinie ze zrozumieniem',
 		mottoRef: 'Łk 11, 1',
-		psalmRef: 'ps\u00a0118,\u00a034',
 		edition: 'wydanie',
 		bookHome: 'strona główna modlitewnika',
-		levels: ['łaciński', 'interlinearny', 'dwujęzyczny'],
 		levelsLabel: 'tryb',
 		reader: {
 			preferences: 'Ustawienia czytania',
@@ -645,10 +641,8 @@ const MESSAGES: Record<Lang, Messages> = {
 		langName: 'English',
 		tagline: 'Prayer in Latin with understanding',
 		mottoRef: 'Lk 11:1',
-		psalmRef: 'ps\u00a0118\u00a0(119),\u00a034',
 		edition: 'edition',
 		bookHome: 'prayer book home',
-		levels: ['Latin', 'interlinear', 'bilingual'],
 		levelsLabel: 'mode',
 		reader: {
 			preferences: 'Reading preferences',

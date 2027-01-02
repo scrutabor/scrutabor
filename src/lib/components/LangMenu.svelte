@@ -9,7 +9,11 @@
 	// `base` is what stands before the language segment: the book lives
 	// under /app, the landing pages at the origin root — the menu serves
 	// both surfaces and only the prefix differs.
-	let { lang, base = '/app' }: { lang: Lang; base?: string } = $props();
+	let {
+		lang,
+		base = '/app',
+		letters = base === '/app'
+	}: { lang: Lang; base?: string; letters?: boolean } = $props();
 
 	// The same page in the other language. The path within a language comes
 	// from the layout (see $lib/where) rather than from location.pathname,
@@ -23,7 +27,7 @@
 
 <Menu label={M[lang].langMenuAria}>
 	{#snippet trigger()}
-		{#if base === '/app'}{lang.toUpperCase()}{:else}<Flag {lang} />{/if}
+		{#if letters}{lang.toUpperCase()}{:else}<Flag {lang} />{/if}
 	{/snippet}
 	{#snippet children(close)}
 		{#each LANGS.filter((candidate) => where.languages.includes(candidate)) as l (l)}

@@ -35,6 +35,9 @@
 	const copy = $derived(M[lang].reader);
 	const group = $derived(category ?? where.path.split('/')[1]);
 	const active = $derived(sectionFor(group));
+	const shelf = $derived(
+		active === 'mass' ? 'ordinarium' : group === 'defunctorum' ? 'orationes' : group
+	);
 	const label = $derived(current ?? title);
 	let section = $state<Section | null>(null);
 	let opener: HTMLButtonElement;
@@ -95,19 +98,13 @@
 		<ol class="trail" class:start={!!startOrdo} aria-label={copy.trail}>
 			<li>
 				<a class="home" href="/app/{lang}" aria-label={M[lang].bookHome}>
-					{#if startOrdo}<span class="mobile-brand"><Brand size={24} /></span>{/if}
 					<span class="wordmark">Doce Nos</span>
 				</a>
 			</li>
 			{#if active}
-				{@const key = active}
-				<li class="section requires-script">
-					<span class="sep" aria-hidden="true"></span><button
-						type="button"
-						aria-haspopup="dialog"
-						aria-expanded={section === active}
-						onclick={(event) => openSection(key, event.currentTarget)}>{copy[active]}</button
-					>
+				<li class="section">
+					<span class="sep" aria-hidden="true"></span>
+					<a href="/app/{lang}?section={shelf}">{copy[active]}</a>
 				</li>
 			{/if}
 			{#if parent && parentLabel}
@@ -133,6 +130,7 @@
 				<button
 					type="button"
 					class="icon-action save requires-script"
+					disabled={!where.path}
 					aria-pressed={marked}
 					aria-label={marked ? copy.remove : copy.save}
 					onclick={() => toggle(where.path)}
@@ -331,8 +329,11 @@
 		word-spacing: 0.055em;
 		padding-bottom: 0.1em;
 	}
+	.save:disabled {
+		cursor: wait;
+		opacity: 0.5;
+	}
 	.trail a:hover,
-	.trail button:hover,
 	.mobile-menu:hover,
 	.save[aria-pressed='true'] {
 		color: var(--accent);
@@ -348,8 +349,7 @@
 	.nav-right .sep {
 		margin-inline: 10px;
 	}
-	.mobile-menu,
-	.mobile-brand {
+	.mobile-menu {
 		display: none;
 	}
 	@media (max-width: 649px) {
@@ -368,10 +368,6 @@
 		}
 		.trail.start .home {
 			margin-left: 6px;
-			gap: 8px;
-		}
-		.mobile-brand {
-			display: flex;
 		}
 		.wordmark {
 			font-size: min(1.24rem, 5.65vw, 22px);
