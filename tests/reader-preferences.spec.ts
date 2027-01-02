@@ -229,9 +229,26 @@ test(
 	}
 );
 
-test('the mobile header keeps the small Portal and the menu links search and home', async ({
-	page
-}) => {
+test('the mobile wordmark aligns its capitals with the menu icon', async ({ page }) => {
+	await page.setViewportSize({ width: 430, height: 900 });
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
+	await page.goto('/app/pl');
+	await settled(page);
+	const offset = await page.locator('.book-top .wordmark').evaluate(async (mark) => {
+		await document.fonts.ready;
+		// Measure the capitals from the text baseline, independent of the line box.
+		const cap = document.createElement('span');
+		cap.style.cssText = 'display:inline-block;width:0;height:1cap;vertical-align:baseline';
+		mark.append(cap);
+		const letters = cap.getBoundingClientRect();
+		cap.remove();
+		const menu = document.querySelector('.mobile-menu svg')!.getBoundingClientRect();
+		return Math.abs(letters.top + letters.height / 2 - (menu.top + menu.height / 2));
+	});
+	expect(offset).toBeLessThan(1);
+});
+
+test('the mobile header shows the name and the menu links search and home', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 720 });
 	await page.goto('/app/pl/orationes/ave-maria');
 	await page.locator('.mobile-menu').click();

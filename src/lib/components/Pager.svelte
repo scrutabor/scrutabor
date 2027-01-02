@@ -44,7 +44,7 @@
 	.pager {
 		display: flex;
 		justify-content: space-between;
-		align-items: baseline;
+		align-items: center;
 		gap: 1rem;
 		margin-top: 3rem;
 		padding-top: 1.1rem;
@@ -77,11 +77,12 @@
 		margin-left: auto;
 	}
 
-	/* EB Garamond centers its guillemets on the x-height, which reads
-	   low beside capital-initial titles — raise them optically. */
-	.chev {
-		position: relative;
-		top: -0.05em;
+	/* Only the stacked layout needs extra space below the arrows. */
+	@media screen and (max-width: 420px) {
+		.chev {
+			position: relative;
+			top: -0.05em;
+		}
 	}
 
 	@media print {

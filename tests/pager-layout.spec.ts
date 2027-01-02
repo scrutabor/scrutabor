@@ -1,5 +1,22 @@
 import { expect, setTheme, test } from './fixtures';
 
+test('@reader both directions share an axis beside the prayer titles', async ({ page }) => {
+	await page.setViewportSize({ width: 820, height: 1180 });
+	await page.goto('/app/pl/orationes/ave-maria');
+	const links = page.locator('nav.pager a');
+	await expect(links).toHaveCount(2);
+	await page.evaluate(() => document.fonts.ready);
+	const centres = await links.evaluateAll((anchors) =>
+		anchors.flatMap((link) =>
+			['svg', 'span[lang]'].map((selector) => {
+				const box = link.querySelector(selector)!.getBoundingClientRect();
+				return box.top + box.height / 2;
+			})
+		)
+	);
+	expect(Math.max(...centres) - Math.min(...centres)).toBeLessThan(1);
+});
+
 for (const lang of ['pl', 'en'] as const) {
 	for (const size of ['normal', 'largest']) {
 		for (const theme of ['light', 'dark'] as const) {

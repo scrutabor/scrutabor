@@ -372,7 +372,7 @@
 	}
 
 	.calendar-icon.dated {
-		transform: translateY(-0.08rem);
+		transform: translateY(0.04rem);
 	}
 
 	.day-open:disabled {

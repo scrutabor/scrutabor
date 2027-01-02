@@ -298,6 +298,11 @@
 		padding: 0.2rem 0.5rem;
 	}
 
+	/* The small-cap title sits lower than the word and pronunciation heading. */
+	.title + .close {
+		transform: translateY(0.11em);
+	}
+
 	.close:hover {
 		color: var(--ink);
 	}

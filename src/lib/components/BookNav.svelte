@@ -327,7 +327,8 @@
 		font-variant-caps: small-caps;
 		letter-spacing: 0.065em;
 		word-spacing: 0.055em;
-		padding-bottom: 0.1em;
+		/* Centre the full-height D and N beside the menu and breadcrumbs. */
+		text-box: trim-both cap alphabetic;
 	}
 	.save:disabled {
 		cursor: wait;

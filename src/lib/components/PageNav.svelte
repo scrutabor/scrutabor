@@ -86,6 +86,8 @@
 		text-decoration: none;
 		color: var(--ink-soft);
 		font-size: 0.85rem;
+		/* This label uses only small capitals alongside the language and settings icons. */
+		transform: translateY(-0.12em);
 	}
 
 	.trail a:hover {

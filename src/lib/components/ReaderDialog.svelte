@@ -111,6 +111,9 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 	}
+	dialog:not(.navigation) h2 {
+		transform: translateY(-0.075em);
+	}
 	footer {
 		border-top: 1px solid var(--border);
 		padding: 0.75em var(--inset);

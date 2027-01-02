@@ -544,7 +544,7 @@
 		.names {
 			flex: 1;
 			flex-direction: row;
-			align-items: baseline;
+			align-items: center;
 			justify-content: space-between;
 			flex-wrap: wrap;
 			gap: 0.12rem 0.5rem;
