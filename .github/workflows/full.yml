@@ -1,54 +1,236 @@
 name: full
 
 on:
+  workflow_call:
+    inputs:
+      automatic:
+        type: boolean
+        default: false
   workflow_dispatch:
   schedule:
     - cron: '17 1 * * *'
   push:
-    branches: [main, '*-gate']
     tags: ['v*']
-    paths: &sensitive
-      - '.github/**'
-      - 'package*.json'
-      - '.nvmrc'
-      - '*config.*'
-      - 'playwright.config.ts'
-      - 'scripts/**'
-      - 'offline/**'
-      - 'src/service-worker*'
-      - 'src/lib/loaders*'
-      - 'tests/fixtures.ts'
-      - 'tests/interlinear-geometry.ts'
-      - 'tests/shared-gloss.ts'
-  pull_request:
-    paths: *sensitive
 
 permissions:
-  actions: read
-  contents: write
+  contents: read
 
 jobs:
   plan:
-    permissions:
-      actions: read
-      contents: read
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.plan.outputs.run }}
     steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'schedule'
       - id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           run=true
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/full.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.total_count')
-            if [ "$prior" -gt 0 ]; then run=false; fi
+            ref="refs/ci-green/$GITHUB_SHA"
+            prior=$(git ls-remote --refs origin "$ref")
+            if [ "$prior" = "$(printf '%s\t%s' "$GITHUB_SHA" "$ref")" ]; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
-  complete:
+
+  quality:
+    needs: build-artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r scripts/font-requirements.txt
+      - name: install PDF text extraction
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils
+          pdftotext -v
+      - run: npm ci
+      # Unit tests include byte-budget and chunk-boundary assertions over the
+      # published artifact. Consume the one canonical build rather than
+      # rebuilding it in this job or depending on a warm working directory.
+      - uses: actions/download-artifact@v8
+        with:
+          name: e2e-build
+      - run: tar -xzf e2e-build.tgz
+      - run: npm run lint
+      # A copy of something is how the reading surfaces drift apart: one
+      # copy gets fixed and the others quietly do not. The threshold is
+      # zero, so a new one has to be named rather than merged.
+      - run: npm run lint:clones
+      - run: npm run check
+      - run: npm run test:font-subsets
+      - run: npm run test:unit
+
+  build-artifacts:
     needs: plan
     if: needs.plan.outputs.run == 'true'
-    uses: ./.github/workflows/ci.yml
-    with:
-      full: true
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.inventory.outputs.matrix }}
+      base: ${{ steps.inventory.outputs.base }}
+      full: ${{ steps.inventory.outputs.full }}
+      reason: ${{ steps.inventory.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Hosted and folder editions come from one checkout and are built once.
+      # A tarball avoids making the artifact service enumerate thousands of
+      # prerendered pages and compresses their repeated markup efficiently.
+      - run: npm run build:offline
+      - id: inventory
+        name: plan browser coverage
+        env:
+          AUTOMATIC: ${{ inputs.automatic }}
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base=--full
+          if [ "$AUTOMATIC" = true ] && [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base=$BEFORE
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          node scripts/reader-checks.mjs plan "$base"
+      # SvelteKit's preview server reads its generated server manifest even
+      # for an adapter-static build; carry that small control plane beside
+      # the two public artifacts so a clean shard can serve `build/`.
+      - run: tar -czf e2e-build.tgz .svelte-kit/output build build-offline playwright-report/plan.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-build
+          path: e2e-build.tgz
+          compression-level: 0
+          retention-days: 1
+
+  e2e:
+    name: e2e (${{ matrix.name }})
+    needs: build-artifacts
+    runs-on: ubuntu-latest
+    # Keep browser binaries and their OS libraries together. The package pin
+    # below must match this image; changing it requires the full browser gate.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --init --ipc=host
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.build-artifacts.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: align browser home ownership
+        # GitHub mounts a host-owned home into the root-run test container.
+        # Firefox requires that directory to belong to its current user.
+        run: |
+          test "$(id -u)" -eq 0
+          test "$HOME" = /github/home
+          test -d /github/home
+          test ! -L /github/home
+          chown --no-dereference 0:0 -- /github/home
+          test -d /github/home
+          test ! -L /github/home
+          test "$(stat -c '%u' /github/home)" -eq "$(id -u)"
+      - name: verify browser image version and record inputs
+        run: |
+          node -e "const actual = require('@playwright/test/package.json').version; if (actual !== '1.63.0') throw new Error('Playwright image/package mismatch: ' + actual)"
+          node --version
+          npm --version
+          npx playwright --version
+          sha256sum package-lock.json
+          printf 'revision=%s project=%s group=%s\n' "$GITHUB_SHA" '${{ matrix.project }}' '${{ matrix.name }}'
+          printf 'uid=%s home=%s browser_path=%s\n' "$(id -u)" "$HOME" "$PLAYWRIGHT_BROWSERS_PATH"
+          fc-list | LC_ALL=C sort | sha256sum
+          fc-match serif
+      - uses: actions/download-artifact@v8
+        with:
+          name: e2e-build
+      - run: tar -xzf e2e-build.tgz
+      - name: install PDF text extraction
+        if: ${{ !startsWith(matrix.project, 'reader-') }}
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends poppler-utils
+          pdftotext -v
+      - run: node scripts/reader-checks.mjs run "${{ matrix.name }}"
+      - name: publish browser timings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-timings-${{ matrix.name }}
+          path: playwright-report/timings.json
+          if-no-files-found: error
+          retention-days: 3
+      # A failed shard keeps its own evidence (error contexts, traces and any
+      # report) under its matrix name, so the page state is not lost with it.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results-${{ matrix.name }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  verify:
+    name: verify ${{ needs.build-artifacts.outputs.reason }} coverage
+    needs: [build-artifacts, e2e]
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.audit.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: e2e-build
+      - run: tar -xzf e2e-build.tgz
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-timings-*
+          path: reports
+      - id: audit
+        env:
+          BASE: ${{ needs.build-artifacts.outputs.base }}
+        run: node scripts/reader-checks.mjs audit "$BASE" reports
+
+  green:
+    needs: [quality, build-artifacts, e2e, verify]
+    if: github.event_name != 'pull_request' && github.ref_type == 'branch' && (github.ref == 'refs/heads/main' || endsWith(github.ref, '-gate'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: record verified coverage for this revision
+        env:
+          PLANNED: ${{ needs.build-artifacts.outputs.full }}
+          COMPLETE: ${{ needs.verify.outputs.full }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$COMPLETE" = "$PLANNED"
+          case "$COMPLETE" in
+            true) git push --atomic origin "HEAD:refs/ci-stage/$GITHUB_SHA" "HEAD:refs/ci-green/$GITHUB_SHA" ;;
+            false) git push origin "HEAD:refs/ci-stage/$GITHUB_SHA" ;;
+            *) exit 1 ;;
+          esac

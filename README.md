@@ -129,38 +129,46 @@ offline archives containing only selected languages.
 
 ## Browser checks
 
-The commit workflow builds both editions once. It runs the unit and quality checks alongside
-seven browser groups. The independent full workflow runs all six Playwright projects for
-release tags, manual runs, changes to shared infrastructure and unverified revisions nightly.
-Only a complete run can qualify a production build. Staging also accepts a successful commit
-run for the identical revision.
+Branch pushes and pull requests run one workflow. It builds both editions once, runs
+quality and unit checks alongside the browser jobs, then checks their combined results.
+The planner selects the usual commit cases first. Shared infrastructure, unclassified
+changes, a missing base or a selection costing at least 75% of the complete suite use
+the full matrix. Manual full runs, version tags and nightly checks of unverified main
+revisions also run all six Playwright projects.
 
-From a clean install, these commands exercise the commit browser groups locally. Set
-`BASE` to the previous branch tip, or use `HEAD` while editing. Run the three engines in order.
+From a clean install, set `BASE` to the previous branch tip, or use `HEAD` while editing.
 
 ```sh
 npm run build:offline
 node scripts/reader-checks.mjs plan "${BASE:-HEAD}"
+```
+
+For `Scope: commit`, run the three engines in order.
+
+```sh
 node scripts/reader-checks.mjs run chromium
 node scripts/reader-checks.mjs run webkit
 node scripts/reader-checks.mjs run firefox
 ```
 
-Use `npm run test:e2e` for the whole suite. Keep the static and downloaded editions
-independent. In data-driven specs, mark representative cases with Playwright metadata
-`{ tag: '@commit' }`. Whole spec groups and additional coverage by changed area are in
-`scripts/reader-checks.mjs`. Unmarked cases remain in full runs. Every browser job checks
-its actual results against the planned projects, IDs, positions and titles.
+For any other scope, run `SCRUTABOR_E2E_PREBUILT=1 CI=1 npm run test:e2e` on the same
+build. Use `node scripts/reader-checks.mjs plan --full` to inspect the full matrix.
 
-The full workflow schedules 18 browser jobs from one unfiltered Playwright collection.
-It assigns eight jobs to the downloaded edition, four to the hosted edition, two each
-to Firefox and WebKit, and one each to the static host and typography sweep.
-The planner balances files by expected duration and splits only the independent
-case families listed in `scripts/reader-checks.mjs`. Each job checks its filtered
-collection against the plan before testing and requires exactly one pass per case.
+Keep the static and downloaded editions independent. Mark representative cases within
+generated families with Playwright metadata `{ tag: '@commit' }`. Whole spec groups
+and additional coverage by changed area are in `scripts/reader-checks.mjs`.
 
-Use `node scripts/reader-checks.mjs plan --full` to inspect the matrix. To refresh
-`scripts/reader-timings.json`, group a successful full run's Playwright results by
-project and spec name without the `.spec.ts` suffix. Store the mean case duration
-in milliseconds rounded to a positive integer for each multi-job project. New
-files default to four seconds per case. These estimates never determine coverage.
+Both plans balance files by expected duration and split only explicitly independent
+case families. Commit jobs target 400 seconds of combined worker time per group, with
+two workers per job. The full matrix fixes the upper bounds at eight offline groups,
+four hosted, two Firefox, two WebKit, one static host and one full-only typography sweep.
+To refresh `scripts/reader-timings.json`, group a successful full run's Playwright
+results by project and spec name without the `.spec.ts` suffix. Store the mean case
+duration in milliseconds rounded to a positive integer. An unknown case costs six
+seconds until the next refresh. Estimates can expand coverage and never remove cases.
+
+Every job checks its filtered collection and execution order. The final audit checks
+the native reports against fresh discovery on the same revision, including the commit
+selection within a full run. Each ID must pass exactly once. Successful branch checks
+record `refs/ci-stage/<SHA>`. Only complete checks also record `refs/ci-green/<SHA>`,
+required for production.
