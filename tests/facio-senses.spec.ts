@@ -23,7 +23,7 @@ for (const language of ['pl', 'en'] as const) {
 	const passive = language === 'pl' ? 'być czynionym' : 'to be done, be made';
 
 	test(`${language} facio and fio retain distinct dictionary entries`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		for (const [lemma, head, sense] of [
 			['facio', 'fácio, fácere, feci, factum', qualified],
 			['fio', 'fio, fíeri, factus sum', passive]
@@ -47,7 +47,7 @@ for (const language of ['pl', 'en'] as const) {
 
 	for (const [path, word, lemma] of contexts) {
 		test(`${language} ${path} ${word} keeps its source lemma accessible`, async ({ page }) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/${path}?w=${word}`);
 			const dialog = page.getByRole('dialog');
 			const head = dialog.locator('.head').filter({

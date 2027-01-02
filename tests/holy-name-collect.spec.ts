@@ -55,7 +55,7 @@ for (const [language, anchor, first, lemmata, caption] of constructions) {
 		return { id: `${text}.${cardId}`, cardId, href: `/app/${language}/lemma?l=${lemma}` };
 	});
 	test(`${language} Holy Name ${anchor} keeps its complete construction`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}/formularium/${day}`);
 		await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');
 		await setHelp(page, 1);

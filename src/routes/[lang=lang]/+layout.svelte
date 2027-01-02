@@ -25,7 +25,7 @@
 	<link rel="alternate" hreflang="en" href="{ORIGIN}/en{rest}" />
 	<link rel="alternate" hreflang="pl" href="{ORIGIN}/pl{rest}" />
 	<link rel="alternate" hreflang="x-default" href="{ORIGIN}/en{rest}" />
-	<meta property="og:site_name" content="Scrutabor" />
+	<meta property="og:site_name" content="Doce Nos" />
 	<meta property="og:type" content="website" />
 	<meta property="og:locale" content={lang === 'pl' ? 'pl_PL' : 'en_US'} />
 	<meta property="og:image" content="{ORIGIN}/social-{lang}.png" />
@@ -34,8 +34,8 @@
 	<meta
 		property="og:image:alt"
 		content={lang === 'pl'
-			? 'Scrutabor — modlitwa po łacinie ze zrozumieniem'
-			: 'Scrutabor — prayer in Latin with understanding'}
+			? 'Doce Nos — modlitwa po łacinie ze zrozumieniem'
+			: 'Doce Nos — prayer in Latin with understanding'}
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<!-- jscpd:ignore-end -->

@@ -59,7 +59,7 @@ for (const { language, text, first, lemmata, gloss } of constructions) {
 			test(`${language} ${text} remains readable at ${width} in ${theme} @reader`, async ({
 				page
 			}) => {
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				await page.setViewportSize({ width, height: 900 });
 				await page.goto(`/app/${language}/formularium/${day}`);
 				await setHelp(page, 1);

@@ -36,7 +36,7 @@ for (const theme of ['light', 'dark'] as const) {
 		page
 	}) => {
 		await page.emulateMedia({ colorScheme: theme });
-		await page.addInitScript(() => localStorage.setItem('scrutabor-help', '1'));
+		await page.addInitScript(() => localStorage.setItem('docenos-help', '1'));
 		for (const url of [
 			'/app/pl/orationes/te-deum?w=w003',
 			'/app/en/ordinarium/praefatio-communis?w=w053'
@@ -103,7 +103,7 @@ for (const theme of ['light', 'dark'] as const) {
 	test(`calendar availability uses weight and colour with AA contrast — ${theme}`, async ({
 		page
 	}) => {
-		await page.addInitScript((t) => localStorage.setItem('scrutabor-theme', t), theme);
+		await page.addInitScript((t) => localStorage.setItem('docenos-theme', t), theme);
 		await page.goto('/app/pl/ordo?dies=2026-09-16');
 		await page.locator('.picker.day .day-open').click();
 		const dialog = page.getByRole('dialog', { name: 'Wybór dnia' });

@@ -20,9 +20,9 @@ test.beforeEach(async ({ page }) => {
 	await page.setViewportSize({ width: 1512, height: 1000 });
 	await page.addInitScript(() => {
 		if (location.href === 'about:blank') return;
-		localStorage.setItem('scrutabor-role', 'sacerdos');
-		localStorage.setItem('scrutabor-mass-form', 'lecta');
-		localStorage.setItem('scrutabor-help', '0');
+		localStorage.setItem('docenos-role', 'sacerdos');
+		localStorage.setItem('docenos-mass-form', 'lecta');
+		localStorage.setItem('docenos-help', '0');
 	});
 });
 

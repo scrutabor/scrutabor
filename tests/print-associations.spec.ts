@@ -24,10 +24,10 @@ test('internal voice stays with its complete short utterance on paper @reader', 
 	browserName
 }, testInfo) => {
 	await page.addInitScript(() => {
-		localStorage.setItem('scrutabor-help', '2');
-		localStorage.setItem('scrutabor-reading', 'normal');
-		localStorage.setItem('scrutabor-role', 'sacerdos');
-		localStorage.setItem('scrutabor-mass-form', 'cantu');
+		localStorage.setItem('docenos-help', '2');
+		localStorage.setItem('docenos-reading', 'normal');
+		localStorage.setItem('docenos-role', 'sacerdos');
+		localStorage.setItem('docenos-mass-form', 'cantu');
 	});
 	await page.goto('/app/en/ordo/offertorium?dies=2026-04-12');
 	await dayReady(page, 'en');
@@ -74,10 +74,10 @@ for (const lang of ['pl', 'en'] as const) {
 					async ({ page, browserName }, testInfo) => {
 						await page.addInitScript(
 							({ help, size }) => {
-								localStorage.setItem('scrutabor-help', String(help));
-								localStorage.setItem('scrutabor-reading', size);
-								localStorage.setItem('scrutabor-role', 'sacerdos');
-								localStorage.setItem('scrutabor-mass-form', 'cantu');
+								localStorage.setItem('docenos-help', String(help));
+								localStorage.setItem('docenos-reading', size);
+								localStorage.setItem('docenos-role', 'sacerdos');
+								localStorage.setItem('docenos-mass-form', 'cantu');
 							},
 							{ help, size }
 						);

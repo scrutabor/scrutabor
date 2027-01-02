@@ -19,8 +19,8 @@ const run = (part: string) => ({
 
 async function as(page: Page, form: 'lecta' | 'cantu') {
 	await page.addInitScript((form) => {
-		localStorage.setItem('scrutabor-role', 'sacerdos');
-		localStorage.setItem('scrutabor-mass-form', form);
+		localStorage.setItem('docenos-role', 'sacerdos');
+		localStorage.setItem('docenos-mass-form', form);
 	}, form);
 }
 
@@ -137,7 +137,7 @@ for (const language of ['pl', 'en'] as const) {
 						const physical = new URL(page.url());
 						const logical =
 							physical.protocol === 'file:'
-								? new URL(physical.hash.slice(1), 'https://scrutabor.invalid')
+								? new URL(physical.hash.slice(1), 'https://docenos.invalid')
 								: physical;
 						return logical.searchParams.get('w');
 					})
@@ -152,7 +152,7 @@ for (const language of ['pl', 'en'] as const) {
 				await page.evaluate(
 					(movement) =>
 						localStorage.setItem(
-							`scrutabor-pos:ordo/${movement}`,
+							`docenos-pos:ordo/${movement}`,
 							JSON.stringify({ y: 99999, t: Date.now() })
 						),
 					movement

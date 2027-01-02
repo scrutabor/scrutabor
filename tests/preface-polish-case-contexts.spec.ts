@@ -20,7 +20,7 @@ for (const [subject, { segment, words, prose }] of Object.entries(subjects)) {
 	test(`Polish ${subject} keeps contextual readings and their complete word help`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/pl/ordinarium/praefatio-${subject}`);
 		await setHelp(page, 1);
 		for (const [width, theme] of [

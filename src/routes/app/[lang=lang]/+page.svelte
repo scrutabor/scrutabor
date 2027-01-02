@@ -114,7 +114,7 @@
 
 <svelte:head>
 	<title
-		>Scrutabor — {msgs.tagline[0].toLowerCase() + msgs.tagline.slice(1).replace(/\.$/, '')}</title
+		>Doce Nos — {msgs.tagline[0].toLowerCase() + msgs.tagline.slice(1).replace(/\.$/, '')}</title
 	>
 	<meta name="description" content={msgs.catalogDescription} />
 </svelte:head>
@@ -147,7 +147,7 @@
 					/>
 				</button>
 			{/if}
-			<h1>{mass?.title[lang] ?? 'Scrutabor'}</h1>
+			<h1>{mass?.title[lang] ?? 'Doce Nos'}</h1>
 			{#if mass?.partial}<p class="availability">{msgs.dayPicker.partial}</p>
 			{:else if today && !choice}<p class="availability">{msgs.dayPicker.dateOnly}</p>{/if}
 			<div class="actions">
@@ -236,11 +236,16 @@
 		</div>
 
 		<div class="epigraph">
-			<p class="motto" lang="la">
-				{lang === 'pl' ? '„' : '“'}Da mihi intellectum, et scrutabor legem tuam, et custodiam illam
-				in toto corde meo.”
-			</p>
-			<p class="motto-ref"><a href="/app/{lang}/psalmi/118-he?v=34">{msgs.mottoRef}</a></p>
+			{#if active?.category === 'psalmi'}
+				<p class="motto" lang="la">
+					{lang === 'pl' ? '„' : '“'}Da mihi intellectum, et scrutabor legem tuam, et custodiam
+					illam in toto corde meo.”
+				</p>
+				<p class="motto-ref"><a href="/app/{lang}/psalmi/118-he?v=34">{msgs.psalmRef}</a></p>
+			{:else}
+				<p class="motto" lang="la">{lang === 'pl' ? '„' : '“'}Domine, doce nos orare.”</p>
+				<p class="motto-ref">{msgs.mottoRef}</p>
+			{/if}
 		</div>
 
 		<footer class="catalog-footer">
@@ -264,7 +269,7 @@
 				<a href="/app/{lang}/editio">{footerCopy.edition} · {footerCopy.status}</a>
 			</p>
 			<p class="colophon">
-				Scrutabor · {msgs.edition}&nbsp;v{data.version} · <a href="/{lang}">scrutabor.org</a>
+				Doce Nos · {msgs.edition}&nbsp;v{data.version} · <a href="/{lang}">docenos.org</a>
 			</p>
 		</footer>
 	</main>

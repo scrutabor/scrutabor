@@ -29,7 +29,7 @@ import { revalidateResourceRequest } from '$lib/service-worker-request';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
-const PREFIX = 'scrutabor-';
+const PREFIX = 'docenos-';
 const CACHE = `${PREFIX}${version}`;
 
 // The lists are derived in $lib/service-worker-edition, which knows what the
@@ -63,7 +63,7 @@ const {
 // must survive versions and sessions, so it lives in IndexedDB. Every read
 // and write is wrapped: a browser in a locked-down mode answers "not
 // requested", which only means the book refills lazily instead of eagerly.
-const DB_NAME = 'scrutabor-sw';
+const DB_NAME = 'docenos-sw';
 const STORE = 'state';
 
 function database(): Promise<IDBDatabase> {

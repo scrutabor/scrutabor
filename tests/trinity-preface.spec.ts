@@ -53,7 +53,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`Trinity ${language} Quam distinguishes its secure parse from its possible antecedents @reader`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}/ordinarium/praefatio-sanctissimae-trinitatis?w=w085`);
 		const panel = page.getByRole('dialog');
 		for (const [width, theme] of [
@@ -103,7 +103,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`Trinity ${language} ${anchor} keeps its complete caption and every word card @reader`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/ordinarium/praefatio-sanctissimae-trinitatis`);
 			await setHelp(page, 1);
 			await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');
@@ -219,7 +219,7 @@ test('Trinity English retains help for the list-introducing Latin conjunction', 
 test('shared selection wash rejects measured prior-row overlap without moving layout @reader', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.setViewportSize({ width: 320, height: 900 });
 	await page.goto('/app/en/ordinarium/praefatio-sanctissimae-trinitatis');
 	await setHelp(page, 1);

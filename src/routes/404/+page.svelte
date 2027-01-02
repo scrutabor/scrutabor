@@ -7,7 +7,7 @@
      the SPA fallback that answered 200 for anything). The server cannot
      know the reader's language, so the page speaks both, English first. -->
 <svelte:head>
-	<title>404 — Scrutabor</title>
+	<title>404 — Doce Nos</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

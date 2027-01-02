@@ -30,5 +30,5 @@ export function adoptLanguage(lang: string, path: string, languages: Lang[] = LA
 	where.path = path;
 	where.languages = languages;
 	document.documentElement.lang = lang;
-	writeStored('scrutabor-lang', lang);
+	writeStored('docenos-lang', lang);
 }

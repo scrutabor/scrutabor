@@ -1,5 +1,5 @@
 // The landing's specimen is real: verse 34 of Psalm 118 — the He stanza,
-// psalmi.118-he, the verse the motto quotes and the app is named from —
+// psalmi.118-he —
 // sliced to that one verse and served exactly as a reading page serves
 // its text (decisions #27: the corpus never reaches the browser bundle;
 // a page receives its own words and the lexicon entries they can ask
@@ -14,10 +14,12 @@ import type { PageServerLoad } from './$types';
 
 // Published books link directly to their versioned archive. A preview can
 // precede that archive, so it offers the latest published release by name.
-const RELEASES = 'https://github.com/scrutabor/scrutabor/releases';
+const RELEASES = 'https://github.com/docenos/docenos/releases';
 const version = isPreview(process.env.CF_PAGES_BRANCH) ? null : pkg.version;
+// Previously published release assets retain their original file names.
+const archive = version === '0.11.0' ? 'Scrutabor' : 'DoceNos';
 const zip = version
-	? `${RELEASES}/download/v${version}/Scrutabor-v${version}.zip`
+	? `${RELEASES}/download/v${version}/${archive}-v${version}.zip`
 	: `${RELEASES}/latest`;
 
 export const load: PageServerLoad = async ({ params }) => {

@@ -127,7 +127,7 @@ async function translate(
 	testInfo: import('@playwright/test').TestInfo
 ) {
 	if (testInfo.project.name !== 'offline') return;
-	const storageBridge = 'scrutabor-e2e-storage:';
+	const storageBridge = 'docenos-e2e-storage:';
 	// file:// storage is not specified consistently across browsers. Preserve
 	// the exact storage snapshot through the deliberate about:blank document,
 	// then restore it before app.html reads the reader's settings. window.name

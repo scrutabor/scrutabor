@@ -13,7 +13,7 @@ for (const lang of ['pl', 'en'] as const) {
 	test(`${lang} delayed announcement deep link selects its own word and returns focus @online`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 		let release!: () => void;
 		let requested!: () => void;
 		const held = new Promise<void>((resolve) => {
@@ -59,7 +59,7 @@ for (const lang of ['pl', 'en'] as const) {
 		test(`${lang} ${fault}: an unavailable proper exposes neither announcement nor stale reading @online`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+			await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 			const pattern = `**/artifacts/proprium/${lang}/pack-${pack}.json*`;
 			let broken = true;
 			await page.route(pattern, async (route) => {

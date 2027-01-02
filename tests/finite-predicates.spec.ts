@@ -151,7 +151,7 @@ for (const [language, text, members, anchor, gloss, bases, titles] of cases) {
 	test(`${language} finite predicate ${text} ${id(anchor)}`, async ({ page }) => {
 		const day = text.replace(/-(evangelium|epistola|graduale|offertorium)$/, '');
 		const route = `/app/${language}/formularium/${day}`;
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${text}.${id(anchor)}"]`);

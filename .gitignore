@@ -34,3 +34,6 @@ Scrutabor/
 
 # the python venv for scripts/subset-fonts.py
 .venv/
+
+DoceNos*.zip
+Doce Nos/

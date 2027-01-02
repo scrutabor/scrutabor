@@ -8,7 +8,7 @@ const notes = {
 for (const language of ['pl', 'en'] as const) {
 	for (const surface of ['lemma', 'word', 'construction'] as const) {
 		test(`${language} enim placement note stays qualified on ${surface}`, async ({ page }) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			const route =
 				surface === 'lemma'
 					? 'lemma?l=enim'

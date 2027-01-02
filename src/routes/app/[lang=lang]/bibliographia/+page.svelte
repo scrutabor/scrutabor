@@ -183,7 +183,7 @@
 </script>
 
 <svelte:head>
-	<title>{msgs.bibliographyPageTitle} — Scrutabor</title>
+	<title>{msgs.bibliographyPageTitle} — Doce Nos</title>
 	<meta name="description" content={msgs.bibliographyDescription} />
 </svelte:head>
 
@@ -290,7 +290,7 @@
 		<p class="fine typeface">
 			{copy.typeface[0]}<a
 				class="external"
-				href="https://scrutabor.org/OFL.txt"
+				href="https://docenos.org/OFL.txt"
 				target="_blank"
 				rel="external noopener license">SIL Open Font License</a
 			>{copy.typeface[1]}

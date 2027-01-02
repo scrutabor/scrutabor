@@ -20,7 +20,7 @@ import type { MassForm } from '$lib/corpus';
 
 export const MASS_FORMS = ['cantu', 'lecta'] as const;
 
-const KEY = 'scrutabor-mass-form';
+const KEY = 'docenos-mass-form';
 
 function stored(): MassForm {
 	if (!browser) return 'cantu';

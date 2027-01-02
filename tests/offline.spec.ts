@@ -7,7 +7,7 @@ import { expect, test } from './fixtures';
 
 test('a first web visit installs the shell, not the book @online', async ({ page }) => {
 	await page.addInitScript(() => {
-		const key = 'scrutabor-test-document-loads';
+		const key = 'docenos-test-document-loads';
 		sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? '0') + 1));
 	});
 	await page.goto('/app/en');
@@ -35,7 +35,7 @@ test('a first web visit installs the shell, not the book @online', async ({ page
 	expect(cached.length).toBeLessThan(120);
 
 	await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-	expect(await page.evaluate(() => sessionStorage.getItem('scrutabor-test-document-loads'))).toBe(
+	expect(await page.evaluate(() => sessionStorage.getItem('docenos-test-document-loads'))).toBe(
 		'1'
 	);
 	await expect(page.locator('.update-notice')).toHaveCount(0);
@@ -87,7 +87,7 @@ for (const lang of ['pl', 'en'] as const) {
 
 test('an installed app fetches the whole book @online', async ({ page, context }) => {
 	test.setTimeout(120_000);
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.goto('/app/en');
 	await page.evaluate(() => navigator.serviceWorker.ready);
 
@@ -177,7 +177,7 @@ test('the app declares itself installable @online', async ({ page }) => {
 	const manifest = await page.request.get('/manifest.webmanifest');
 	expect(manifest.ok()).toBe(true);
 	const m = await manifest.json();
-	expect(m.name).toBe('Scrutabor');
+	expect(m.name).toBe('Doce Nos');
 	// start_url sits INSIDE scope (a prefix match — /app would not), so an
 	// installed app's first document is one the worker can serve offline
 	expect(m.start_url).toBe('/app/');
@@ -258,7 +258,7 @@ test('walking the book after a dwell does not drag old positions along @folder',
 					window.scrollTo(0, 0);
 					window.scrollTo(0, 600);
 				});
-				return page.evaluate(() => localStorage.getItem('scrutabor-pos:ordinarium/credo'));
+				return page.evaluate(() => localStorage.getItem('docenos-pos:ordinarium/credo'));
 			},
 			{ intervals: [1400, 1400, 1400, 1400], timeout: 15000 }
 		)

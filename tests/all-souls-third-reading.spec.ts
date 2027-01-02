@@ -12,7 +12,7 @@ const groups = [
 for (const [first, last, gloss, forms] of groups) {
 	test(`English third All Souls reading keeps ${wordId(first)} together`, async ({ page }) => {
 		const route = `/app/en/formularium/${day}`;
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${text}.${wordId(first)}"]`);

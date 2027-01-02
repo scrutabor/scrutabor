@@ -80,7 +80,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} ${kind} retains the complete ordered reading and localized description`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(route);
 			await setHelp(page, 1);
 			const section = page.locator(`#text-proprium-${text}`);
@@ -155,7 +155,7 @@ for (const [kind, members, gloss, bases, titles] of constructions) {
 	}) => {
 		const text = `${day}-${kind}`,
 			route = `/app/en/formularium/${day}`;
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${text}.${id(members[0])}"]`);

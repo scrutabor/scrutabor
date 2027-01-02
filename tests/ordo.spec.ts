@@ -14,7 +14,7 @@ test(
 	'the ordo is a map of six movements, walked in order',
 	{ tag: '@commit' },
 	async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-mass-form', 'lecta'));
+		await page.addInitScript(() => localStorage.setItem('docenos-mass-form', 'lecta'));
 		await page.goto('/app/pl/ordo?missa=none');
 		await expect(page.locator('h1')).toHaveText('Ordo Missæ');
 		const movements = page.locator('.movement');
@@ -237,7 +237,7 @@ bareTest(
 		// to follow the links.
 		// as the celebrant, so nothing is folded and every part shows its title
 		// as the link it is
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 		const seen = new Set<string>();
 		for (const m of ORDO) {
 			await page.goto(`/app/pl/ordo/${m.id}?missa=none`);

@@ -9,7 +9,7 @@
 // would be asking for what is in memory. The offline build aliases this module
 // to offline/shims/proper-local.ts, which answers from the corpus.
 //
-// This is a stub rather than a branch on `__scrutabor_up` because a branch
+// This is a stub rather than a branch on `__docenos_up` because a branch
 // would put `$lib/loaders` — and through it every text — into the site's own
 // client bundle, which is the exact weight the split exists to keep out.
 import type { Lang } from './i18n';

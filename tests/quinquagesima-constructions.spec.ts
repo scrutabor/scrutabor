@@ -94,7 +94,7 @@ for (const [language, part, first, lemmata, gloss] of cases) {
 			? { tag: '@commit' }
 			: {},
 		async ({ page }) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			const members = lemmata.split(' ').map((lemma, offset) => {
 				const cardId = `w${String(first + offset).padStart(3, '0')}`;
 				return {

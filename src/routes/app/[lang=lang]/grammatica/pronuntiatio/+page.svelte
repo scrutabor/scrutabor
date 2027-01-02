@@ -58,7 +58,7 @@
 </script>
 
 <svelte:head>
-	<title>{pageTitle} — Scrutabor</title>
+	<title>{pageTitle} — Doce Nos</title>
 	<meta name="description" content={msgs.pronunciationDescription} />
 </svelte:head>
 

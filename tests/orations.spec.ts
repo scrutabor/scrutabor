@@ -178,7 +178,7 @@ for (const { formulary, kind, response, conclusion, opening, constructions } of 
 	for (const { language, gloss, words } of constructions) {
 		test(`${language} ${formulary} ${kind} preserves ${gloss}`, async ({ page }) => {
 			await page.goto(`/app/${language}/${route}`);
-			await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.reload();
 			await setHelp(page, 1);
 			const part = page.locator('.proper-part', { has: page.locator(`[id="${text}.w001"]`) });

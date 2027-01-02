@@ -16,7 +16,7 @@ for (const subject of subjects) {
 	test(`Polish ${subject} carries the opening finite construction into its praise`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/pl/ordinarium/${subject}`);
 		await setHelp(page, 1);
 		await expect(page.locator('#w009 rt')).toHaveText('abyśmy');

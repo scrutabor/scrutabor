@@ -61,7 +61,7 @@ for (const language of ['pl', 'en'] as const) {
 			test(`@reader ${language} Second Easter Sunday: ${construction.name} at ${width}px`, async ({
 				page
 			}) => {
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				await page.setViewportSize({ width, height: 900 });
 				await page.goto(`/app/${language}/formularium/dominica-ii-post-pascha`);
 				await setTheme(page, theme);
@@ -88,7 +88,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`@reader ${language} Second Easter Sunday preserves the Secret's sung ending and response`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 		await page.goto(`/app/${language}/ordo/offertorium?dies=2026-04-19`);
 		await setHelp(page, 2);
 		await expect(

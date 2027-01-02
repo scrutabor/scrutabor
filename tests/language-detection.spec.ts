@@ -52,13 +52,13 @@ test.describe('unsupported browser language', () => {
 	});
 
 	test('a stored choice wins over the browser @online', async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-lang', 'pl'));
+		await page.addInitScript(() => localStorage.setItem('docenos-lang', 'pl'));
 		await landFrom(page, '/');
 		await page.waitForURL(atRoute('/pl'));
 	});
 
 	test('a stored choice wins in the app router too', async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-lang', 'pl'));
+		await page.addInitScript(() => localStorage.setItem('docenos-lang', 'pl'));
 		await landFrom(page, '/app/');
 		await page.waitForURL(atRoute('/app/pl'));
 	});

@@ -46,7 +46,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} Andrew Gospel ${anchor} preserves the whole construction and both analyses`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(route);
 			await setHelp(page, 1);
 			const button = page.locator(`button[id="${gospel}.${anchor}"]`);

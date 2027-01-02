@@ -15,7 +15,7 @@ const groups = [
 for (const [language, anchor, gloss, words] of groups) {
 	test(`${language} Acts 12 ${anchor} preserves its complete construction`, async ({ page }) => {
 		await page.goto(`/app/${language}/formularium/${formulary}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${text}.${anchor}"]`);

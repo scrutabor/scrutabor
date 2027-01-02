@@ -6,10 +6,10 @@ import { bookmarkEntries } from './bookmark-entries';
 describe('reading preferences', () => {
 	it('starts on Auto and validates each stored value independently', () => {
 		const values: Record<string, string> = {
-			'scrutabor-theme': 'church',
-			'scrutabor-reading': '__proto__',
-			'scrutabor-spacing': 'relaxed',
-			'scrutabor-numbers': 'off'
+			'docenos-theme': 'church',
+			'docenos-reading': '__proto__',
+			'docenos-spacing': 'relaxed',
+			'docenos-numbers': 'off'
 		};
 		expect(readPreferences(() => null)).toEqual({
 			appearance: 'auto',

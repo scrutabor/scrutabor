@@ -92,7 +92,7 @@
 	// The book's ribbon, keyed by text (see lib/ribbon): a deep link into a
 	// word or a cited verse outranks it — that reader asked for a place.
 	ribbon(
-		() => `scrutabor-pos:${data.category}/${data.slug}`,
+		() => `docenos-pos:${data.category}/${data.slug}`,
 		() => {
 			// Only a citation that RESOLVES outranks the reading position: a
 			// stale or malformed parameter is about to be stripped from the
@@ -287,7 +287,7 @@
 />
 
 <svelte:head>
-	<title>{doc ? `${doc.title} — Scrutabor` : 'Scrutabor'}</title>
+	<title>{doc ? `${doc.title} — Doce Nos` : 'Doce Nos'}</title>
 	{#if doc}
 		<meta name="description" content={msgs.readingDescription.replace('{title}', doc.title)} />
 	{/if}
@@ -295,7 +295,7 @@
 
 {#if !doc || !gloss}
 	<div class="page reading">
-		<p><a href="/app/{lang}">Scrutabor</a></p>
+		<p><a href="/app/{lang}">Doce Nos</a></p>
 	</div>
 {:else}
 	<div class="page reading">

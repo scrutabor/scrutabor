@@ -30,7 +30,7 @@ for (const { language, part, first, lemmata, gloss } of cases) {
 	test(`${language} third Epiphany ${part} keeps the complete ${first} construction @reader`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		const members = lemmata.map((lemma, offset) => {
 			const cardId = `w${String(first + offset).padStart(3, '0')}`;
 			return {

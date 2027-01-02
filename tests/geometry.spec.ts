@@ -978,12 +978,12 @@ async function measure(
 ): Promise<GeometryProbe> {
 	await page.evaluate(
 		([value, size]) => {
-			localStorage.setItem('scrutabor-help', String(value));
-			localStorage.setItem('scrutabor-reading', size);
+			localStorage.setItem('docenos-help', String(value));
+			localStorage.setItem('docenos-reading', size);
 			// The Ordo remembers the day a reader chose for the rest of their
 			// day. A cell must show the day its own address names, or today's,
 			// never the one the previous cell chose.
-			localStorage.removeItem('scrutabor-day');
+			localStorage.removeItem('docenos-day');
 		},
 		[mode, step] as const
 	);
@@ -1195,7 +1195,7 @@ for (const step of ['normal', 'larger', 'largest'] as const) {
 			expect(MODES.length).toBeGreaterThan(0);
 			expect(Object.keys(BOUNDARIES).every((url) => PAGES.includes(url))).toBe(true);
 			await page.goto('/app/pl');
-			await page.evaluate(() => localStorage.setItem('scrutabor-theme', 'light'));
+			await page.evaluate(() => localStorage.setItem('docenos-theme', 'light'));
 			await page.setViewportSize({ width, height: 1000 });
 			const normal = step === 'normal' ? null : await measure(page, PAGES[0], MODES[0], 'normal');
 			await sweep(page, width, step, normal?.scale ?? null);
@@ -1213,7 +1213,7 @@ for (const width of WIDTHS) {
 	}) => {
 		test.setTimeout(120_000);
 		await page.goto('/app/pl');
-		await page.evaluate(() => localStorage.setItem('scrutabor-theme', 'light'));
+		await page.evaluate(() => localStorage.setItem('docenos-theme', 'light'));
 		await page.emulateMedia({ media: 'print' });
 		let judged = 0;
 		await page.setViewportSize({ width, height: 1000 });
@@ -1276,7 +1276,7 @@ for (const size of ['normal', 'largest'] as const) {
 		test(`a shared gloss under a raised initial keeps its row (${lang}, ${size})`, async ({
 			page
 		}) => {
-			await page.addInitScript((step) => localStorage.setItem('scrutabor-reading', step), size);
+			await page.addInitScript((step) => localStorage.setItem('docenos-reading', step), size);
 			await page.goto(`/app/${lang}/formularium/${formulary}#text-proprium-${text}`);
 			await page.waitForSelector('html[data-hydrated]', { state: 'attached' });
 			await setHelp(page, 1);

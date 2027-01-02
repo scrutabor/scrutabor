@@ -36,7 +36,7 @@ const cases = [
 
 for (const [language, slug, first, lemmata, caption] of cases) {
 	test(`${language} ${slug} ${first} preserves its shared caption @reader`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		const members = lemmata.split(' ').map((lemma, offset) => ({
 			id: `w${String(first + offset).padStart(3, '0')}`,
 			href: `/app/${language}/lemma?l=${lemma}`

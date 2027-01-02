@@ -92,7 +92,7 @@ for (const [text, first, second, next, predicate] of [
 ] as const) {
 	test(`English ${text} keeps the narrative connection in one minimal group`, async ({ page }) => {
 		const { route, prefix } = destination(text);
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const group = page.locator(`button[id="${prefix}${first}"]`);

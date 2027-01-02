@@ -107,7 +107,7 @@ for (const [language, formulary, part, anchor, member, caption, forms] of readin
 	}) => {
 		const route = `/app/${language}/formularium/${formulary}`;
 		const prefix = `${formulary}-${part}`;
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${prefix}.${anchor}"]`);

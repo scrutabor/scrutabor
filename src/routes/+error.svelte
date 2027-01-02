@@ -19,16 +19,16 @@
 	// inside the book offers the book — on the site, /{lang} would be an
 	// unnoticed exit to the landing (the trap PageNav exists to prevent),
 	// and in the downloaded copy it is worse: a link out of the folder to
-	// scrutabor.org, in a copy whose whole point is working with no signal.
+	// docenos.org, in a copy whose whole point is working with no signal.
 	const home = $derived(
-		path.startsWith('/app') || (typeof window !== 'undefined' && '__scrutabor_up' in window)
+		path.startsWith('/app') || (typeof window !== 'undefined' && '__docenos_up' in window)
 			? `/app/${lang}`
 			: `/${lang}`
 	);
 </script>
 
 <svelte:head>
-	<title>{page.status} — Scrutabor</title>
+	<title>{page.status} — Doce Nos</title>
 </svelte:head>
 
 <div class="page centered errorpage">

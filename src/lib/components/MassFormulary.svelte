@@ -233,7 +233,7 @@
 />
 
 <svelte:head>
-	<title>{day ? `${day.title.la} — Scrutabor` : 'Scrutabor'}</title>
+	<title>{day ? `${day.title.la} — Doce Nos` : 'Doce Nos'}</title>
 	{#if day}
 		<meta
 			name="description"

@@ -45,7 +45,7 @@ for (const language of ['pl', 'en']) {
 		page
 	}) => {
 		await page.goto(`/app/${language}/formularium/sancti-ioannis-apostoli-et-evangelistae`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const section = page.locator(
@@ -100,7 +100,7 @@ test('oversized interlinear units wrap without changing the reading size or thei
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(ANDREW);
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	await page.evaluate(() => document.fonts.ready);
 	const group = page.locator('.token-group', { hasText: 'Omnis enim, quicúmque' });
@@ -173,7 +173,7 @@ test('long shared and single-word glosses stay attached at narrow and wide measu
 		for (const width of [320, 390, 1280]) {
 			await page.setViewportSize({ width, height: 844 });
 			await page.goto(`/app/${language}/formularium/transfiguratio-domini`);
-			await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.reload();
 			await page.evaluate(() => document.fonts.ready);
 			await expect
@@ -214,7 +214,7 @@ test('a fitting construction keeps its native ruby baseline', async ({ page }) =
 test('one long Latin word fits the smallest reading measure without clipping', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 844 });
 	await page.goto('/app/en/formularium/dominica-i-passionis');
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	const word = page.locator('[id="dominica-i-passionis-epistola.w085"]');
 	const token = word.locator('..');
@@ -279,7 +279,7 @@ test('print geometry retains every unit and screen geometry recovers afterwards'
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(ANDREW);
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	const section = page.locator(ANDREW_EPISTLE);
 	await expect(section.locator('.verse .base').first()).toBeVisible();

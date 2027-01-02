@@ -3,7 +3,7 @@
 // params as data (see [lang=lang]/+layout.server.ts) — so this exists only
 // to satisfy the error page, which is the one component that still asks.
 export const page = {
-	url: new URL('https://scrutabor.invalid/'),
+	url: new URL('https://docenos.invalid/'),
 	params: {} as Record<string, string>,
 	route: { id: null as string | null },
 	status: 200,

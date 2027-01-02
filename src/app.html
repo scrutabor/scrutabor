@@ -15,7 +15,7 @@
 		<script>
 			// Resolve the theme before first paint: stored choice, else system.
 			try {
-				var t = localStorage.getItem('scrutabor-theme');
+				var t = localStorage.getItem('docenos-theme');
 				if (t === 'church') t = 'dark'; // migrate the retired third theme
 				if (t !== 'light' && t !== 'dark') {
 					t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -28,15 +28,15 @@
 				// for large print should not watch the page start small. The
 				// knob is the root size, so the whole book follows; the steps
 				// are mirrored in lib/reading.svelte.ts.
-				var r = localStorage.getItem('scrutabor-reading');
+				var r = localStorage.getItem('docenos-reading');
 				var steps = { normal: '100%', larger: '120%', largest: '140%' };
 				if (!Object.hasOwn(steps, r)) r = 'normal';
 				document.documentElement.dataset.reading = r;
 				document.documentElement.style.fontSize = steps[r];
-				var spacing = localStorage.getItem('scrutabor-spacing');
+				var spacing = localStorage.getItem('docenos-spacing');
 				if (spacing === 'compact' || spacing === 'relaxed')
 					document.documentElement.dataset.spacing = spacing;
-				if (localStorage.getItem('scrutabor-numbers') === 'off')
+				if (localStorage.getItem('docenos-numbers') === 'off')
 					document.documentElement.dataset.numbers = 'off';
 				// …and the reading MODE. The prerendered markup is the
 				// interlinear (the default); a reader whose stored mode is
@@ -55,7 +55,7 @@
 				var plat =
 					(navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
 				if (/win/i.test(plat)) document.documentElement.dataset.platform = 'windows';
-				var h = localStorage.getItem('scrutabor-help');
+				var h = localStorage.getItem('docenos-help');
 				document.documentElement.dataset.help = h === '0' || h === '2' ? h : '1';
 				// A failed application chunk must not turn the static prayer into
 				// a blank page forever. Normal hydration clears the hold in a few
@@ -109,7 +109,7 @@
 					try {
 						// Folder routes live in #/. Unrelated or malformed hashes
 						// keep the reader's existing safe fallback.
-						if ('__scrutabor_up' in window) {
+						if ('__docenos_up' in window) {
 							if (location.hash.startsWith('#/'))
 								selected = new URL(
 									location.hash.slice(1),
@@ -152,7 +152,7 @@
 				// going into the page.
 				if (!/^[0-9a-z]{16,64}$/i.test(token)) return;
 				// The site itself, never a wrapper, a preview or a disk.
-				if (location.hostname !== 'scrutabor.org') return;
+				if (location.hostname !== 'docenos.org') return;
 				// A reader who has asked not to be counted is not counted.
 				if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
 				// Airplane mode: do not ask for a script that cannot arrive.

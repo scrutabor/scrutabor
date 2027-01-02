@@ -11,11 +11,11 @@ async function readingSize(page: import('@playwright/test').Page) {
 
 test('print carries the chosen reading settings without application chrome', async ({ page }) => {
 	await page.addInitScript(() => {
-		localStorage.setItem('scrutabor-theme', 'dark');
-		localStorage.setItem('scrutabor-reading', 'largest');
-		localStorage.setItem('scrutabor-help', '2');
-		localStorage.setItem('scrutabor-role', 'populus');
-		localStorage.setItem('scrutabor-mass-form', 'cantu');
+		localStorage.setItem('docenos-theme', 'dark');
+		localStorage.setItem('docenos-reading', 'largest');
+		localStorage.setItem('docenos-help', '2');
+		localStorage.setItem('docenos-role', 'populus');
+		localStorage.setItem('docenos-mass-form', 'cantu');
 	});
 	await page.emulateMedia({ media: 'print' });
 	await page.setViewportSize({ width: 760, height: 900 });
@@ -95,8 +95,8 @@ test('print carries the chosen reading settings without application chrome', asy
 
 test('print composes the Ordo day and settings as two stable metadata rows', async ({ page }) => {
 	await page.addInitScript(() => {
-		localStorage.setItem('scrutabor-role', 'populus');
-		localStorage.setItem('scrutabor-mass-form', 'cantu');
+		localStorage.setItem('docenos-role', 'populus');
+		localStorage.setItem('docenos-mass-form', 'cantu');
 	});
 	await page.emulateMedia({ media: 'print' });
 	await page.setViewportSize({ width: 760, height: 900 });
@@ -285,8 +285,8 @@ test('print keeps litanies paired while the paper is wide enough', async ({ page
 
 test('A4 two-up places two complete prayer pages on each sheet', async ({ page }) => {
 	await page.addInitScript(() => {
-		localStorage.setItem('scrutabor-reading', 'largest');
-		localStorage.setItem('scrutabor-help', '1');
+		localStorage.setItem('docenos-reading', 'largest');
+		localStorage.setItem('docenos-help', '1');
 	});
 	await page.goto('/app/en/litaniae/lauretanae');
 	await page.evaluate(() => document.fonts.ready);

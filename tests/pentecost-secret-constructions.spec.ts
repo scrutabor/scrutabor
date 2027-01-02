@@ -22,7 +22,7 @@ const constructions = [
 
 for (const [anchor, count, gloss] of constructions) {
 	test(`English Pentecost Secret ${anchor} retains its whole construction`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const group = page

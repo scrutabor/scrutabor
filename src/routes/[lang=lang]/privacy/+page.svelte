@@ -30,14 +30,14 @@
 		pl: bindProse({
 			title: 'Prywatność',
 			description:
-				'Scrutabor nie wymaga rejestracji i nie używa plików cookie. Odwiedziny mierzymy bez profilowania czytelników.',
-			lede: 'Scrutabor nie wymaga rejestracji i nie używa plików cookie. Odwiedziny mierzymy bez profilowania czytelników.',
+				'Doce Nos nie wymaga rejestracji i nie używa plików cookie. Odwiedziny mierzymy bez profilowania czytelników.',
+			lede: 'Doce Nos nie wymaga rejestracji i nie używa plików cookie. Odwiedziny mierzymy bez profilowania czytelników.',
 			points: [
 				'Na stronie nie ma reklam. Cloudflare Web Analytics zlicza odsłony i mierzy między innymi czas ładowania stron. Nie używa plików cookie ani trwałych identyfikatorów czytelników. Korzystamy ze zbiorczych statystyk, które pokazują między innymi, jak często otwierano polskie i angielskie strony, z jakich krajów i na jakich urządzeniach.',
 				'Jeśli przeglądarka wysyła sygnał Do Not Track lub Global Privacy Control, nie wczytujemy skryptu analitycznego. Pobrana kopia książki działa bez internetu i nie zawiera tego skryptu.',
 				'Przeglądarka może zapamiętać na urządzeniu język, wygląd strony, tryb czytania, rolę podczas Mszy, rodzaj Mszy, formę modlitwy i zakładki. Do zapisanego miejsca w lekturze można wrócić przez 12 godzin. Wybrany dzień przeglądarka pamięta do północy czasu miejscowego. Aby usunąć zapisane ustawienia i pobrane strony, wyczyść dane tej witryny w przeglądarce.',
 				'Wyszukiwanie odbywa się na urządzeniu. W wersji internetowej adres strony może zawierać szukane wyrażenie, wybrany dzień, słowo lub fragment modlitwy. Osoba, której prześlesz taki link, zobaczy również tę część adresu.',
-				'Cloudflare Pages dostarcza pliki strony. Gdy przeglądarka pobiera plik, Cloudflare otrzymuje Twój adres IP oraz adres żądanego pliku. Scrutabor nie prowadzi własnych dzienników odwiedzin. Zainstalowana aplikacja pobiera książkę na urządzenie do czytania bez internetu.',
+				'Cloudflare Pages dostarcza pliki strony. Gdy przeglądarka pobiera plik, Cloudflare otrzymuje Twój adres IP oraz adres żądanego pliku. Doce Nos nie prowadzi własnych dzienników odwiedzin. Zainstalowana aplikacja pobiera książkę na urządzenie do czytania bez internetu.',
 				'Jeśli zgłosisz błąd na GitHubie, treść zgłoszenia i nazwa Twojego konta będą widoczne publicznie.'
 			],
 			emailHeading: 'Korespondencja',
@@ -58,21 +58,21 @@
 		en: {
 			title: 'Privacy',
 			description:
-				'You can use Scrutabor without an account or cookies. We measure visits without building reader profiles.',
-			lede: 'You can use Scrutabor without an account or cookies. We measure visits without building reader profiles.',
+				'You can use Doce Nos without an account or cookies. We measure visits without building reader profiles.',
+			lede: 'You can use Doce Nos without an account or cookies. We measure visits without building reader profiles.',
 			points: [
 				'The site has no ads. Cloudflare Web Analytics counts page views and measures how long pages take to load. It uses no cookies or persistent reader identifiers. We use aggregate statistics to see, for example, how often people open the Polish and English pages, from which countries, and on which types of device.',
 				'If your browser sends a Do Not Track or Global Privacy Control signal, we do not load the analytics script. The downloadable book works offline and does not contain the script.',
 				'Your browser can save your language, display and reading preferences, role at Mass, type of Mass, prayer form, and bookmarks on your device. You can return to a saved reading position for 12 hours. The browser remembers the selected day until midnight local time. To remove saved settings and downloaded pages, clear this site’s data in your browser.',
 				'Search runs on your device. On the website, the page address can include your search terms, the selected day, a word, or a passage. Anyone you share the link with can see that part of the address.',
-				'Cloudflare Pages serves the site’s files. When your browser requests a file, Cloudflare receives your IP address and the address of that file. Scrutabor keeps no visit logs of its own. The installed app downloads the book to your device for offline reading.',
+				'Cloudflare Pages serves the site’s files. When your browser requests a file, Cloudflare receives your IP address and the address of that file. Doce Nos keeps no visit logs of its own. The installed app downloads the book to your device for offline reading.',
 				'If you report a problem on GitHub, your report and your account name are public.'
 			],
 			emailHeading: 'Email correspondence',
 			controller:
 				'I’m Jakub Stefański, the data controller. For privacy questions or requests, email me at',
 			purpose:
-				'When you write to me, I use your email address and the information you send to answer your question or look into your report. My legitimate interest is in corresponding with readers about Scrutabor (Article 6(1)(f) GDPR).',
+				'When you write to me, I use your email address and the information you send to answer your question or look into your report. My legitimate interest is in corresponding with readers about Doce Nos (Article 6(1)(f) GDPR).',
 			provider:
 				'I use Google Workspace for email. Messages may be processed outside the European Economic Area. Google describes the safeguards for these transfers in its',
 			terms: 'Cloud Data Processing Addendum',
@@ -91,7 +91,7 @@
 <!-- jscpd:ignore-start — the opening every landing surface shares:
      head, frame, nav, heading. Scaffolding, not content. -->
 <svelte:head>
-	<title>Scrutabor — {t.title.toLowerCase()}</title>
+	<title>Doce Nos — {t.title.toLowerCase()}</title>
 	<meta name="description" content={t.description} />
 </svelte:head>
 

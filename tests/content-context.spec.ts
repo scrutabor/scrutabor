@@ -57,7 +57,7 @@ for (const [language, formulary, part, latin, gloss, cards] of [
 	test(`${language}: ${formulary} keeps its complete phrase together`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 844 });
 		await page.goto(`/app/${language}/formularium/${formulary}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const partElement = page.locator(`#text-proprium-${formulary}-${part}`);
@@ -136,7 +136,7 @@ for (const language of ['pl', 'en']) {
 		test(`${language}: ${formulary} distinguishes ${latin} in its clause`, async ({ page }) => {
 			await page.setViewportSize({ width: 320, height: 844 });
 			await page.goto(`/app/${language}/formularium/${formulary}?w=${formulary}-${part}.${word}`);
-			await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.reload();
 			const card = page.locator('aside');
 			let analysis = card;
@@ -193,7 +193,7 @@ for (const language of ['pl', 'en']) {
 		const slug = 'septem-dolorum-beatae-mariae-virginis-secreta';
 		await page.setViewportSize({ width: 320, height: 844 });
 		await page.goto(`/app/${language}/formularium/septem-dolorum-beatae-mariae-virginis`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const part = page.locator(`#text-proprium-${slug}`);
@@ -246,7 +246,7 @@ for (const language of ['pl', 'en']) {
 		const route = `/app/${language}/formularium/dominica-viii-post-pentecosten`;
 		await page.setViewportSize({ width: 320, height: 844 });
 		await page.goto(route);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const part = page.locator(`#text-proprium-${slug}`);
@@ -423,7 +423,7 @@ for (const suffix of [
 	}) => {
 		await page.setViewportSize({ width: 320, height: 844 });
 		await page.goto(`/app/pl/ordinarium/praefatio-beatae-mariae-virginis${suffix}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const group = page.locator('.token-group', { hasText: 'virginitátis glória permanénte' });
@@ -510,7 +510,7 @@ test('the Marian intercession in the third All Souls collect stays one readable 
 }) => {
 	await page.setViewportSize({ width: 320, height: 844 });
 	await page.goto('/app/pl/formularium/commemoratio-omnium-fidelium-defunctorum-missa-iii');
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	await setHelp(page, 1);
 	const group = page.locator('.token-group', {

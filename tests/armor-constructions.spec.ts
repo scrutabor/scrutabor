@@ -8,7 +8,7 @@ for (const language of ['pl', 'en'] as const) {
 	const route = `/app/${language}/formularium/${formulary}`;
 	test(`${language} Ephesians 6 keeps the negative predicate together`, async ({ page }) => {
 		await page.goto(route);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${text}.w024"]`);

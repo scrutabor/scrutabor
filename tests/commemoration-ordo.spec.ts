@@ -10,8 +10,8 @@ for (const language of ['pl', 'en'] as const) {
 		page
 	}) => {
 		await page.addInitScript(() => {
-			localStorage.setItem('scrutabor-role', 'sacerdos');
-			localStorage.setItem('scrutabor-help', '1');
+			localStorage.setItem('docenos-role', 'sacerdos');
+			localStorage.setItem('docenos-help', '1');
 		});
 		await page.goto(`/app/${language}/ordo/catechumenorum?${MARK}`);
 		await expect(page.locator('[id="sancti-marci-evangelistae-collecta.w001"]')).toHaveCount(1);
@@ -55,7 +55,7 @@ for (const language of ['pl', 'en'] as const) {
 test('an ordinary second-class Sunday takes the privileged commemoration, not Mark', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.goto('/app/pl/ordo/catechumenorum?dies=2027-04-25&missa=dominica-iv-post-pascha');
 	await expect(page.locator('[id="dominica-iv-post-pascha-collecta.w001"]')).toHaveCount(1);
 	await expect(page.locator('[id="litaniae-maiores-collecta.w001"]')).toHaveCount(1);
@@ -63,14 +63,14 @@ test('an ordinary second-class Sunday takes the privileged commemoration, not Ma
 });
 
 test('Low Sunday, first class, still admits the one privileged commemoration', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.goto('/app/en/ordo/conclusio?dies=2049-04-25&missa=dominica-in-albis');
 	await expect(page.locator('[id="dominica-in-albis-postcommunio.w001"]')).toHaveCount(1);
 	await expect(page.locator('[id="litaniae-maiores-postcommunio.w001"]')).toHaveCount(1);
 });
 
 test('a neighbouring day and Easter Sunday carry no commemoration', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.goto('/app/pl/ordo/catechumenorum?dies=2026-04-26&missa=dominica-iii-post-pascha');
 	await expect(page.locator('[id="dominica-iii-post-pascha-collecta.w001"]')).toHaveCount(1);
 	await expect(page.locator('[id="litaniae-maiores-collecta.w001"]')).toHaveCount(0);
@@ -111,7 +111,7 @@ test('the transferred Tuesday is acknowledged without a Mass and without substit
 test('a failed commemoration transport keeps the Mass incomplete instead of silently omitting it @online', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.route('**/artifacts/commemorationes/pl.json', (route) =>
 		route.fulfill({ status: 503, body: 'unavailable' })
 	);

@@ -14,8 +14,8 @@ const referenceNote = (lang: string) => (lang === 'pl' ? /wglądu/ : /reference 
 
 async function prepare(page: Page) {
 	await page.addInitScript(() => {
-		localStorage.setItem('scrutabor-role', 'sacerdos');
-		localStorage.setItem('scrutabor-mass-form', 'lecta');
+		localStorage.setItem('docenos-role', 'sacerdos');
+		localStorage.setItem('docenos-mass-form', 'lecta');
 	});
 }
 async function neutralDismissal(page: Page, lang: string) {

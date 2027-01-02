@@ -30,6 +30,22 @@ async function analysisTree(locator: Locator) {
 }
 
 test.describe('landing @online', () => {
+	test('the Portal follows the chosen theme even when it differs from the system', async ({
+		page
+	}) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.addInitScript(() => localStorage.setItem('docenos-theme', 'dark'));
+		await page.goto('/pl');
+		const logo = page.getByRole('heading', { name: 'Doce Nos' }).locator('svg.portal');
+		await expect(logo).toBeVisible();
+		await expect(logo.locator('path').first()).toHaveCSS('fill', 'rgb(205, 158, 128)');
+		await expect(logo.locator('path').last()).toHaveCSS('fill', 'rgb(215, 209, 202)');
+		await page.locator('.preferences-button').click();
+		await page.getByRole('button', { name: 'Jasny', exact: true }).click();
+		await expect(logo.locator('path').first()).toHaveCSS('fill', 'rgb(152, 36, 51)');
+		await expect(logo.locator('path').last()).toHaveCSS('fill', 'rgb(51, 46, 44)');
+	});
+
 	test('the CTA opens the book in the landing language', async ({ page }) => {
 		await page.goto('/pl');
 		await page.getByRole('link', { name: /Otwórz modlitewnik/ }).click();
@@ -49,25 +65,28 @@ test.describe('landing @online', () => {
 	test('hreflang binds the two landings and the root', async ({ page, request }) => {
 		for (const lang of ['pl', 'en']) {
 			await page.goto(`/${lang}`);
+			await expect(page.getByRole('heading', { name: 'Doce Nos', exact: true })).toBeVisible();
+			await expect(page.locator('.origin [lang="la"]')).toHaveText('Domine, doce nos orare.');
+			await expect(page.locator('.origin cite')).toHaveText(lang === 'pl' ? 'Łk 11, 1' : 'Lk 11:1');
 			await expect(page.locator(`link[rel="canonical"]`)).toHaveAttribute(
 				'href',
-				`https://scrutabor.org/${lang}`
+				`https://docenos.org/${lang}`
 			);
 			for (const l of ['pl', 'en']) {
 				await expect(page.locator(`link[rel="alternate"][hreflang="${l}"]`)).toHaveAttribute(
 					'href',
-					`https://scrutabor.org/${l}`
+					`https://docenos.org/${l}`
 				);
 			}
 			await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
 				'href',
-				'https://scrutabor.org/en'
+				'https://docenos.org/en'
 			);
 		}
 		// the root router carries the pair too, for crawlers that land there
 		const root = await (await request.get('/')).text();
-		expect(root).toContain('hreflang="pl" href="https://scrutabor.org/pl"');
-		expect(root).toContain('hreflang="en" href="https://scrutabor.org/en"');
+		expect(root).toContain('hreflang="pl" href="https://docenos.org/pl"');
+		expect(root).toContain('hreflang="en" href="https://docenos.org/en"');
 	});
 
 	test('the specimen is the book itself: the real control over the real verse', async ({
@@ -87,7 +106,7 @@ test.describe('landing @online', () => {
 		]);
 		await expect(radio(1)).toHaveAttribute('aria-checked', 'true');
 		// the real corpus text: liturgical accents, and the colon the
-		// witnesses print where the brand motto prints a comma
+		// witnesses print after this phrase
 		await expect(page.locator('.specimen')).toContainText('scrutábor');
 		await expect(page.locator('.specimen')).toContainText('tuam:');
 		// łaciński: bare
@@ -145,7 +164,7 @@ test.describe('landing @online', () => {
 		for (const size of ['normal', 'largest']) {
 			for (const lang of ['pl', 'en']) {
 				await page.goto(`/${lang}`);
-				await page.evaluate((step) => localStorage.setItem('scrutabor-reading', step), size);
+				await page.evaluate((step) => localStorage.setItem('docenos-reading', step), size);
 				await page.goto(`/${lang}`);
 
 				// Latin gives each word its own button, including the two pairs that
@@ -382,7 +401,7 @@ test.describe('landing @online', () => {
 		const { version } = pkg;
 		await page.goto('/en');
 		const zip = page.locator('a.way', { hasText: 'ZIP file' });
-		const releases = 'https://github.com/scrutabor/scrutabor/releases';
+		const releases = 'https://github.com/docenos/docenos/releases';
 		if (process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'release') {
 			await expect(zip).toHaveAttribute('href', releases + '/latest');
 			await expect(zip).toContainText('from the GitHub release');
@@ -390,7 +409,14 @@ test.describe('landing @online', () => {
 		} else {
 			await expect(zip).toHaveAttribute(
 				'href',
-				releases + '/download/v' + version + '/Scrutabor-v' + version + '.zip'
+				releases +
+					'/download/v' +
+					version +
+					'/' +
+					(version === '0.11.0' ? 'Scrutabor' : 'DoceNos') +
+					'-v' +
+					version +
+					'.zip'
 			);
 			await expect(zip).toContainText('a copy to keep');
 			await expect(zip.locator('.way-version')).toHaveText('v' + version);
@@ -425,11 +451,11 @@ test.describe('landing @online', () => {
 		expect(edges[0]).toBe(edges[1]);
 		await expect(page.getByRole('link', { name: 'zgłoszenia do aplikacji' })).toHaveAttribute(
 			'href',
-			'https://github.com/scrutabor/scrutabor/issues'
+			'https://github.com/docenos/docenos/issues'
 		);
 		await expect(page.getByRole('link', { name: 'zgłoszenia do tekstów' })).toHaveAttribute(
 			'href',
-			'https://github.com/scrutabor/scrutabor-corpus/issues'
+			'https://github.com/docenos/docenos-corpus/issues'
 		);
 		await expect(page.getByText('Zgłoszenia na GitHubie są publiczne.')).toBeVisible();
 		await page.goto('/en/support');
@@ -484,7 +510,7 @@ test.describe('landing @online', () => {
 		// narrowest phone is the reader this book is set for.
 		await page.setViewportSize({ width: 320, height: 568 });
 		await page.goto('/pl');
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		const damage: string[] = [];
 		for (const path of ['/pl', '/en', '/pl/support', '/en/support']) {
 			await page.goto(path);
@@ -503,7 +529,7 @@ test.describe('landing @online', () => {
 		await page.goto('/en');
 		await expect(page.getByRole('link', { name: 'source code on GitHub' })).toHaveAttribute(
 			'href',
-			'https://github.com/scrutabor'
+			'https://github.com/docenos'
 		);
 	});
 });

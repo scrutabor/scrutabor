@@ -24,7 +24,7 @@ for (const language of ['pl', 'en'] as const) {
 	for (const item of texts) {
 		test(`@reader ${language}: ${item.slug} complete narrow Canon`, async ({ page }) => {
 			await page.setViewportSize({ width: 320, height: 844 });
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/ordinarium/${item.slug}`);
 			await setHelp(page, 1);
 			await page.evaluate(() => document.fonts.ready);

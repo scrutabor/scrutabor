@@ -19,7 +19,7 @@ for (const formulary of formularies) {
 	test(`${formulary} keeps the English opening together with both Latin analyses`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		const text = `${formulary}-epistola`;
 		const route = `/app/en/formularium/${formulary}`;
 		await page.goto(route);

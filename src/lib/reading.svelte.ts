@@ -40,9 +40,9 @@ export function resolveTheme(choice: Appearance, prefersDark: boolean) {
 }
 
 export function readPreferences(get: (key: string) => string | null) {
-	const theme = get('scrutabor-theme');
-	const step = get('scrutabor-reading');
-	const spacing = get('scrutabor-spacing');
+	const theme = get('docenos-theme');
+	const step = get('docenos-reading');
+	const spacing = get('docenos-spacing');
 	return {
 		appearance: (theme === 'church'
 			? 'dark'
@@ -51,7 +51,7 @@ export function readPreferences(get: (key: string) => string | null) {
 				: 'auto') as Appearance,
 		size: step && Object.hasOwn(STEPS, step) ? (step as Step) : ('normal' as const),
 		spacing: (spacing === 'compact' || spacing === 'relaxed' ? spacing : 'standard') as Spacing,
-		numbers: get('scrutabor-numbers') !== 'off'
+		numbers: get('docenos-numbers') !== 'off'
 	};
 }
 
@@ -95,8 +95,8 @@ export function watchReading() {
 export function changeReading(next: Partial<typeof defaults> = defaults) {
 	Object.assign(reading, next);
 	apply();
-	writeStored('scrutabor-reading', reading.size);
-	writeStored('scrutabor-spacing', reading.spacing);
-	writeStored('scrutabor-numbers', reading.numbers ? 'on' : 'off');
-	writeStored('scrutabor-theme', reading.appearance);
+	writeStored('docenos-reading', reading.size);
+	writeStored('docenos-spacing', reading.spacing);
+	writeStored('docenos-numbers', reading.numbers ? 'on' : 'off');
+	writeStored('docenos-theme', reading.appearance);
 }

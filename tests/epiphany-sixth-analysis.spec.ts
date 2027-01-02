@@ -10,7 +10,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} sixth Epiphany ${item.part} keeps the contextual neuter case @reader`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			for (const [width, theme] of [
 				[320, 'dark'],
 				[1280, 'light']
@@ -41,7 +41,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} sixth Epiphany creverit retains its qualified future-perfect reading @reader`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		for (const [width, theme] of [
 			[320, 'dark'],
 			[1280, 'light']

@@ -4,7 +4,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} theme helper changes the loaded reader without losing its state`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-theme', 'light'));
+		await page.addInitScript(() => localStorage.setItem('docenos-theme', 'light'));
 		await page.goto(`/app/${language}/orationes/pater-noster`);
 		await setHelp(page, 1);
 		const root = page.locator('html');

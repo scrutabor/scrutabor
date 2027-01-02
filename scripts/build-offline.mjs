@@ -12,7 +12,7 @@
 // 12, where the prerendered shape would have passed a gigabyte.
 //
 //   node scripts/build-offline.mjs           → build-offline/
-//   node scripts/build-offline.mjs --zip     → …and Scrutabor-v<version>.zip
+//   node scripts/build-offline.mjs --zip     → …and DoceNos-v<version>.zip
 //
 // What the reader opens has to be obvious at a glance, so the folder holds
 // four things and no more:
@@ -45,7 +45,7 @@ import { BEACON_BLOCK, BEACON_HOST } from './beacon-block.mjs';
  * ritual bumps it with `npm version`, which also cuts the tag). It goes
  * into the zip's NAME — two copies on a disk must tell themselves apart
  * before anyone unzips them — and into the README; the folder inside
- * stays plain `Scrutabor`, so unzipping always yields the same shape. */
+ * stays plain `Doce Nos`, so unzipping always yields the same shape. */
 const VERSION = JSON.parse(readFileSync('package.json', 'utf8')).version;
 
 /** The commit this package was built from, stamped into the README the
@@ -67,7 +67,7 @@ const SITE = 'build';
 const RUNTIME = 'build-offline-runtime/offline.js';
 const STYLES = 'build-offline-runtime/style.css';
 const OUT = 'build-offline';
-/** The runtime lives here, and `__scrutabor_up` points at it. */
+/** The runtime lives here, and `__docenos_up` points at it. */
 const INNER = 'app';
 
 for (const required of [SITE, join(SITE, INNER), RUNTIME, STYLES]) {
@@ -105,7 +105,7 @@ let shell = template
 	.replace('%app.lang%', 'en')
 	.replace(
 		'%sveltekit.head%',
-		`${icon[0]}\n\t\t<title>Scrutabor</title>\n` +
+		`${icon[0]}\n\t\t<title>Doce Nos</title>\n` +
 			// The stylesheet, WRITTEN INTO THE SHELL rather than injected by
 			// the runtime or linked beside it, and both alternatives were
 			// tried. Injected, the document computes its styles once with the
@@ -129,10 +129,10 @@ let shell = template
 			<p lang="pl">Aby czytać tę kopię, włącz JavaScript w przeglądarce. Wszystkie teksty są w tym folderze.</p>
 			<p lang="en">Turn on JavaScript in your browser to read this copy. All the texts are in this folder.</p>
 		</div></noscript>
-		<div id="scrutabor"></div>
-		<script>window.__scrutabor_up = ${JSON.stringify(`${INNER}/`)};</script>
+		<div id="docenos"></div>
+		<script>window.__docenos_up = ${JSON.stringify(`${INNER}/`)};</script>
 		<script src="${INNER}/offline.js"></script>
-		<script>window.__scrutabor_boot();</script>`
+		<script>window.__docenos_boot();</script>`
 	);
 if (shell.includes('%')) {
 	const leftover = /%[a-z.]+%/.exec(shell);
@@ -167,8 +167,8 @@ for (const path of walk(OUT)) {
 // file is what a reader opens BEFORE index.html.
 writeFileSync(
 	join(OUT, 'README.txt'),
-	`Scrutabor — łaciński mszalik i modlitewnik z objaśnieniami do poszczególnych słów.
-Scrutabor — a Latin missal and prayer book with word-by-word explanations.
+	`Doce Nos — łaciński mszalik i modlitewnik z objaśnieniami do poszczególnych słów.
+Doce Nos — a Latin missal and prayer book with word-by-word explanations.
 Edition v${VERSION} · ${COMMIT.slice(0, 12)}${DIRTY ? ' (modified)' : ''}.
 
     Otwórz / Open: index.html
@@ -199,7 +199,7 @@ internetowa jest niedostępna.
 Keep this copy for reading offline, even when the website is
 unavailable.
 
-scrutabor.org
+docenos.org
 `
 );
 
@@ -249,11 +249,11 @@ console.log(`${OUT}/ — ${(bytes / 1048576).toFixed(1)} MB`);
 if (process.argv.includes('--zip')) {
 	// Unzipping must give ONE folder with a name a reader recognises, not
 	// three loose items in a Downloads directory.
-	const staged = 'Scrutabor';
-	const zip = `Scrutabor-v${VERSION}.zip`;
+	const staged = 'Doce Nos';
+	const zip = `DoceNos-v${VERSION}.zip`;
 	rmSync(staged, { recursive: true, force: true });
 	for (const stale of readdirSync('.')) {
-		if (/^Scrutabor(-v.*)?\.zip$/.test(stale)) rmSync(stale);
+		if (/^DoceNos(-v.*)?\.zip$/.test(stale)) rmSync(stale);
 	}
 	cpSync(OUT, staged, { recursive: true });
 	// The commit's time on every entry — directories too, they are entries

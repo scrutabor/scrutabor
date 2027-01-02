@@ -47,9 +47,9 @@ for (const lang of ['pl', 'en'] as const)
 				page
 			}) => {
 				await page.addInitScript((form) => {
-					localStorage.setItem('scrutabor-role', 'sacerdos');
-					localStorage.setItem('scrutabor-help', '1');
-					localStorage.setItem('scrutabor-mass-form', form);
+					localStorage.setItem('docenos-role', 'sacerdos');
+					localStorage.setItem('docenos-help', '1');
+					localStorage.setItem('docenos-mass-form', form);
 				}, form);
 				await page.goto(`/app/${lang}/ordo/${row.movement}?dies=${row.date}&missa=${row.mass}`);
 				const href = `/app/${lang}/${row.owner}#text-proprium-${row.slug}`;
@@ -118,9 +118,9 @@ test.describe('a word intent during document boot', () => {
 				{ tag: '@reader' },
 				async ({ page }) => {
 					await page.addInitScript(() => {
-						localStorage.setItem('scrutabor-role', 'sacerdos');
-						localStorage.setItem('scrutabor-help', '1');
-						localStorage.setItem('scrutabor-mass-form', 'lecta');
+						localStorage.setItem('docenos-role', 'sacerdos');
+						localStorage.setItem('docenos-help', '1');
+						localStorage.setItem('docenos-mass-form', 'lecta');
 					});
 					await page.goto('/app/en/ordo/conclusio?dies=2030-09-08');
 					const source = page.url();

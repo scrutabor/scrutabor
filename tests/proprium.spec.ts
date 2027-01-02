@@ -265,7 +265,7 @@ test('the Vigil Alleluia appears when Christmas Eve falls on Sunday', async ({ p
 
 test('Christmas Vigil selects only the preface appropriate to its weekday', async ({ page }) => {
 	await asIfItWere(page, OUTSIDE_ADVENT);
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.goto('/app/pl/ordo/canon?dies=2026-12-24');
 	const main = page.locator('main');
 	const originalMain = await main.elementHandle();
@@ -575,7 +575,7 @@ test('keyboard date navigation crosses month boundaries without adjacent-month b
 
 test('all seven calendar columns fit a phone at the largest reading size', async ({ page }) => {
 	await asIfItWere(page, '2026-09-18T10:00:00');
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.setViewportSize({ width: 375, height: 812 });
 	await page.goto('/app/pl/ordo?dies=2026-12-25');
 	const dialog = await openPicker(page);
@@ -605,7 +605,7 @@ test('all seven calendar columns fit a phone at the largest reading size', async
 for (const lang of ['pl', 'en']) {
 	test(`the calendar header fits a narrow phone with largest type in ${lang}`, async ({ page }) => {
 		await asIfItWere(page, '2026-09-18T10:00:00');
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.setViewportSize({ width: 320, height: 812 });
 		await page.goto(`/app/${lang}/ordo?dies=2026-09-21`);
 		const dialog = await openPicker(page);
@@ -818,7 +818,7 @@ for (const reading of ['normal', 'largest'] as const) {
 	}) => {
 		await asIfItWere(page, '2026-12-24T10:00:00');
 		if (reading === 'largest') {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		}
 		for (const [width, height] of [
 			[1280, 720],
@@ -922,7 +922,7 @@ test('a newly chosen day opens its day column at the top, with every Mass in vie
 	page
 }) => {
 	await asIfItWere(page, '2026-12-24T10:00:00');
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.setViewportSize({ width: 1280, height: 720 });
 	for (const lang of ['pl', 'en'] as const) {
 		await page.goto(`/app/${lang}/ordo`);
@@ -1200,7 +1200,7 @@ test('a choice made yesterday expires at midnight', async ({ page }) => {
 	await page.goto('/app/pl/ordo');
 	await page.evaluate(() =>
 		localStorage.setItem(
-			'scrutabor-day',
+			'docenos-day',
 			JSON.stringify({ date: '2026-11-29', mass: 'dominica-i-adventus', on: '2020-01-01' })
 		)
 	);

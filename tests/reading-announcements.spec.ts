@@ -10,8 +10,8 @@ for (const language of ['pl', 'en'] as const) {
 			page
 		}) => {
 			await page.addInitScript((form) => {
-				localStorage.setItem('scrutabor-role', 'sacerdos');
-				localStorage.setItem('scrutabor-mass-form', form);
+				localStorage.setItem('docenos-role', 'sacerdos');
+				localStorage.setItem('docenos-mass-form', form);
 			}, form);
 			await page.goto(`/app/${language}/ordo/catechumenorum?dies=2026-04-26`);
 			for (const role of ['epistola', 'evangelium'] as const) {
@@ -52,7 +52,7 @@ for (const language of ['pl', 'en'] as const) {
 					const physical = new URL(page.url());
 					const logical =
 						physical.protocol === 'file:'
-							? new URL(physical.hash.slice(1), 'https://scrutabor.invalid')
+							? new URL(physical.hash.slice(1), 'https://docenos.invalid')
 							: physical;
 					expect(logical.searchParams.get('w')).toBe(formulaWord);
 					await expect(dialog.locator('.head > a')).toHaveAttribute(
@@ -95,8 +95,8 @@ for (const language of ['pl', 'en'] as const) {
 
 		test(`${language} ${form}: the Passion has its announcement alone`, async ({ page }) => {
 			await page.addInitScript((form) => {
-				localStorage.setItem('scrutabor-role', 'sacerdos');
-				localStorage.setItem('scrutabor-mass-form', form);
+				localStorage.setItem('docenos-role', 'sacerdos');
+				localStorage.setItem('docenos-mass-form', form);
 			}, form);
 			await page.goto(`/app/${language}/ordo/catechumenorum?dies=2026-03-29`);
 			const reading = 'dominica-ii-passionis-evangelium';

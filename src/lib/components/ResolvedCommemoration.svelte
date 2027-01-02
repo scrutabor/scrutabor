@@ -43,7 +43,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.title.la} — Scrutabor</title>
+	<title>{data.title.la} — Doce Nos</title>
 	{#if rules.length}<meta name="description" content={rules[0]} />{/if}
 </svelte:head>
 

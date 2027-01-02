@@ -7,7 +7,7 @@ function fixture() {
 	responses.set('/sitemap.xml', {
 		status: 200,
 		type: 'application/xml',
-		body: `<urlset>${pages.map((p) => `<url><loc>https://scrutabor.org${p}</loc></url>`).join('')}</urlset>`
+		body: `<urlset>${pages.map((p) => `<url><loc>https://docenos.org${p}</loc></url>`).join('')}</urlset>`
 	});
 	for (const path of [...pages, '/404', '/pl/404', '/en/404'])
 		responses.set(path, {

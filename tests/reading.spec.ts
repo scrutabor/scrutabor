@@ -329,7 +329,7 @@ test(
 		await page.setViewportSize({ width: 320, height: 760 });
 		await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
 
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.setViewportSize({ width: 922, height: 760 });
 		await page.goto('/app/pl/litaniae/lauretanae');
 		await expect.poll(compactShape).toEqual({ columnCount: 1, pageOverflow: 0 });
@@ -460,7 +460,7 @@ test('dictionary and grammar layers keep a modest shared indent', async ({ page 
 	// short labels that they still read as one row.
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/app/pl/orationes/pater-noster?w=w007');
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	await settled(page);
 
@@ -543,7 +543,7 @@ test('a pronunciation moves to the next line as one unit', async ({ page }) => {
 	// transcription and its preceding middot travel together instead.
 	await page.setViewportSize({ width: 800, height: 600 });
 	await page.goto('/app/pl/orationes/pater-noster?w=w007');
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	await settled(page);
 
@@ -1192,7 +1192,7 @@ test(
 						window.scrollTo(0, 0);
 						window.scrollTo(0, 600);
 					});
-					return page.evaluate(() => localStorage.getItem('scrutabor-pos:ordinarium/credo'));
+					return page.evaluate(() => localStorage.getItem('docenos-pos:ordinarium/credo'));
 				},
 				{ intervals: [1400, 1400, 1400, 1400], timeout: 15000 }
 			)
@@ -1224,7 +1224,7 @@ test(
 		await page.goto('/app/pl');
 		await page.evaluate(() => {
 			localStorage.setItem(
-				'scrutabor-pos:ordinarium/credo',
+				'docenos-pos:ordinarium/credo',
 				JSON.stringify({ y: 600, t: Date.now() - 13 * 60 * 60 * 1000 })
 			);
 		});
@@ -1239,7 +1239,7 @@ test(
 		// the initial top-of-page state before a starved afterNavigate callback had
 		// read the ribbon at all and therefore pass without exercising expiry.
 		await expect
-			.poll(() => page.evaluate(() => localStorage.getItem('scrutabor-pos:ordinarium/credo')))
+			.poll(() => page.evaluate(() => localStorage.getItem('docenos-pos:ordinarium/credo')))
 			.toBeNull();
 		expect(await page.evaluate(() => window.scrollY)).toBeLessThan(10);
 	}

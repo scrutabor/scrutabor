@@ -30,7 +30,7 @@
 </script>
 
 <svelte:head>
-	<title>Ordo Missæ — Scrutabor</title>
+	<title>Ordo Missæ — Doce Nos</title>
 	<meta name="description" content={msgs.ordoDescription} />
 </svelte:head>
 

@@ -431,7 +431,7 @@ test('Back restores the query, results, and scroll position before a second resu
 	await expect(page).not.toHaveURL(atRoute('/app/pl/search', '?q=Pater'));
 	await settled(page);
 	const before = await page.evaluate(() => {
-		const saved = sessionStorage.getItem('scrutabor-search-return');
+		const saved = sessionStorage.getItem('docenos-search-return');
 		return saved ? (JSON.parse(saved).y as number) : -1;
 	});
 	expect(before).toBeGreaterThan(0);

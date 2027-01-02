@@ -1,12 +1,12 @@
 {
 	"note": "Written by scripts/vendor-corpus.mjs. Checked by scripts/provenance.test.ts.",
 	"corpus": {
-		"repository": "scrutabor-corpus",
-		"commit": "9049d0d987a847c4dfaf82b8f79a4611bcf738a5",
+		"repository": "docenos-corpus",
+		"commit": "669a5c877d38714086e321088251678e2347bd8b",
 		"dirty": false
 	},
 	"edition": "6.12.0",
 	"schema_version": "0.21.0",
 	"files": 5279,
-	"sha256": "540e4a934ff12090558eac17d7dbd4845752901fbda2528b493bbeac0abc40d4"
+	"sha256": "7983fae09eb8b753a480b75a31720c117cb16fa370325a9293ab7acc4c0fbe09"
 }

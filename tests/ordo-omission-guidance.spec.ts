@@ -227,8 +227,8 @@ for (const language of ['pl', 'en'] as const) {
 			page
 		}) => {
 			await page.addInitScript((form) => {
-				localStorage.setItem('scrutabor-role', 'sacerdos');
-				localStorage.setItem('scrutabor-mass-form', form);
+				localStorage.setItem('docenos-role', 'sacerdos');
+				localStorage.setItem('docenos-mass-form', form);
 			}, form);
 			for (const [date, mass, omitted] of [
 				['2026-03-15', 'dominica-iv-in-quadragesima', false],
@@ -279,9 +279,9 @@ for (const language of ['pl', 'en'] as const) {
 			async ({ page }) => {
 				await page.setViewportSize({ width: 320, height: 740 });
 				await page.addInitScript(() => {
-					localStorage.setItem('scrutabor-role', 'populus');
+					localStorage.setItem('docenos-role', 'populus');
 					localStorage.setItem(
-						'scrutabor-pos:ordo/offertorium',
+						'docenos-pos:ordo/offertorium',
 						JSON.stringify({ y: 4800, t: Date.now() })
 					);
 				});
@@ -347,7 +347,7 @@ for (const language of ['pl', 'en'] as const) {
 	}) => {
 		await page.setViewportSize({ width: 320, height: 740 });
 		await page.addInitScript(() => {
-			localStorage.setItem('scrutabor-role', 'populus');
+			localStorage.setItem('docenos-role', 'populus');
 			// Nothing orders a zero-delay timer before the next two frames, and WebKit ran
 			// one after them. Run each such timer late here, and keep the ones still waiting.
 			const timer = window.setTimeout.bind(window);
@@ -395,7 +395,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} a failed dated payload keeps full Lavabo and recovers its prescribed view @online`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 		const pattern = `**/artifacts/proprium/${language}/pack-*.json`;
 		await page.route(pattern, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
 		await page.goto(`/app/${language}/ordo/offertorium?dies=2026-03-29`);
@@ -416,7 +416,7 @@ test.describe('pending omitted citations', () => {
 		test(`${language} a pending omitted citation lands once and yields to gestures and a newer Mass @online`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+			await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 			for (const action of [
 				'landing',
 				'gesture',
@@ -447,7 +447,7 @@ test.describe('pending omitted citations', () => {
 					// Reuse the preceding real picker's remembered row, without a test clock guess.
 					if (implicit)
 						expect(
-							await page.evaluate(() => JSON.parse(localStorage.getItem('scrutabor-day')!))
+							await page.evaluate(() => JSON.parse(localStorage.getItem('docenos-day')!))
 						).toMatchObject({ date: '2026-03-29', mass: 'dominica-ii-passionis' });
 					const mass = action === 'explicit-gesture' ? '&missa=dominica-ii-passionis' : '';
 					const query = implicit ? 'w=lavabo.w075' : `dies=2026-03-29${mass}&w=lavabo.w075`;
@@ -519,7 +519,7 @@ for (const lang of ['pl', 'en'] as const) {
 	test(`${lang} the Easter Vigil sets the preparation and Last Gospel aside for study`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-mass-form', 'cantu'));
+		await page.addInitScript(() => localStorage.setItem('docenos-mass-form', 'cantu'));
 		const route = `/app/${lang}/ordo/`;
 		const day = 'dies=2026-04-04';
 		await page.goto(`${route}praeparatio?${day}`);

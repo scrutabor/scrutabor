@@ -10,7 +10,7 @@ const parents = [
 for (const language of ['pl', 'en'] as const) {
 	for (const parent of parents) {
 		test(`${language} ${parent} retains the shared quos analysis @reader`, async ({ page }) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			for (const [width, theme] of [
 				[320, 'dark'],
 				[1280, 'light']

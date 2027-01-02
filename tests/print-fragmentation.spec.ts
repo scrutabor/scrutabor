@@ -39,9 +39,9 @@ test('actual bilingual A4 pages keep the Secret opening and separate the final r
 }, testInfo) => {
 	test.skip(browserName !== 'chromium', 'Native PDF generation is Chromium-only.');
 	await page.addInitScript(() => {
-		localStorage.setItem('scrutabor-help', '2');
-		localStorage.setItem('scrutabor-reading', 'normal');
-		localStorage.setItem('scrutabor-theme', 'light');
+		localStorage.setItem('docenos-help', '2');
+		localStorage.setItem('docenos-reading', 'normal');
+		localStorage.setItem('docenos-theme', 'light');
 	});
 	await page.setViewportSize({ width: 1512, height: 1000 });
 	await page.goto('/app/en/formularium/sanctissimae-trinitatis');
@@ -77,8 +77,8 @@ test('a continued bilingual source row clears its response on the next actual sh
 }, testInfo) => {
 	test.skip(browserName !== 'chromium', 'Native PDF generation is Chromium-only.');
 	await page.addInitScript(() => {
-		localStorage.setItem('scrutabor-help', '2');
-		localStorage.setItem('scrutabor-reading', 'normal');
+		localStorage.setItem('docenos-help', '2');
+		localStorage.setItem('docenos-reading', 'normal');
 	});
 	await page.setViewportSize({ width: 1512, height: 1000 });
 	await page.goto('/app/en/formularium/sanctissimae-trinitatis');
@@ -134,10 +134,10 @@ for (const lang of ['pl', 'en'] as const) {
 		page
 	}, testInfo) => {
 		await page.addInitScript(() => {
-			localStorage.setItem('scrutabor-help', '1');
-			localStorage.setItem('scrutabor-reading', 'largest');
-			localStorage.setItem('scrutabor-role', 'populus');
-			localStorage.setItem('scrutabor-mass-form', 'cantu');
+			localStorage.setItem('docenos-help', '1');
+			localStorage.setItem('docenos-reading', 'largest');
+			localStorage.setItem('docenos-role', 'populus');
+			localStorage.setItem('docenos-mass-form', 'cantu');
 		});
 		await page.setViewportSize({ width: 320, height: 800 });
 		await page.goto(`/app/${lang}/ordo/catechumenorum?dies=2026-11-01`);

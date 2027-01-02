@@ -1,56 +1,56 @@
-// Renders the installable-app icons from the brand mark.
-//
-// Two shapes, because a launcher needs both: the plain icon keeps the
-// rounded square of the favicon, the maskable one bleeds the red to the
-// edges and keeps the S inside the safe circle (the launcher applies its
-// own silhouette and would otherwise clip a rounded corner).
-//
-// Run after any change to the mark:  node scripts/make-icons.mjs
-// Chromium comes from the dev dependency that already runs the e2e suite,
-// so this adds nothing to the dependency budget.
+// Refresh the standalone favicon and the installation icons together.
+// Run node scripts/make-icons.mjs followed by node scripts/social-card.mjs.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { portal, smallMark } from '../src/lib/assets/portal.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(root, 'static');
 
-const RED = '#9e2b1e';
-const PAPER = '#f7f1e6';
-const FONT = "Georgia, 'Times New Roman', serif";
-
-// baseline/size are in a 64-unit box, matching src/lib/assets/favicon.svg
-const plain = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-	<rect width="64" height="64" rx="13" fill="${RED}"/>
-	<text x="32" y="54.7" text-anchor="middle" font-family="${FONT}" font-weight="bold"
-		font-size="65.8" fill="${PAPER}">S</text>
-</svg>`;
-
-// The safe zone is the inner 80% circle: the S shrinks to ~72% of the
-// box so no launcher mask can bite into it.
-const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-	<rect width="64" height="64" fill="${RED}"/>
-	<text x="32" y="49.5" text-anchor="middle" font-family="${FONT}" font-weight="bold"
-		font-size="47" fill="${PAPER}">S</text>
-</svg>`;
+// The tab has its own colour scheme. Start with the small drawing even
+// when the browser doesn't supply a viewport for its icon.
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16" fill="${portal.light.frame}">
+	<style>
+		@media (width > ${smallMark}px) {
+			.medium { display: inline }
+			.strong { display: none }
+		}
+		@media (prefers-color-scheme: dark) {
+			svg { fill: ${portal.dark.frame} }
+			.letter { fill: ${portal.dark.ink} }
+		}
+	</style>
+	<path class="medium" display="none" d="${portal.medium}" />
+	<path class="strong" d="${portal.strong}" />
+	<path d="${portal.diamond}" />
+	<path class="letter medium" display="none" fill="${portal.light.ink}" fill-rule="evenodd" d="${portal.letter}" />
+	<path class="letter strong" fill="${portal.light.ink}" fill-rule="evenodd" d="${portal.smallLetter}" />
+</svg>
+`;
+writeFileSync(join(root, 'src/lib/assets/favicon.svg'), icon);
+const src = 'data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64');
 
 const targets = [
-	{ svg: plain, size: 192, file: 'icon-192.png' },
-	{ svg: plain, size: 512, file: 'icon-512.png' },
-	{ svg: maskable, size: 512, file: 'icon-maskable-512.png' }
+	{ scale: 0.8, size: 192, file: 'icon-192.png' },
+	{ scale: 0.8, size: 512, file: 'icon-512.png' },
+	// Keep the bottom corners within the launcher's 80% safe circle.
+	{ scale: 0.66, size: 512, file: 'icon-maskable-512.png' }
 ];
 
 const browser = await chromium.launch();
-const page = await browser.newPage();
+const page = await browser.newPage({ colorScheme: 'light' });
 mkdirSync(OUT, { recursive: true });
 
-for (const { svg, size, file } of targets) {
+for (const { scale, size, file } of targets) {
 	await page.setViewportSize({ width: size, height: size });
+	const mark = Math.round(size * scale);
 	await page.setContent(
-		`<style>html,body{margin:0;padding:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`
+		`<style>body{margin:0;display:grid;place-items:center;height:100vh;background:white}</style>
+		<img src="${src}" width="${mark}" height="${mark}" alt="">`
 	);
-	writeFileSync(join(OUT, file), await page.locator('svg').screenshot({ omitBackground: true }));
+	await page.screenshot({ path: join(OUT, file) });
 	console.log(`${file} — ${size}×${size}`);
 }
 

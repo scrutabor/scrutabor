@@ -46,7 +46,7 @@ async function holdIntent(page: Page) {
 	await page.evaluate(
 		() =>
 			new Promise<void>((resolve, reject) => {
-				const open = indexedDB.open('scrutabor-sw', 1);
+				const open = indexedDB.open('docenos-sw', 1);
 				open.onerror = () => reject(open.error);
 				open.onsuccess = () => {
 					const db = open.result;

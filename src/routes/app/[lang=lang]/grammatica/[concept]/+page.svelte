@@ -10,12 +10,12 @@
 	const pageTitle = $derived(
 		concept
 			? concept.label[lang].replace(/^./u, (letter) => letter.toLocaleUpperCase(lang))
-			: 'Scrutabor'
+			: 'Doce Nos'
 	);
 </script>
 
 <svelte:head>
-	<title>{concept ? `${pageTitle} — Scrutabor` : pageTitle}</title>
+	<title>{concept ? `${pageTitle} — Doce Nos` : pageTitle}</title>
 	{#if concept}
 		<meta name="description" content={concept.what[lang]} />
 	{/if}

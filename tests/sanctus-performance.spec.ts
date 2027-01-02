@@ -60,8 +60,8 @@ for (const lang of ['pl', 'en'] as const)
 			}) => {
 				await page.setViewportSize({ width, height: 900 });
 				await page.addInitScript((selected) => {
-					localStorage.setItem('scrutabor-role', selected);
-					localStorage.setItem('scrutabor-mass-form', 'cantu');
+					localStorage.setItem('docenos-role', selected);
+					localStorage.setItem('docenos-mass-form', 'cantu');
 				}, who);
 				await page.goto(`/app/${lang}/ordinarium/sanctus`);
 				const note = page.locator('.who-performance');
@@ -96,8 +96,8 @@ for (const lang of ['pl', 'en'] as const)
 			page
 		}) => {
 			await page.addInitScript((selected) => {
-				localStorage.setItem('scrutabor-role', selected);
-				localStorage.setItem('scrutabor-mass-form', 'cantu');
+				localStorage.setItem('docenos-role', selected);
+				localStorage.setItem('docenos-mass-form', 'cantu');
 			}, who);
 			await page.goto(`/app/${lang}/ordo/canon`);
 			await expect(page.locator('.who-performance')).toHaveText(words[lang].performance);

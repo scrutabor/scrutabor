@@ -64,7 +64,7 @@ for (const theme of ['light', 'dark'] as const) {
 				// instead makes axe sample colours mid-transition, and a blend of
 				// the two themes fails every check while nothing is wrong.
 				await page.addInitScript((t) => {
-					localStorage.setItem('scrutabor-theme', t);
+					localStorage.setItem('docenos-theme', t);
 				}, theme);
 				await page.goto(path);
 				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -129,7 +129,7 @@ for (const theme of ['light', 'dark'] as const) {
 			{ tag: '@commit' },
 			async ({ page }) => {
 				await page.addInitScript((t) => {
-					localStorage.setItem('scrutabor-theme', t);
+					localStorage.setItem('docenos-theme', t);
 				}, theme);
 				await page.setViewportSize({ width, height: 812 });
 				await page.goto('/app/pl/ordo?dies=2026-12-24');
@@ -170,7 +170,7 @@ test.describe('at the largest reading size', () => {
 				['catalog', 'ordo movement', 'reading page'].includes(name) ? { tag: '@commit' } : {},
 				async ({ page }) => {
 					await page.addInitScript(() => {
-						localStorage.setItem('scrutabor-reading', 'largest');
+						localStorage.setItem('docenos-reading', 'largest');
 					});
 					await page.setViewportSize({ width, height: 812 });
 					await page.goto(path);

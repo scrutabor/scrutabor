@@ -6,7 +6,7 @@ for (const lang of ['pl', 'en'] as const) {
 			test(`@reader ${lang} ${size} ${theme} pager preserves whole words at 320px`, async ({
 				page
 			}) => {
-				await page.addInitScript((size) => localStorage.setItem('scrutabor-reading', size), size);
+				await page.addInitScript((size) => localStorage.setItem('docenos-reading', size), size);
 				await page.setViewportSize({ width: 320, height: 900 });
 				await page.goto(`/app/${lang}/formularium/dominica-ii-post-pascha`);
 				await setTheme(page, theme);
@@ -61,7 +61,7 @@ for (const lang of ['pl', 'en'] as const) {
 	test(`@reader ${lang} single-ended and Latin pager titles retain their identity`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.setViewportSize({ width: 320, height: 900 });
 		await page.goto(`/app/${lang}/orationes/pater-noster`);
 		const pager = page.locator('nav.pager');
@@ -78,7 +78,7 @@ for (const lang of ['pl', 'en'] as const) {
 }
 
 test('@reader a genuinely unbreakable title still fits without clipping', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.setViewportSize({ width: 320, height: 900 });
 	await page.goto('/app/en/ordinarium/gloria');
 	const pager = page.locator('nav.pager');

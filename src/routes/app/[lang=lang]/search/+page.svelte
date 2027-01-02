@@ -25,7 +25,7 @@
 	let addressPending = false;
 	let restoreY: number | undefined;
 	let restored = false;
-	const RETURN_POSITION = 'scrutabor-search-return';
+	const RETURN_POSITION = 'docenos-search-return';
 
 	function writeQuery() {
 		addressPending = false;
@@ -144,7 +144,7 @@
 </script>
 
 <svelte:head>
-	<title>{msgs.searchTitle} — Scrutabor</title>
+	<title>{msgs.searchTitle} — Doce Nos</title>
 	<meta name="robots" content="noindex, follow" />
 </svelte:head>
 

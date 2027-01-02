@@ -43,6 +43,7 @@ function digestOfVendoredData(): { sha256: string; files: number } {
 
 describe('the corpus this app ships', () => {
 	it('says which commit it came from', () => {
+		expect(provenance.corpus.repository).toBe('docenos-corpus');
 		expect(provenance.corpus.commit).toMatch(/^[0-9a-f]{40}$/);
 		expect(provenance.schema_version).toMatch(/^\d+\.\d+\.\d+$/);
 		expect(provenance.edition, 'the reader edition names its own version').toMatch(

@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>{msgs.grammarPageTitle} — Scrutabor</title>
+	<title>{msgs.grammarPageTitle} — Doce Nos</title>
 	<meta name="description" content={msgs.grammarDescription} />
 </svelte:head>
 

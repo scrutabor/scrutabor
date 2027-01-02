@@ -1,6 +1,6 @@
 import { readStored, writeStored } from './storage';
 
-const key = 'scrutabor-bookmarks';
+const key = 'docenos-bookmarks';
 const pathPattern =
 	/^\/(?:orationes|ordinarium|defunctorum|litaniae|psalmi|ordo|formularium|commemoratio)\/[a-z0-9][a-z0-9-]*$/;
 

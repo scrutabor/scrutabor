@@ -69,7 +69,7 @@ for (const [lemma, word, senses] of modernCards) {
 	test(`English ${lemma} qualifies traditional senses on both dictionary and word cards`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		for (const [width, theme] of [
 			[320, 'dark'],
 			[1280, 'light']

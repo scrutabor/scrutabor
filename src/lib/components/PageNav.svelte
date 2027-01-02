@@ -24,7 +24,7 @@
 	<BookNav {lang} {...book} />
 {:else}
 	<nav>
-		<ol class="trail smallcaps"><li><a href="/{lang}" class="back">scrutabor</a></li></ol>
+		<ol class="trail smallcaps"><li><a href="/{lang}" class="back">Doce Nos</a></li></ol>
 		<div class="nav-right"><LangMenu {lang} {base} /><ReadingPreferences {lang} /></div>
 	</nav>
 {/if}
@@ -34,7 +34,7 @@
 	   everything else — and on the smallest phone at the largest size the
 	   three of them plus the way back no longer fit on one line. They wrap
 	   rather than push the page sideways. (Nothing to do with the size
-	   setting in particular: a longer word than "scrutabor" would have
+	   setting in particular: a longer word than "Doce Nos" would have
 	   done it too.) */
 	nav {
 		display: flex;
@@ -55,7 +55,7 @@
 
 	/* Every crumb the same height, whatever case it is written in.
 	   `font-variant-caps: small-caps` only shrinks LOWERCASE letters;
-	   capitals keep their full height. So "scrutabor" came out uniformly
+	   capitals keep their full height. So "doce nos" came out uniformly
 	   small and "Ordo Missæ" came out with two full-height letters
 	   standing over small ones, and the second crumb read as though it
 	   were set larger (owner, 2026-08-07 — it is not: both compute to

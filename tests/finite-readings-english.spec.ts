@@ -113,7 +113,7 @@ for (const subject of cases) {
 
 test('English Communion purpose remains readable at the largest size', async ({ page }) => {
 	await page.goto(`/app/en/formularium/${blood}`);
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	await setHelp(page, 1);
 	const button = page.locator(`button[id="${blood}-communio.w006"]`);

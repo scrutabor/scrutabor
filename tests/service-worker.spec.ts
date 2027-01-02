@@ -283,23 +283,23 @@ test.describe('two worker versions, one book @online', () => {
 			page
 		}) => {
 			await page.addInitScript(() => {
-				const key = 'scrutabor-test-document-loads';
+				const key = 'docenos-test-document-loads';
 				sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? '0') + 1));
 				sessionStorage.setItem(
-					'scrutabor-test-controller-at-start',
+					'docenos-test-controller-at-start',
 					String(!!navigator.serviceWorker.controller)
 				);
 			});
 			await page.goto(`${origin}/app/pl`);
 			await ready(page);
 			// The first activation claims this document without reloading it.
-			expect(
-				await page.evaluate(() => sessionStorage.getItem('scrutabor-test-document-loads'))
-			).toBe('1');
+			expect(await page.evaluate(() => sessionStorage.getItem('docenos-test-document-loads'))).toBe(
+				'1'
+			);
 			await expect(page.locator('.update-notice')).toHaveCount(0);
 			if (controlledOnLoad) await page.reload();
 			expect(
-				await page.evaluate(() => sessionStorage.getItem('scrutabor-test-controller-at-start'))
+				await page.evaluate(() => sessionStorage.getItem('docenos-test-controller-at-start'))
 			).toBe(String(controlledOnLoad));
 			const loadsBeforeUpdate = controlledOnLoad ? 2 : 1;
 			state.suffix = 'B';
@@ -322,7 +322,7 @@ test.describe('two worker versions, one book @online', () => {
 						'controllerchange',
 						() => {
 							sessionStorage.setItem(
-								'scrutabor-test-accepted-worker-controls',
+								'docenos-test-accepted-worker-controls',
 								String(navigator.serviceWorker.controller === waiting)
 							);
 						},
@@ -338,13 +338,13 @@ test.describe('two worker versions, one book @online', () => {
 			await page.waitForSelector('html[data-hydrated]', { state: 'attached' });
 			await expect(notice).toHaveCount(0);
 			expect(
-				await page.evaluate(() => sessionStorage.getItem('scrutabor-test-accepted-worker-controls'))
+				await page.evaluate(() => sessionStorage.getItem('docenos-test-accepted-worker-controls'))
 			).toBe('true');
 			// The accepted worker controls the book, with exactly one reload.
 			await page.waitForTimeout(800);
-			expect(
-				await page.evaluate(() => sessionStorage.getItem('scrutabor-test-document-loads'))
-			).toBe(String(loadsBeforeUpdate + 1));
+			expect(await page.evaluate(() => sessionStorage.getItem('docenos-test-document-loads'))).toBe(
+				String(loadsBeforeUpdate + 1)
+			);
 		});
 	}
 
@@ -411,7 +411,7 @@ test.describe('two worker versions, one book @online', () => {
 			page.evaluate(
 				() =>
 					new Promise((resolve) => {
-						const open = indexedDB.open('scrutabor-sw', 1);
+						const open = indexedDB.open('docenos-sw', 1);
 						open.onupgradeneeded = () => open.result.createObjectStore('state');
 						open.onsuccess = () => {
 							const get = open.result

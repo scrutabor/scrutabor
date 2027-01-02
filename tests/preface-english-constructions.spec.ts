@@ -27,7 +27,7 @@ for (const [subject, groups] of Object.entries(subjects)) {
 	test(`English ${subject} presents complete constructions with every member accessible`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/en/ordinarium/praefatio-${subject}`);
 		await setHelp(page, 1);
 		for (const [width, theme] of [

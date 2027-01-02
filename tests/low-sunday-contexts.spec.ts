@@ -68,7 +68,7 @@ for (const language of ['pl', 'en'] as const) {
 test('@reader Polish Thomas keeps the joint condition and negative government', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.goto('/app/pl/formularium/dominica-in-albis');
 	await setHelp(page, 1);
 	await expect(page.locator('[id="dominica-in-albis-evangelium.w108"] rt')).toHaveText(

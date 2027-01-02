@@ -8,7 +8,7 @@ import { readStored, writeStored } from '$lib/storage';
 export const PRAYER_FORMS = ['basic', 'extended'] as const;
 export type PrayerForm = (typeof PRAYER_FORMS)[number];
 
-const KEY = 'scrutabor-prayer-form';
+const KEY = 'docenos-prayer-form';
 
 function stored(): PrayerForm {
 	if (!browser) return 'basic';

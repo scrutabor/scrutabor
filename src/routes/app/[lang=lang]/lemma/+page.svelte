@@ -68,7 +68,7 @@
 <svelte:window onpopstate={loadEntry} onhashchange={loadEntry} />
 
 <svelte:head>
-	<title>{headword ? `${headword} — Scrutabor` : `Scrutabor`}</title>
+	<title>{headword ? `${headword} — Doce Nos` : `Doce Nos`}</title>
 	{#if sense}<meta name="description" content={sense.senses.join(', ')} />{/if}
 </svelte:head>
 

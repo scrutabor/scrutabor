@@ -112,7 +112,7 @@ test('Polish purpose and causative groups remain stable at the largest size', as
 		['purificatio-beatae-mariae-virginis', 'collecta', 'w024', 'sprawił, abyśmy', 2]
 	] as const) {
 		await page.goto(`/app/pl/formularium/${day}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${day}-${part}.${word}"]`);

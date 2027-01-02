@@ -127,7 +127,7 @@ export async function goto(url: string | URL) {
  * not changed and the page must not be re-rendered under the reader.
  */
 function shallowAddress(url: string | URL): string {
-	const parsed = new URL(url, 'https://scrutabor.invalid');
+	const parsed = new URL(url, 'https://docenos.invalid');
 	// The inner fragment can identify the part of a compound reading that
 	// owns a bare word or segment id. Query updates must not erase that context.
 	return `#${routeOf(parsed)}${parsed.hash}`;

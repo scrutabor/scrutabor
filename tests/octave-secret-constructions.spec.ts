@@ -11,7 +11,7 @@ for (const day of ['in-octava-nativitatis', 'dominica-in-septuagesima']) {
 		test(`${language} ${day} preserves the shared Secret construction @reader`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			const cases = [
 				{
 					first: 1,

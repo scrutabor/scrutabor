@@ -34,8 +34,8 @@ for (const lang of ['pl', 'en'] as const) {
 				page
 			}) => {
 				await page.addInitScript((selected) => {
-					localStorage.setItem('scrutabor-role', 'sacerdos');
-					localStorage.setItem('scrutabor-mass-form', selected);
+					localStorage.setItem('docenos-role', 'sacerdos');
+					localStorage.setItem('docenos-mass-form', selected);
 				}, form);
 				await page.goto(`/app/${lang}/ordo/catechumenorum${choice.query}`);
 				await setHelp(page, 0);
@@ -112,7 +112,7 @@ for (const lang of ['pl', 'en'] as const) {
 	test(`${lang} neutral folded and revealed preparation retains every construction member @reader`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'populus'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'populus'));
 		await page.goto(`/app/${lang}/ordo/catechumenorum?missa=none`);
 		const section = page.locator('section.part').filter({
 			has: page.locator('.part-title, .unfold-title').filter({ hasText: /^Munda cor meum$/ })
@@ -138,7 +138,7 @@ for (const lang of ['pl', 'en'] as const) {
 	});
 
 	test(`${lang} Last Gospel has no Munda body or second preparation @reader`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 		await page.goto(`/app/${lang}/ordo/conclusio?missa=none`);
 		await expect(page.locator('[id="evangelium-ultimum.w001"]')).toHaveCount(1);
 		await expect(page.locator('[id^="munda-cor-meum."]')).toHaveCount(0);
@@ -146,7 +146,7 @@ for (const lang of ['pl', 'en'] as const) {
 	});
 
 	test(`${lang} slow and failed proper never gates fixed Munda @online`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 		let fail!: () => void;
 		const pending = new Promise<void>((resolve) => {
 			fail = resolve;

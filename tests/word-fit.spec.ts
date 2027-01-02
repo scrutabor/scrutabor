@@ -24,7 +24,7 @@ for (const lang of ['pl', 'en']) {
 			page
 		}) => {
 			await page.setViewportSize({ width, height: 900 });
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${lang}/ordinarium/praefatio-apostolorum`);
 			await setHelp(page, 1);
 			const word = page.locator('button#w049');

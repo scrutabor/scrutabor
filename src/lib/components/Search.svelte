@@ -2,6 +2,7 @@
 	import { M, type Lang } from '$lib/i18n';
 	import { isPlainClick } from '$lib/page-navigation';
 	import { where } from '$lib/where.svelte';
+	import Icon from './Icon.svelte';
 
 	let { lang, onclose }: { lang: Lang; onclose?: () => void } = $props();
 	const msgs = $derived(M[lang]);
@@ -24,21 +25,19 @@
 
 <a
 	class="search-trigger"
+	class:icon-action={!!onclose}
 	href={searchHref}
 	data-sveltekit-reload
 	aria-label={msgs.searchLabel}
 	title={msgs.searchLabel}
 	onclick={focusPageSearch}
 >
-	<svg viewBox="0 0 24 24" aria-hidden="true">
-		<circle cx="10.8" cy="10.8" r="6.4" />
-		<path d="m15.6 15.6 4.2 4.2" />
-	</svg>
-	<span>{onclose ? msgs.reader.find : msgs.searchLabel}</span>
+	<Icon name="search" size={onclose ? 20 : 21} />
+	<span class:sr-only={!!onclose}>{onclose ? msgs.reader.find : msgs.searchLabel}</span>
 </a>
 
 <style>
-	.search-trigger {
+	.search-trigger:not(.icon-action) {
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -54,18 +53,9 @@
 		text-transform: uppercase;
 	}
 
-	.search-trigger:hover {
+	.search-trigger:not(.icon-action):hover {
 		background: var(--wash);
 		color: var(--ink);
-	}
-
-	.search-trigger svg {
-		width: 1.05rem;
-		height: 1.05rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.8;
-		stroke-linecap: round;
 	}
 
 	@media print {

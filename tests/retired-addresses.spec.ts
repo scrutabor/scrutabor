@@ -100,10 +100,7 @@ async function restoreQuery(page: import('@playwright/test').Page, query: string
 	await page.evaluate((query) => {
 		const original = location.href;
 		const folder = location.protocol === 'file:';
-		const url = new URL(
-			folder ? location.hash.slice(1) : location.href,
-			'https://scrutabor.invalid'
-		);
+		const url = new URL(folder ? location.hash.slice(1) : location.href, 'https://docenos.invalid');
 		const restored = new URL(`${url.pathname}?${query}`, url);
 		history.pushState(
 			history.state,

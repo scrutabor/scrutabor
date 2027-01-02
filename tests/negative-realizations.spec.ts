@@ -96,7 +96,7 @@ for (const [language, word, gloss, members] of [
 			word
 		);
 		await page.goto(route);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${id}"]`);

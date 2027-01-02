@@ -43,7 +43,7 @@ export function writeOrdoChoice(url: URL, choice: OrdoChoice): void {
 }
 
 export function ordoHref(href: string, choice: OrdoChoice): string {
-	const url = new URL(href, 'https://scrutabor.invalid');
+	const url = new URL(href, 'https://docenos.invalid');
 	writeOrdoChoice(url, choice);
 	return url.pathname + url.search + url.hash;
 }

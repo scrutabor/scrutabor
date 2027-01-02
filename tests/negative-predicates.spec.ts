@@ -80,7 +80,7 @@ for (const [text, members, anchor, forms, gloss] of predicates) {
 		if (proper) expect(day, `${text} has a canonical formulary`).toBeDefined();
 		const route = proper ? `/app/en/formularium/${day!.id}` : `/app/en/${text}`;
 		const prefix = proper ? `${text.split('/')[1]}.` : '';
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${prefix}${anchor}"]`);

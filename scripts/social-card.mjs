@@ -17,17 +17,13 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fonts = join(root, 'src', 'lib', 'fonts');
 
-// The site's own light palette (src/app.css :root). The mark is NOT drawn
-// here: it is the shipped app icon itself (static/icon-512.png), so the
-// card's tile is pixel-identical to the favicon family — a hand-drawn CSS
-// copy sat the S too small and off its optical centre (owner, 2026-08-20).
-const BG = '#f7f1e6';
-const INK = '#251e12';
-const SOFT = '#5a4e3b';
+const BG = '#ffffff';
+const INK = '#191919';
+const SOFT = '#484848';
 
-// The shipped app icon, inlined: a file:// subresource is blocked from a
-// setContent page, and a data URI cannot be.
-const ICON = `data:image/png;base64,${readFileSync(join(root, 'static', 'icon-512.png')).toString('base64')}`;
+// Keep every resource local to the document, including the reading face.
+const inline = (type, file) => `data:${type};base64,${readFileSync(file).toString('base64')}`;
+const ICON = inline('image/svg+xml', join(root, 'src/lib/assets/favicon.svg'));
 
 // Dotless on display, as the landing prints them.
 const TAGLINE = {
@@ -39,12 +35,12 @@ const page_ = (lang) => `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><style>
 	@font-face {
 		font-family: 'EB Garamond';
-		src: url('file://${fonts}/eb-garamond-latin-wght-normal.woff2') format('woff2-variations');
+		src: url('${inline('font/woff2', join(fonts, 'eb-garamond-latin-wght-normal.woff2'))}') format('woff2-variations');
 		font-weight: 400 800;
 	}
 	@font-face {
 		font-family: 'EB Garamond';
-		src: url('file://${fonts}/eb-garamond-latin-ext-wght-normal.woff2') format('woff2-variations');
+		src: url('${inline('font/woff2', join(fonts, 'eb-garamond-latin-ext-wght-normal.woff2'))}') format('woff2-variations');
 		font-weight: 400 800;
 		unicode-range: U+0100-024F, U+1E00-1EFF;
 	}
@@ -63,7 +59,7 @@ const page_ = (lang) => `<!doctype html>
 	h1 {
 		margin-top: 34px;
 		color: ${INK}; font-size: 116px; font-weight: 540;
-		letter-spacing: 0.01em; line-height: 1;
+		letter-spacing: 0.065em; line-height: 1; font-variant-caps: small-caps;
 	}
 	p {
 		margin-top: 22px;
@@ -72,12 +68,13 @@ const page_ = (lang) => `<!doctype html>
 </style></head>
 <body>
 	<img class="mark" src="${ICON}" alt="" />
-	<h1>Scrutabor</h1>
+	<h1>Doce Nos</h1>
 	<p>${TAGLINE[lang]}</p>
 </body></html>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({
+	colorScheme: 'light',
 	viewport: { width: 1200, height: 630 },
 	deviceScaleFactor: 2
 });

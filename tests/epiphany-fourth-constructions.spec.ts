@@ -62,7 +62,7 @@ for (const { language, part, first, lemmata, gloss } of constructions) {
 			test(`${language} fourth Epiphany ${part} ${first} at ${width} ${theme} @reader`, async ({
 				page
 			}) => {
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				await page.setViewportSize({ width, height: 900 });
 				await page.goto(`/app/${language}/formularium/${day}`);
 				await setHelp(page, 1);
@@ -116,7 +116,7 @@ for (const language of ['pl', 'en'] as const) {
 			test(`${language} fourth Epiphany why is a neuter pronoun at ${width} ${theme}`, async ({
 				page
 			}) => {
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				await page.setViewportSize({ width, height: 900 });
 				await page.goto(`/app/${language}/formularium/${day}`);
 				await setTheme(page, theme);

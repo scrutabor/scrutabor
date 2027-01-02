@@ -11,7 +11,7 @@ for (const language of ['pl', 'en'] as const) {
 	for (const slug of texts) {
 		test(`@reader ${language}: ${slug} complete narrow interlinear`, async ({ page }) => {
 			await page.setViewportSize({ width: 320, height: 844 });
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/ordinarium/${slug}`);
 			await setHelp(page, 1);
 			await page.evaluate(() => document.fonts.ready);
@@ -141,7 +141,7 @@ for (const language of ['pl', 'en'] as const) {
 				page
 			}) => {
 				await page.setViewportSize({ width: 320, height: 844 });
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				await page.goto(`/app/${language}/ordinarium/${item.slug}?w=${member}`);
 				const panel = page.locator('aside.panel[role="dialog"]');
 				await expect(panel.locator('.context-layer > .gloss')).toHaveText(gloss);
@@ -162,7 +162,7 @@ for (const language of ['pl', 'en'] as const) {
 			page
 		}) => {
 			await page.setViewportSize({ width: 320, height: 844 });
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/ordinarium/hanc-igitur-in-cena-domini?w=${word}`);
 			const panel = page.locator('aside.panel[role="dialog"]');
 			await expect(panel.locator('.context-layer > .gloss')).toHaveText(caption);

@@ -1,9 +1,10 @@
 <script lang="ts">
-	// The landing: what Scrutabor is, shown before it is told. One page
+	// The landing: what Doce Nos is, shown before it is told. One page
 	// per language, in the book's own face and voice. The specimen is the
-	// book itself for one verse — verse 34 of Psalm 118, the motto's own,
+	// book itself for one verse — verse 34 of Psalm 118,
 	// straight from the corpus (see +page.server.ts) with the app's real
 	// mode control and the app's real word panel, fully alive.
+	import Brand from '$lib/components/Brand.svelte';
 	import HelpLevels, { initialHelp } from '$lib/components/HelpLevels.svelte';
 	import SurfaceNav from '$lib/components/SurfaceNav.svelte';
 	import TextBody from '$lib/components/TextBody.svelte';
@@ -25,7 +26,7 @@
 	// The specimen's analysis lives in a box that is ALWAYS open — its
 	// whole purpose is to be looked at, so there is nothing to close and
 	// no history to keep: a tap only chooses which word it explains. It
-	// opens on scrutábor, the word the app is named after (word ids are
+	// opens on the verb scrutábor (word ids are
 	// forever — decisions #3).
 	let selected = $state('w016');
 
@@ -72,7 +73,7 @@
 
 	const T: Record<Lang, Copy> = {
 		pl: bindProse({
-			title: 'Scrutabor — modlitwa po łacinie ze zrozumieniem',
+			title: 'Doce Nos — modlitwa po łacinie ze zrozumieniem',
 			description:
 				'Bezpłatny modlitewnik łaciński z przekładami, objaśnieniami gramatycznymi i wymową. Zawiera porządek Mszy według Mszału z 1962 roku i modlitwy do osobistej lektury.',
 			open: 'Otwórz modlitewnik',
@@ -81,8 +82,7 @@
 			zipNote: 'kopia do pobrania',
 			publishedNote: 'z wydania na GitHubie',
 			soonNote: 'jeszcze niedostępne',
-			specimenLead:
-				'Od tego wersetu pochodzi nazwa Scrutabor. Wybierz dowolne słowo, by zobaczyć jego znaczenie i formę.',
+			specimenLead: 'Wybierz dowolne słowo, by zobaczyć jego znaczenie i formę.',
 			stanzaLink: 'Psalm\u00a0118, He — w.\u00a034',
 			privacyLine: 'Bez rejestracji, bez plików cookie, bez reklam.',
 			privacyLink: 'prywatność',
@@ -92,7 +92,7 @@
 			sourcesLink: 'kod źródłowy na GitHubie'
 		}),
 		en: {
-			title: 'Scrutabor — prayer in Latin with understanding',
+			title: 'Doce Nos — prayer in Latin with understanding',
 			description:
 				'A free Latin prayer book with translations, grammar notes, and pronunciation. It includes the Order of Mass from the 1962 Roman Missal and prayers for personal use.',
 			open: 'Open the prayer book',
@@ -101,8 +101,7 @@
 			zipNote: 'a copy to keep',
 			publishedNote: 'from the GitHub release',
 			soonNote: 'not yet available',
-			specimenLead:
-				'Scrutabor takes its name from this verse. Select any word to see what it means and how it’s used.',
+			specimenLead: 'Select any word to see what it means and how it’s used.',
 			stanzaLink: 'Psalm\u00a0118, He — v.\u00a034',
 			privacyLine: 'No registration, no cookies, no ads.',
 			privacyLink: 'privacy',
@@ -218,14 +217,17 @@
 <div class="page centered landing">
 	<SurfaceNav {lang} base="" />
 	<main>
-		<h1 class="smallcaps">Scrutabor</h1>
+		<Brand size={56} heading />
 		<p class="tagline">{M[lang].tagline}</p>
+		<p class="origin">
+			<span lang="la">Domine, doce nos orare.</span>
+			<cite>{M[lang].mottoRef}</cite>
+		</p>
 
 		<!-- Every way into the book, in one row: the web first, because it
 		     is ready the moment it is tapped; the store channels named and
 		     greyed until they ship, so the row is born with its final
-		     shape. The motto is not repeated here — the specimen below IS
-		     the motto, demonstrating the book instead of describing it. -->
+		     shape. -->
 		<div class="ways">
 			<a class="way primary" href="/app/{lang}">
 				{@render doorIcon('book')}
@@ -253,8 +255,8 @@
 				<noscript>
 					<p class="lead">
 						{lang === 'pl'
-							? 'Od tego wersetu pochodzi nazwa Scrutabor. Włącz JavaScript, aby sprawdzić znaczenie i formę dowolnego słowa.'
-							: 'The name Scrutabor comes from this verse. Turn on JavaScript to explore the meaning and form of each word.'}
+							? 'Włącz JavaScript, aby sprawdzić znaczenie i formę dowolnego słowa.'
+							: 'Turn on JavaScript to explore the meaning and form of each word.'}
 					</p>
 				</noscript>
 
@@ -307,13 +309,26 @@
 				· <a href="/{lang}/support">{t.supportLink}</a>
 				· <a href="/app/{lang}/editio">{t.editioLink}</a>
 				· <a href="/app/{lang}/bibliographia">{t.bibliographyLink}</a>
-				· <a href="https://github.com/scrutabor" rel="external">{t.sourcesLink}</a>
+				· <a href="https://github.com/docenos" rel="external">{t.sourcesLink}</a>
 			</p>
 		</footer>
 	</main>
 </div>
 
 <style>
+	.origin {
+		margin: 0.35em 0 0;
+		text-align: center;
+		font-style: italic;
+		font-size: 1.05rem;
+	}
+	.origin cite {
+		margin-inline-start: 0.35em;
+		font-size: 0.85em;
+		font-style: normal;
+		white-space: nowrap;
+	}
+
 	/* The nav row, .tagline, .motto and .motto-ref are shared furniture
 	   (app.css): the same objects on the catalog and the routers. */
 	/* This is a document with a live, variable-height specimen, not one of

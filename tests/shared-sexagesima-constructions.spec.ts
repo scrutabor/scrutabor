@@ -75,7 +75,7 @@ for (const text of [postcommunion, offertory]) {
 					test(`${language} ${parent} shared ${text.text} at ${width}px ${theme} @reader`, async ({
 						page
 					}) => {
-						await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+						await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 						await page.setViewportSize({ width, height: 900 });
 						await page.goto(`/app/${language}/formularium/${parent}`);
 						await setHelp(page, 1);
@@ -111,7 +111,7 @@ for (const text of [postcommunion, offertory]) {
 			test(`${language} ${parent} prints shared ${text.text} constructions @reader`, async ({
 				page
 			}) => {
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				await page.setViewportSize({ width: 794, height: 1123 });
 				await page.goto(`/app/${language}/formularium/${parent}`);
 				await setHelp(page, 1);

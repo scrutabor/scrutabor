@@ -25,7 +25,7 @@
 </script>
 
 <svelte:head>
-	<title>{msgs.dayPicker.catalogTitle} — Scrutabor</title>
+	<title>{msgs.dayPicker.catalogTitle} — Doce Nos</title>
 	<meta name="description" content={msgs.dayPicker.catalogDescription} />
 </svelte:head>
 

@@ -34,7 +34,7 @@ test.describe('the visit counter @online', () => {
 		await page.goto('/pl');
 		const html = await page.content();
 		expect(html).toContain(BEACON);
-		expect(html).toContain("location.hostname !== 'scrutabor.org'");
+		expect(html).toContain("location.hostname !== 'docenos.org'");
 	});
 
 	test('the privacy page says what the counter does, in both languages', async ({ page }) => {

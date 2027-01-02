@@ -12,7 +12,7 @@ for (const language of ['pl', 'en']) {
 			const slug = 'dominica-xiv-post-pentecosten-graduale';
 			const route = `/app/${language}/formularium/dominica-xiv-post-pentecosten`;
 			await page.setViewportSize({ width: 320, height: 844 });
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`${route}?w=${slug}.${member}`);
 			const panel = page.locator('aside.panel[role="dialog"]');
 			let adjective = panel;

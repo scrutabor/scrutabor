@@ -43,7 +43,7 @@ for (const host of ['@online', '@online @static-host']) {
 		bare(
 			`interlinear text does not move when interaction loads: ${route} ${host}`,
 			async ({ page }) => {
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				for (const width of [320, 1280]) {
 					await page.setViewportSize({ width, height: 900 });
 					let release!: () => void;

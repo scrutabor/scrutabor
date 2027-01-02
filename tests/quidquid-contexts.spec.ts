@@ -35,7 +35,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} ${item.text} keeps the contextual case and neuter of quidquid`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/formularium/${item.day}?w=${item.text}.${item.word}`);
 			const panel = page.getByRole('dialog');
 			for (const [width, theme] of [

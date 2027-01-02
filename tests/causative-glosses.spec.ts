@@ -38,7 +38,7 @@ const constructions = [
 
 for (const [language, route, anchor, members, caption] of constructions) {
 	test(`${language} ${route} keeps its complete command construction`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}${route}`);
 		await setHelp(page, 1);
 		const group = page.locator('.token-group').filter({
@@ -127,7 +127,7 @@ for (const language of ['pl', 'en'] as const) {
 		page
 	}) => {
 		const { units, captions, explanation } = petition[language];
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}/ordinarium/hanc-igitur`);
 		await setHelp(page, 1);
 		const command = page.locator('button[id="w032"]');

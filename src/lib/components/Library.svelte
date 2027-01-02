@@ -184,10 +184,19 @@
 	</dialog>
 {:else}
 	<ReaderDialog {lang} title={copy.menu} placement="navigation" {onclose}>
-		<div class="links">
-			<Search {lang} {onclose} />
-			<a href="/app/{lang}" data-sveltekit-reload onclick={followLink}>{copy.home}</a>
-		</div>
+		{#snippet actions()}
+			<div class="shortcuts">
+				<a
+					class="icon-action"
+					href="/app/{lang}"
+					aria-label={M[lang].bookHome}
+					title={M[lang].bookHome}
+					data-sveltekit-reload
+					onclick={followLink}><Icon name="home" size={20} /></a
+				>
+				<Search {lang} {onclose} />
+			</div>
+		{/snippet}
 		{#if parent && parentLabel && !parent.startsWith('/app/' + lang + '/ordo') && !parent.endsWith('/formularium')}
 			<a class="parent" href={parent} lang={parentLang} data-sveltekit-reload onclick={followLink}
 				>{parentLabel}</a
@@ -249,21 +258,22 @@
 			display: none;
 		}
 	}
-	.links,
-	.saved-row {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-	.links,
 	.parent,
 	.sections {
 		flex: none;
 	}
-	.links {
-		justify-content: space-between;
+	.shortcuts {
+		display: flex;
+		align-items: center;
+		margin-inline-start: auto;
 	}
-	.links a,
+	.shortcuts::after {
+		content: '';
+		height: 20px;
+		width: 1px;
+		margin-inline-start: 0.5rem;
+		background: var(--border);
+	}
 	.parent {
 		color: var(--rubric);
 		text-decoration: none;
@@ -272,7 +282,7 @@
 	.sections {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(min-content, 1fr));
-		margin: 0.6em 0 0.45em;
+		margin: 0.4em 0 0.45em;
 		border-bottom: 1px solid var(--border);
 	}
 	.sections button {
@@ -390,6 +400,9 @@
 		grid-column: 2;
 	}
 	.saved-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		border-bottom: 1px solid var(--border);
 	}
 	.saved-row a {

@@ -179,7 +179,7 @@ test('Passion testimony remains stable at narrow widths and the largest reading 
 	page
 }) => {
 	await page.goto('/app/en/formularium/dominica-ii-passionis');
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	await setHelp(page, 1);
 	const button = page.locator(`button[id="${passion}.w834"]`);

@@ -14,7 +14,7 @@ for (const language of ['pl', 'en']) {
 			page
 		}) => {
 			await page.setViewportSize({ width: 320, height: 844 });
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/formularium/${formulary}`);
 			await setHelp(page, 1);
 			await page.evaluate(() => document.fonts.ready);
@@ -39,7 +39,7 @@ for (const language of ['pl', 'en']) {
 		}) => {
 			const slug = 'feria-v-in-cena-domini-evangelium';
 			await page.setViewportSize({ width: 320, height: 844 });
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(`/app/${language}/ordo/catechumenorum?dies=2026-04-02&w=${slug}.${member}`);
 			const panel = page.locator('aside.panel[role="dialog"]');
 			await expect(panel.locator('.form')).toHaveText(/cena facta/i);

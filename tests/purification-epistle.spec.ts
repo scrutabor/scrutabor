@@ -11,7 +11,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} Purification Epistle shows its reviewed interlinear reading`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}/formularium/${day}`);
 		await setHelp(page, 1);
 		const section = page.locator(`#text-proprium-${text}`);

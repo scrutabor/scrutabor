@@ -72,7 +72,7 @@ for (const { text, members, anchor, forms, gloss } of cases) {
 	expect(parts.map((part) => part.form)).toEqual(forms);
 	test(`English ${text} ${anchor} preserves the causal construction`, async ({ page }) => {
 		const { route, prefix } = destination(text);
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${prefix}${anchor}"]`);

@@ -28,7 +28,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} long construction headings leave room to read the analysis`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		for (const viewport of [
 			{ width: 320, height: 568 },
 			{ width: 568, height: 320 },
@@ -79,7 +79,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} Vigil reading ${wordId(anchor)} keeps its complete construction accessible`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.goto(route);
 			await setHelp(page, 1);
 			const button = page.locator(`button[id="${text}.${wordId(anchor)}"]`);

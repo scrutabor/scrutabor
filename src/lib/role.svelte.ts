@@ -17,7 +17,7 @@ import type { MassForm, Segment } from '$lib/corpus';
 export const ROLES = ['populus', 'minister', 'sacerdos'] as const;
 export type Role = (typeof ROLES)[number];
 
-const KEY = 'scrutabor-role';
+const KEY = 'docenos-role';
 
 function stored(): Role {
 	if (!browser) return 'populus';

@@ -41,7 +41,7 @@ for (const size of SIZES) {
 		test.setTimeout(180_000);
 		const damage: string[] = [];
 		await page.goto('/app/pl');
-		await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
+		await page.evaluate((s) => localStorage.setItem('docenos-reading', s), size);
 		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 760 });
 			for (const url of PAGES) {
@@ -86,7 +86,7 @@ test(
 		const damage: string[] = [];
 		for (const size of SIZES) {
 			await page.goto('/app/pl/ordo');
-			await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
+			await page.evaluate((s) => localStorage.setItem('docenos-reading', s), size);
 			for (const width of [...WIDTHS, 1200]) {
 				await page.setViewportSize({ width, height: 760 });
 				// same as above: the size is already stored, so this is one load
@@ -116,7 +116,7 @@ test('search results and their longest familiar titles stay inside a phone', asy
 	const damage: string[] = [];
 	for (const size of SIZES) {
 		await page.goto('/app/pl/search');
-		await page.evaluate((value) => localStorage.setItem('scrutabor-reading', value), size);
+		await page.evaluate((value) => localStorage.setItem('docenos-reading', value), size);
 		for (const width of [320, 375, 390]) {
 			await page.setViewportSize({ width, height: 800 });
 			await page.goto('/app/pl/search');
@@ -158,7 +158,7 @@ test(
 		] as const) {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto('/app/pl/ordo/praeparatio');
-			await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
+			await page.evaluate((s) => localStorage.setItem('docenos-reading', s), size);
 			await page.reload();
 			await settled(page);
 			const shape = await page.evaluate(() => {
@@ -218,7 +218,7 @@ test(
 		] as const) {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto('/app/pl/ordo/praeparatio');
-			await page.evaluate((s) => localStorage.setItem('scrutabor-reading', s), size);
+			await page.evaluate((s) => localStorage.setItem('docenos-reading', s), size);
 			await page.reload();
 			await settled(page);
 			const opener = page.locator(

@@ -3,7 +3,7 @@
 	import { M, type Lang } from '$lib/i18n';
 	import { where } from '$lib/where.svelte';
 	import { readBookmarks, toggleBookmark } from '$lib/bookmarks';
-	import favicon from '$lib/assets/favicon.svg';
+	import Brand from './Brand.svelte';
 	import LangMenu from './LangMenu.svelte';
 	import ReadingPreferences from './ReadingPreferences.svelte';
 	import Icon from './Icon.svelte';
@@ -66,9 +66,7 @@
 
 <nav class="book-nav" aria-label={copy.menu}>
 	<div class="book-rail">
-		<a class="brand" href="/app/{lang}" aria-label="Scrutabor"
-			><img src={favicon} alt="" width="31" height="31" /></a
-		>
+		<a class="brand" href="/app/{lang}" aria-label="Doce Nos"><Brand size={31} /></a>
 		<Search {lang} />
 		<div class="rail-items requires-script">
 			{#each keys as key (key)}
@@ -95,7 +93,12 @@
 			><Icon name="menu" size={23} /></button
 		>
 		<ol class="trail" class:start={!!startOrdo} aria-label={copy.trail}>
-			<li><a class="home" href="/app/{lang}" aria-label={M[lang].bookHome}>Scrutabor</a></li>
+			<li>
+				<a class="home" href="/app/{lang}" aria-label={M[lang].bookHome}>
+					{#if startOrdo}<span class="mobile-brand"><Brand size={24} /></span>{/if}
+					<span class="wordmark">Doce Nos</span>
+				</a>
+			</li>
 			{#if active}
 				{@const key = active}
 				<li class="section requires-script">
@@ -124,7 +127,7 @@
 				</li>
 			{/if}
 		</ol>
-		<noscript><a href="/app/{lang}">{copy.home}</a></noscript>
+		<noscript><a href="/app/{lang}">{M[lang].bookHome}</a></noscript>
 		<div class="nav-right">
 			{#if title}
 				<button
@@ -206,6 +209,7 @@
 	}
 	.brand {
 		min-height: var(--bar-height);
+		min-width: 44px;
 		display: grid;
 		place-items: center;
 	}
@@ -238,11 +242,6 @@
 		color: var(--rubric);
 		font-weight: 610;
 		box-shadow: 0 0 0 1px var(--border);
-	}
-	.book-rail :global(.search-trigger svg) {
-		width: 21px;
-		height: 21px;
-		stroke-width: 1.6;
 	}
 	@media (hover: hover) {
 		.rail-items button:hover,
@@ -304,7 +303,7 @@
 		color: var(--ink-soft);
 		font-weight: 400;
 	}
-	.trail :global(svg) {
+	.trail li:not(:first-child) :global(svg) {
 		color: var(--ink-soft);
 		margin-inline: clamp(6px, 0.8vw, 13px);
 	}
@@ -322,13 +321,15 @@
 			overflow: hidden;
 		}
 	}
-	.trail .home {
+	.wordmark {
 		font:
-			500 min(1.63rem, 30px)/1 'EB Garamond Variable',
+			560 min(1.4rem, 25px)/1 'EB Garamond Variable',
 			Georgia,
 			serif;
-		letter-spacing: -0.03em;
-		padding-bottom: 0.12em;
+		font-variant-caps: small-caps;
+		letter-spacing: 0.065em;
+		word-spacing: 0.055em;
+		padding-bottom: 0.1em;
 	}
 	.trail a:hover,
 	.trail button:hover,
@@ -347,7 +348,8 @@
 	.nav-right .sep {
 		margin-inline: 10px;
 	}
-	.mobile-menu {
+	.mobile-menu,
+	.mobile-brand {
 		display: none;
 	}
 	@media (max-width: 649px) {
@@ -365,7 +367,14 @@
 			color: var(--ink-soft);
 		}
 		.trail.start .home {
-			font-size: min(1.45rem, 26px);
+			margin-left: 6px;
+			gap: 8px;
+		}
+		.mobile-brand {
+			display: flex;
+		}
+		.wordmark {
+			font-size: min(1.24rem, 5.65vw, 22px);
 		}
 		.book-top {
 			padding: 0 10px;

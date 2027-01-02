@@ -25,7 +25,7 @@ for (const [first, last, anchor, gloss, forms] of groups) {
 		page
 	}) => {
 		const route = `/app/en/formularium/${day}`;
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(route);
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${text}.${wordId(anchor)}"]`);

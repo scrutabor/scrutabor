@@ -4,7 +4,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} bibliography wraps long source paths without losing their links`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}/bibliographia`);
 		const source = page.locator('li.source').filter({
 			has: page.locator('cite', { hasText: 'Divinum Officium. Horae (Latine)' })

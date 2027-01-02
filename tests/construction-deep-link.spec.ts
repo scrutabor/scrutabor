@@ -9,8 +9,8 @@ for (const language of ['pl', 'en']) {
 				await page.setViewportSize({ width: 390, height: 844 });
 				await page.emulateMedia({ reducedMotion: motion });
 				await page.addInitScript(() => {
-					localStorage.setItem('scrutabor-reading', 'largest');
-					localStorage.setItem('scrutabor-help', '1');
+					localStorage.setItem('docenos-reading', 'largest');
+					localStorage.setItem('docenos-help', '1');
 				});
 				await page.goto(`/app/${language}/ordinarium/praefatio-communis?w=${word}`);
 				const panel = page.getByRole('dialog');

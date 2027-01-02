@@ -163,8 +163,8 @@ for (const lang of ['pl', 'en'] as const)
 				}) => {
 					await page.addInitScript(
 						({ form, who }) => {
-							localStorage.setItem('scrutabor-role', who);
-							localStorage.setItem('scrutabor-mass-form', form);
+							localStorage.setItem('docenos-role', who);
+							localStorage.setItem('docenos-mass-form', form);
 						},
 						{ form, who }
 					);

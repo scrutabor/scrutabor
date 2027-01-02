@@ -1,8 +1,7 @@
 // The landing's specimen verse, chosen against the language package that
-// will render it. The preferred verse is Psalm 118:34 — the He stanza the
-// motto quotes and the app is named from — but a package is allowed to be
+// will render it. The preferred verse is Psalm 118:34, but a package is allowed to be
 // partial, and a landing that error(500)s because one psalm is missing
-// would make the namesake verse a hard dependency of every future
+// would make the example a hard dependency of every future
 // language. The fallback walks the package's own texts and takes the
 // first glossed verse; a package with nothing to show yields null and the
 // landing simply renders without its specimen.

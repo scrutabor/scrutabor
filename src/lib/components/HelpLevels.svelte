@@ -7,7 +7,7 @@
 	 * their own scale (owner, 2026-08-21). Exported for the pages that
 	 * hold the mode as their own state and bind it here. */
 	export function initialHelp(): number {
-		const raw = readStored('scrutabor-help');
+		const raw = readStored('docenos-help');
 		const stored = raw === null ? NaN : Number(raw);
 		return Number.isInteger(stored) ? Math.max(0, Math.min(stored, 2)) : 1;
 	}
@@ -30,7 +30,7 @@
 
 	function choose(level: number) {
 		value = level;
-		writeStored('scrutabor-help', String(value));
+		writeStored('docenos-help', String(value));
 		// the pre-paint stamp stays LIVE, so mode-aware page CSS (the
 		// specimen's ink-equal panel seam, app.css) follows the control
 		document.documentElement.dataset.help = String(value);

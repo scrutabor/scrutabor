@@ -69,7 +69,7 @@ function nodeIds(key: string): number[] {
 /** The language this reader last chose, else the one their browser asks for. */
 function preferredLang(): Lang {
 	try {
-		const stored = localStorage.getItem('scrutabor-lang');
+		const stored = localStorage.getItem('docenos-lang');
 		if (stored && (LANGS as string[]).includes(stored)) return stored as Lang;
 	} catch {
 		/* a browser that refuses storage still gets a language */
@@ -194,7 +194,7 @@ function render(found: RouteMatch | null, path: string, prepared: MountPlan): vo
 	instance?.$destroy();
 	stores.page.set(page);
 	instance = new root({
-		target: document.getElementById('scrutabor') as HTMLElement,
+		target: document.getElementById('docenos') as HTMLElement,
 		// Nothing is prerendered here: the shell is an empty frame, so this
 		// mounts rather than hydrates.
 		hydrate: false,
@@ -338,8 +338,8 @@ async function boot(): Promise<void> {
 
 declare global {
 	interface Window {
-		__scrutabor_boot?: typeof boot;
+		__docenos_boot?: typeof boot;
 	}
 }
 
-window.__scrutabor_boot = boot;
+window.__docenos_boot = boot;

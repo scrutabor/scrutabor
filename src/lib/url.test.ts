@@ -8,7 +8,7 @@ describe('ownsLocation', () => {
 		const route = `/${lang}/ordo/catechumenorum`;
 		for (const edition of ['hosted', 'folder']) {
 			it(`${lang} ${edition}: owns its exact route with a word, segment, day and inner fragment`, () => {
-				vi.stubGlobal('window', edition === 'folder' ? { __scrutabor_up: true } : {});
+				vi.stubGlobal('window', edition === 'folder' ? { __docenos_up: true } : {});
 				const logical = `${route}?dies=2026-09-21&w=pater-noster.w001&s=pater-noster.s02#text-pater-noster`;
 				vi.stubGlobal(
 					'location',

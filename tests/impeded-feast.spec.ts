@@ -57,8 +57,8 @@ const TEXT = {
 
 async function inForm(page: Page, form: 'lecta' | 'cantu') {
 	await page.addInitScript((form) => {
-		localStorage.setItem('scrutabor-role', 'sacerdos');
-		localStorage.setItem('scrutabor-mass-form', form);
+		localStorage.setItem('docenos-role', 'sacerdos');
+		localStorage.setItem('docenos-mass-form', form);
 	}, form);
 }
 

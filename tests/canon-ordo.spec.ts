@@ -5,8 +5,8 @@ for (const language of ['pl', 'en'] as const) {
 		page
 	}) => {
 		await page.addInitScript(() => {
-			localStorage.setItem('scrutabor-role', 'sacerdos');
-			localStorage.setItem('scrutabor-help', '1');
+			localStorage.setItem('docenos-role', 'sacerdos');
+			localStorage.setItem('docenos-help', '1');
 		});
 		await page.goto(
 			`/app/${language}/ordo/canon?dies=2026-04-02&w=hanc-igitur-in-cena-domini.w043`
@@ -35,7 +35,7 @@ for (const language of ['pl', 'en'] as const) {
 test('valid Canon transport failure preserves its address without substituting Ordinary @online', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.route('**/artifacts/canon/en.json', (route) =>
 		route.fulfill({ status: 503, body: 'unavailable' })
 	);
@@ -50,7 +50,7 @@ test('valid Canon transport failure preserves its address without substituting O
 test('unresolved prerender and slow hydration never expose Ordinary for a required Canon @online', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	let releaseScripts!: () => void;
 	let releaseCanon!: () => void;
 	const scripts = new Promise<void>((resolve) => {

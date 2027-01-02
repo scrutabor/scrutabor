@@ -25,7 +25,7 @@ test('tap in a complete formulary opens the analysis for that exact word', async
 	const physical = new URL(page.url());
 	const logical =
 		physical.protocol === 'file:'
-			? new URL(physical.hash.slice(1), 'https://scrutabor.invalid')
+			? new URL(physical.hash.slice(1), 'https://docenos.invalid')
 			: physical;
 	expect(logical.searchParams.get('w')).toBe(id);
 });

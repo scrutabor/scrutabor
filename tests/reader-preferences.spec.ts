@@ -1,6 +1,7 @@
 import { atRoute, test, expect, setHelp, settled } from './fixtures';
 import type { Locator } from '@playwright/test';
 import { M } from '../src/lib/i18n';
+import { portal } from '../src/lib/assets/portal';
 
 async function expectCentredClose(menu: Locator) {
 	const offset = await menu.locator('header').evaluate((header) => {
@@ -154,7 +155,7 @@ test(
 		const save = page.locator('.book-top .save');
 		await save.click();
 		expect(
-			await page.evaluate(() => JSON.parse(localStorage.getItem('scrutabor-bookmarks')!))
+			await page.evaluate(() => JSON.parse(localStorage.getItem('docenos-bookmarks')!))
 		).toEqual(['/orationes/ave-maria']);
 		await page.locator('.menu button').click();
 		await page.locator('.menu-row[lang=pl]').click();
@@ -194,7 +195,7 @@ test(
 	async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 780 });
 		await page.emulateMedia({ colorScheme: 'dark' });
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto('/app/en');
 		await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -228,6 +229,40 @@ test(
 	}
 );
 
+test('the mobile header keeps the small Portal and the menu links search and home', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 720 });
+	await page.goto('/app/pl/orationes/ave-maria');
+	await page.locator('.mobile-menu').click();
+	const menu = page.getByRole('dialog', { name: 'Menu' });
+	const home = menu.getByRole('link', { name: M.pl.bookHome });
+	const search = menu.getByRole('link', { name: M.pl.searchLabel });
+	await expect(menu.getByRole('searchbox')).toHaveCount(0);
+	await expect(home).toHaveAttribute('href', '/app/pl');
+	await expect(search).toHaveAttribute('href', '/app/pl/search');
+	for (const link of [home, search]) {
+		await expect(link.locator('svg')).toBeVisible();
+		await expect(link).toHaveCSS('min-height', '44px');
+		expect((await link.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+	}
+	await home.click();
+	await expect(page).toHaveURL(atRoute('/app/pl'));
+	await settled(page);
+	await expect(menu).toBeHidden();
+	const mark = page.locator('.book-nav svg.portal:visible');
+	await expect(mark).toHaveCount(1);
+	await expect(mark).toHaveAttribute('width', '24');
+	await expect(mark.locator('path').first()).toHaveAttribute('d', portal.strong);
+	await expect(mark.locator('path').last()).toHaveAttribute('d', portal.smallLetter);
+	await page.setViewportSize({ width: 1024, height: 720 });
+	await expect(mark).toHaveCount(1);
+	await expect(mark).toHaveAttribute('width', '31');
+	await expect(mark.locator('path').first()).toHaveAttribute('d', portal.medium);
+	await expect(mark.locator('path').last()).toHaveAttribute('d', portal.letter);
+	await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /^data:image\/svg\+xml/);
+});
+
 test('The menu holds global search and saved readings on the phone', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 720 });
 	await page.goto('/app/en/orationes/signum-crucis');
@@ -255,7 +290,7 @@ test('the desktop menu extends the permanent rail and switches sections in place
 }) => {
 	await page.setViewportSize({ width: 1024, height: 810 });
 	await page.goto('/app/pl/orationes/te-deum');
-	await page.evaluate(() => localStorage.setItem('scrutabor-rail', 'closed'));
+	await page.evaluate(() => localStorage.setItem('docenos-rail', 'closed'));
 	await page.reload();
 	await settled(page);
 	const rail = page.locator('.book-rail');
@@ -302,7 +337,7 @@ test('the Mass index lists movements, reserving reading modes for the texts', as
 	await rows.nth(1).click();
 	const trail = page.locator('.trail');
 	await expect(trail.locator('li')).toHaveText([
-		'Scrutabor',
+		'Doce Nos',
 		'Mass',
 		'Ordo Missæ',
 		'Missa Catechumenórum'

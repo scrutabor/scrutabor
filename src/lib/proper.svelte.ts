@@ -136,7 +136,7 @@ export interface ProperPayload {
 	lex: Lexicon;
 }
 
-const KEY = 'scrutabor-day';
+const KEY = 'docenos-day';
 
 /** The day this reader chose TODAY, or null if they have not chosen one today.
  *

@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-	<title>{lang === 'pl' ? 'O\u00a0wydaniu' : 'About this edition'} — Scrutabor</title>
+	<title>{lang === 'pl' ? 'O\u00a0wydaniu' : 'About this edition'} — Doce Nos</title>
 	<meta name="description" content={msgs.editioDescription} />
 </svelte:head>
 
@@ -24,7 +24,7 @@
 				podstawą jest druk, porównujemy z&nbsp;nim tekst słowo po słowie. W&nbsp;aparacie krytycznym
 				wyjaśniamy decyzje dotyczące pisowni, wielkich liter i&nbsp;interpunkcji. Źródła, aparat
 				i&nbsp;dane wydania można znaleźć w&nbsp;<a
-					href="https://github.com/scrutabor/scrutabor-corpus"
+					href="https://github.com/docenos/docenos-corpus"
 					target="_blank"
 					rel="external noopener">repozytorium korpusu</a
 				>.
@@ -56,7 +56,7 @@
 			<p class="what">
 				„Zaakceptowane” oznacza, że w&nbsp;tym wydaniu przyjęliśmy podany rozbiór. Oznaczenie „do
 				przeglądu” wskazuje analizę czekającą na sprawdzenie, a&nbsp;„sporne” — odczytanie, co do
-				którego pozostają wątpliwości. Scrutabor pozostaje <strong>wydaniem roboczym</strong> do czasu
+				którego pozostają wątpliwości. Doce Nos pozostaje <strong>wydaniem roboczym</strong> do czasu
 				przeglądu przez latynistę.
 			</p>
 			<p class="what">
@@ -69,10 +69,8 @@
 				text against it word by word. The critical apparatus records our decisions about spelling,
 				capitalization, and punctuation. The sources, apparatus, and edition data are available in
 				the
-				<a
-					href="https://github.com/scrutabor/scrutabor-corpus"
-					target="_blank"
-					rel="external noopener">corpus repository</a
+				<a href="https://github.com/docenos/docenos-corpus" target="_blank" rel="external noopener"
+					>corpus repository</a
 				>.
 			</p>
 			<p class="what">
@@ -103,7 +101,7 @@
 			<p class="what">
 				“Accepted” means that this is the reading we have adopted in this edition. “Awaiting review”
 				marks an analysis that still needs checking. “Disputed” marks a reading that remains in
-				doubt. Scrutabor remains a <strong>working edition</strong>
+				doubt. Doce Nos remains a <strong>working edition</strong>
 				until it has been reviewed by a Latinist.
 			</p>
 			<p class="what">

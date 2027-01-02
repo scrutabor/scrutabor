@@ -9,7 +9,7 @@ const pairs = [
 for (const [formulary, part, prep, prepGloss, noun, nounGloss] of pairs) {
 	test(`${formulary} ${prep} keeps the preposition and noun distinct`, async ({ page }) => {
 		await page.goto(`/app/en/formularium/${formulary}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		for (const [width, colorScheme] of [
@@ -64,7 +64,7 @@ test('Epiphany III preserves the complete overcome evil with good construction',
 		['w081', 'malum', 'malum', 'noun — accusative, singular, neuter, 2nd declension']
 	] as const;
 	await page.goto(route);
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.reload();
 	await setHelp(page, 1);
 	await expect(page.locator('html')).toHaveAttribute('data-reading', 'largest');

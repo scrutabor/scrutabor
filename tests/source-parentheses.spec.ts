@@ -64,7 +64,7 @@ async function pairedReading(
 			body: JSON.stringify(sourcePack)
 		})
 	);
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.goto('/app/en/ordo/catechumenorum?dies=2038-02-14');
 	const verse = page.locator('.verse').filter({ has: page.locator('[id$=".w167"]') });
 	await expect(verse).toHaveCount(1);

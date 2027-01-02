@@ -2,4 +2,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://scrutabor.org/sitemap.xml
+Sitemap: https://docenos.org/sitemap.xml

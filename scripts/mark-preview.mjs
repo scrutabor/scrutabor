@@ -2,7 +2,7 @@
 //
 // A preview build is the whole book at a second address. Indexed, it
 // competes with the real site for its own words — and every page of it
-// carries a canonical pointing at scrutabor.org, so a crawler is being told
+// carries a canonical pointing at docenos.org, so a crawler is being told
 // two things at once. The fix is to say plainly that this copy is not for
 // reading by machines.
 //
@@ -48,7 +48,7 @@ if (!isPreview(process.env.CF_PAGES_BRANCH)) {
 	writeFileSync(join(OUT, '_headers'), markedHeaders(existing));
 	writeFileSync(
 		join(OUT, 'robots.txt'),
-		`# A staging copy of scrutabor.org. The published edition is the one to read.
+		`# A staging copy of docenos.org. The published edition is the one to read.
 User-agent: *
 Disallow: /
 `

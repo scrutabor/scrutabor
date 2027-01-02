@@ -13,6 +13,7 @@ export interface Messages {
 	langName: string;
 	tagline: string;
 	mottoRef: string;
+	psalmRef: string;
 	/** The colophon's word for an edition of the app. */
 	edition: string;
 	/** Accessible name for the compact home control inside the prayer book. */
@@ -314,7 +315,8 @@ const MESSAGES: Record<Lang, Messages> = {
 	pl: {
 		langName: 'Polski',
 		tagline: 'Modlitwa po łacinie ze zrozumieniem',
-		mottoRef: 'ps\u00a0118,\u00a034',
+		mottoRef: 'Łk 11, 1',
+		psalmRef: 'ps\u00a0118,\u00a034',
 		edition: 'wydanie',
 		bookHome: 'strona główna modlitewnika',
 		levels: ['łaciński', 'interlinearny', 'dwujęzyczny'],
@@ -441,7 +443,7 @@ const MESSAGES: Record<Lang, Messages> = {
 		bibliographyTitle: 'bibliografia',
 		bibliographyPageTitle: 'Bibliografia',
 		bibliographyDescription:
-			'Zweryfikowane łacińskie świadectwa tekstu, historyczne źródła przekładów i dokumenty liturgiczne Scrutabor.',
+			'Zweryfikowane łacińskie świadectwa tekstu, historyczne źródła przekładów i dokumenty liturgiczne Doce Nos.',
 		bibliographyLink: 'pełna bibliografia',
 		grammarDescription: 'Pojęcia gramatyki łacińskiej objaśnione na przykładach z modlitw.',
 		pronunciationDescription:
@@ -642,7 +644,8 @@ const MESSAGES: Record<Lang, Messages> = {
 	en: {
 		langName: 'English',
 		tagline: 'Prayer in Latin with understanding',
-		mottoRef: 'ps\u00a0118\u00a0(119),\u00a034',
+		mottoRef: 'Lk 11:1',
+		psalmRef: 'ps\u00a0118\u00a0(119),\u00a034',
 		edition: 'edition',
 		bookHome: 'prayer book home',
 		levels: ['Latin', 'interlinear', 'bilingual'],
@@ -761,7 +764,7 @@ const MESSAGES: Record<Lang, Messages> = {
 		bibliographyTitle: 'bibliography',
 		bibliographyPageTitle: 'Bibliography',
 		bibliographyDescription:
-			'Scrutabor’s verified Latin textual witnesses, historical translation sources, and liturgical documents.',
+			'Doce Nos’s verified Latin textual witnesses, historical translation sources, and liturgical documents.',
 		bibliographyLink: 'complete bibliography',
 		grammarDescription: 'Latin grammar concepts explained with examples from the prayers.',
 		pronunciationDescription:

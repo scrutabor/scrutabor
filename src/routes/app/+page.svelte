@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Brand from '$lib/components/Brand.svelte';
 	import { LANGS, M } from '$lib/i18n';
 </script>
 
@@ -16,15 +17,15 @@
      /app/, and a scope only controls what it prefixes — an installed
      app whose first document sat outside it could not open offline. -->
 <svelte:head>
-	<title>Scrutabor</title>
+	<title>Doce Nos</title>
 	<meta
 		name="description"
 		content="A Latin missal and prayer book with word-by-word analysis. Łaciński mszalik i modlitewnik z analizą słowo po słowie."
 	/>
-	<link rel="canonical" href="https://scrutabor.org/app/" />
-	<link rel="alternate" hreflang="en" href="https://scrutabor.org/app/en" />
-	<link rel="alternate" hreflang="pl" href="https://scrutabor.org/app/pl" />
-	<link rel="alternate" hreflang="x-default" href="https://scrutabor.org/app/en" />
+	<link rel="canonical" href="https://docenos.org/app/" />
+	<link rel="alternate" hreflang="en" href="https://docenos.org/app/en" />
+	<link rel="alternate" hreflang="pl" href="https://docenos.org/app/pl" />
+	<link rel="alternate" hreflang="x-default" href="https://docenos.org/app/en" />
 	<script>
 		// jscpd:ignore-start — one detection rule, two routers: this script
 		// is kept deliberately in step with routes/+page.svelte, which
@@ -32,7 +33,7 @@
 		(function () {
 			var pick = 'en';
 			try {
-				var stored = localStorage.getItem('scrutabor-lang');
+				var stored = localStorage.getItem('docenos-lang');
 				if (stored === 'pl' || stored === 'en') {
 					pick = stored;
 				} else {
@@ -60,10 +61,8 @@
      job is to run before hydration. -->
 <div class="page centered landing">
 	<main>
-		<h1 class="smallcaps">Scrutabor</h1>
-		<p class="motto" lang="la">
-			„Da mihi intellectum, et scrutabor legem tuam, et custodiam illam in toto corde meo.”
-		</p>
+		<Brand size={56} heading />
+		<p class="motto" lang="la">„Domine, doce nos orare.”</p>
 		<div class="langs">
 			{#each LANGS as lang (lang)}
 				<a class="lang-card" href="/app/{lang}" {lang}>

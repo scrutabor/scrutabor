@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { fileFor, isWithheld, parseRedirects, redirectFor } from './static-host.ts';
 
 describe('the static host resolves files as Cloudflare Pages does', () => {
-	const root = mkdtempSync(join(tmpdir(), 'scrutabor-static-'));
+	const root = mkdtempSync(join(tmpdir(), 'docenos-static-'));
 	mkdirSync(join(root, 'app/pl/ordinarium'), { recursive: true });
 	writeFileSync(join(root, 'app/pl/ordinarium/credo.html'), '<html>credo</html>');
 	writeFileSync(join(root, 'app/pl.html'), '<html>pl</html>');

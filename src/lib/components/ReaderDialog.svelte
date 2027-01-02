@@ -5,6 +5,7 @@
 	let {
 		lang,
 		title,
+		actions,
 		children,
 		footer,
 		onclose,
@@ -12,6 +13,7 @@
 	}: {
 		lang: Lang;
 		title: string;
+		actions?: Snippet;
 		children: Snippet;
 		footer?: Snippet;
 		onclose: () => void;
@@ -50,6 +52,7 @@
 >
 	<header>
 		<h2 id={heading}>{title}</h2>
+		{@render actions?.()}
 		<button type="button" class="icon-action" aria-label={M[lang].close} onclick={onclose}
 			><Icon name="close" /></button
 		>
@@ -121,6 +124,7 @@
 	.navigation .dialog-body {
 		display: flex;
 		flex-direction: column;
+		padding-top: 0;
 	}
 	.preferences {
 		width: min(22.5rem, 100% - 2rem);

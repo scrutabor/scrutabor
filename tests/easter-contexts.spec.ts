@@ -5,7 +5,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} Easter presents Christ as the complete Passover construction`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}/formularium/dominica-resurrectionis`);
 		await setHelp(page, 1);
 		const group = page.locator('.token-group').filter({

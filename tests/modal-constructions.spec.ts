@@ -30,7 +30,7 @@ for (const [lang, formulary, part, anchor, gloss, members] of groups) {
 		page
 	}) => {
 		await page.goto(`/app/${lang}/formularium/${formulary}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${formulary}-${part}.${anchor}"]`);

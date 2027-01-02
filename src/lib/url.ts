@@ -13,7 +13,7 @@
 
 /** True in a downloaded copy, where the build stamps this into the shell. */
 function offline(): boolean {
-	return typeof window !== 'undefined' && '__scrutabor_up' in window;
+	return typeof window !== 'undefined' && '__docenos_up' in window;
 }
 
 /**
@@ -25,11 +25,11 @@ function offline(): boolean {
 export function pageUrl(): URL {
 	if (!offline()) return new URL(location.href);
 	try {
-		return new URL(location.hash.slice(1) || '/', 'https://scrutabor.invalid');
+		return new URL(location.hash.slice(1) || '/', 'https://docenos.invalid');
 	} catch {
 		// A mangled hash (#//, #/%…) is not a page, and must not take the
 		// copy down before it boots. The root is the honest fallback.
-		return new URL('/', 'https://scrutabor.invalid');
+		return new URL('/', 'https://docenos.invalid');
 	}
 }
 
@@ -62,6 +62,6 @@ export function langOfPath(pathname: string): 'pl' | 'en' {
 /** The path and query of a logical URL, without the origin — what a link
  * carries and what the offline shims put after the `#`. */
 export function routeOf(url: URL | string): string {
-	const parsed = typeof url === 'string' ? new URL(url, 'https://scrutabor.invalid') : url;
+	const parsed = typeof url === 'string' ? new URL(url, 'https://docenos.invalid') : url;
 	return parsed.pathname + parsed.search;
 }

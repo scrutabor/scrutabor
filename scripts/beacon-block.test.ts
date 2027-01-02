@@ -20,12 +20,12 @@ describe('the offline package cuts the visit counter', () => {
 	it('leaves the theme block whole', () => {
 		// The theme block comes FIRST, which is exactly the trap: an untempered
 		// pattern starts matching there and runs past its end.
-		expect(APP_HTML.indexOf('scrutabor-theme')).toBeLessThan(APP_HTML.indexOf(BEACON_HOST));
+		expect(APP_HTML.indexOf('docenos-theme')).toBeLessThan(APP_HTML.indexOf(BEACON_HOST));
 		const cut = APP_HTML.replace(BEACON_BLOCK, '');
 		for (const script of APP_HTML.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? []) {
 			if (!script.includes(BEACON_HOST)) expect(cut).toContain(script);
 		}
-		expect(cut).toContain("localStorage.getItem('scrutabor-theme')");
+		expect(cut).toContain("localStorage.getItem('docenos-theme')");
 		expect(cut).toContain('prefers-color-scheme: dark');
 		expect(cut).toContain('%sveltekit.head%');
 		expect(cut).toContain('%sveltekit.body%');
@@ -50,7 +50,7 @@ describe('the counter refuses everything but the site', () => {
 	// read back as source. Each of these lines is load-bearing and a silent
 	// deletion is exactly the regression worth catching.
 	it('keeps every gate', () => {
-		expect(APP_HTML).toContain("location.hostname !== 'scrutabor.org'");
+		expect(APP_HTML).toContain("location.hostname !== 'docenos.org'");
 		expect(APP_HTML).toContain("navigator.doNotTrack === '1'");
 		expect(APP_HTML).toContain('navigator.globalPrivacyControl');
 		expect(APP_HTML).toContain('navigator.onLine === false');

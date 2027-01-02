@@ -39,7 +39,7 @@ for (const reading of readings) {
 			page
 		}) => {
 			await page.goto(route);
-			await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 			await page.reload();
 			await setHelp(page, 1);
 			const group = page.locator('.token-group').filter({ hasText: reading[construction] });

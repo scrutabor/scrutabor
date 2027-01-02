@@ -62,7 +62,7 @@ for (const language of ['pl', 'en']) {
 	}) => {
 		await page.setViewportSize({ width: 320, height: 844 });
 		await page.goto(`/app/${language}/formularium/${formulary}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const pager = page.locator('.pager');

@@ -27,7 +27,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const CORPUS = '../scrutabor-corpus';
+const CORPUS = process.env.DOCENOS_CORPUS ?? '../docenos-corpus';
 const DATA = 'src/lib/data';
 // The allowlist exists so a re-vendor cannot silently widen the product:
 // data with no surface is data shipped for nobody. `proprium` joined it on
@@ -156,7 +156,7 @@ for (const name of [...written].sort()) {
 
 const provenance = {
 	note: 'Written by scripts/vendor-corpus.mjs. Checked by scripts/provenance.test.ts.',
-	corpus: { repository: 'scrutabor-corpus', commit: corpusCommit, dirty },
+	corpus: { repository: 'docenos-corpus', commit: corpusCommit, dirty },
 	edition: manifest.schema_version,
 	schema_version: manifest.corpus_schema,
 	files: written.size,

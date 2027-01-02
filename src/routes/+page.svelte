@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Brand from '$lib/components/Brand.svelte';
 	import { LANGS, M } from '$lib/i18n';
 </script>
 
@@ -11,10 +12,10 @@
      the fallback for no-JS readers and crawlers — and per the brand
      rule, it says the same thing in both languages, side by side. -->
 <svelte:head>
-	<title>Scrutabor</title>
-	<link rel="alternate" hreflang="en" href="https://scrutabor.org/en" />
-	<link rel="alternate" hreflang="pl" href="https://scrutabor.org/pl" />
-	<link rel="alternate" hreflang="x-default" href="https://scrutabor.org/en" />
+	<title>Doce Nos</title>
+	<link rel="alternate" hreflang="en" href="https://docenos.org/en" />
+	<link rel="alternate" hreflang="pl" href="https://docenos.org/pl" />
+	<link rel="alternate" hreflang="x-default" href="https://docenos.org/en" />
 	<script>
 		// jscpd:ignore-start — one detection rule, two routers: this script
 		// is kept deliberately in step with routes/app/+page.svelte, which
@@ -22,7 +23,7 @@
 		(function () {
 			var pick = 'en';
 			try {
-				var stored = localStorage.getItem('scrutabor-lang');
+				var stored = localStorage.getItem('docenos-lang');
 				if (stored === 'pl' || stored === 'en') {
 					pick = stored;
 				} else {
@@ -50,10 +51,8 @@
      job is to run before hydration. -->
 <div class="page centered landing">
 	<main>
-		<h1 class="smallcaps">Scrutabor</h1>
-		<p class="motto" lang="la">
-			„Da mihi intellectum, et scrutabor legem tuam, et custodiam illam in toto corde meo.”
-		</p>
+		<Brand size={56} heading />
+		<p class="motto" lang="la">„Domine, doce nos orare.”</p>
 		<div class="langs">
 			{#each LANGS as lang (lang)}
 				<a class="lang-card" href="/{lang}" {lang}>

@@ -18,7 +18,7 @@
 	// An ordinary update may be put off for the session; a copy that can no
 	// longer fetch its own assets may not stay quiet about it. The fatal
 	// state re-surfaces the notice past a dismissal, with its reason.
-	const DISMISSED = 'scrutabor-update-dismissed';
+	const DISMISSED = 'docenos-update-dismissed';
 	let dismissed = $state(false);
 	let stale = $state(false);
 	const noticeShown = $derived(waitingWorker !== null && (!dismissed || stale));

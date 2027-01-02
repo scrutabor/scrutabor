@@ -22,7 +22,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} ${item.lemma} preserves its qualified dictionary meaning`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			for (const [width, theme] of [
 				[320, 'dark'],
 				[1280, 'light']
@@ -79,7 +79,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} ${item.day} ${item.word} shows neuter without changing its case`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			for (const [width, theme] of [
 				[320, 'dark'],
 				[1280, 'light']

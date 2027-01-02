@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-const REPO_URL = 'https://github.com/scrutabor/scrutabor.git';
+const REPO_URL = 'https://github.com/docenos/docenos.git';
 const TIMEOUT_MS = 12 * 60 * 1000;
 const POLL_MS = 20 * 1000;
 

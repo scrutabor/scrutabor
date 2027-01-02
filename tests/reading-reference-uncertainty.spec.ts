@@ -23,7 +23,7 @@ for (const lang of ['pl', 'en'] as const)
 		test(`${lang} ${c.mass}: reference certainty survives screen and print @reader`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+			await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 			await page.goto(`/app/${lang}/ordo/catechumenorum?dies=${c.date}`);
 			const section = page.locator('section.part').filter({
 				has: page.locator(`[id="${c.mass}-evangelium.w001"]`)

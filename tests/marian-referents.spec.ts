@@ -55,7 +55,7 @@ const prose =
 test('Purification preserves the complete English petition and separate response', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	await page.goto('/app/en/formularium/purificatio-beatae-mariae-virginis');
 	const section = page.locator(`#text-proprium-${purification}`);
 	await setHelp(page, 2);
@@ -80,7 +80,7 @@ for (const language of ['pl', 'en'] as const) {
 	test(`${language} Purification identifies the body and expanded conclusion separately`, async ({
 		page
 	}) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/${language}/formularium/purificatio-beatae-mariae-virginis`);
 		await page
 			.locator(`#text-proprium-${purification}`)

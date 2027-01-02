@@ -110,12 +110,12 @@ for (const host of ['@online', '@online @static-host']) {
 			`interlinear pairs remain readable without application scripts: ${route} ${host}`,
 			async ({ page }, testInfo) => {
 				await page.route('**/_app/immutable/**/*.js', (request) => request.abort());
-				await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+				await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 				// Set the stored theme on an initial same-origin page, then each
 				// navigation exercises the actual prepaint settings script.
 				await page.goto(route);
 				for (const theme of ['light', 'dark']) {
-					await page.evaluate((value) => localStorage.setItem('scrutabor-theme', value), theme);
+					await page.evaluate((value) => localStorage.setItem('docenos-theme', value), theme);
 					for (const width of [320, 390, 1280]) {
 						await page.setViewportSize({ width, height: 900 });
 						await page.goto(route);

@@ -200,8 +200,14 @@ test('every page holds the same frame, and prose the same measure', async ({ pag
 	}
 });
 
-test('the catalogue motto cites the psalm and opens it', async ({ page }) => {
+test('the catalogue gives the origin of Doce Nos and opens the cited psalm under Psalms', async ({
+	page
+}) => {
 	await page.goto('/app/pl');
+	await expect(page.locator('.motto')).toContainText('Domine, doce nos orare');
+	await expect(page.locator('.motto-ref')).toHaveText('Łk 11, 1');
+	await page.locator('.catalog').getByRole('radio', { name: 'Psalmy' }).click();
+	await expect(page.locator('.motto')).toContainText('scrutabor legem tuam');
 	const cite = page.locator('.motto-ref a');
 	await expect(cite).toHaveAttribute('href', /psalmi\/118-he(?:\.html)?\?v=34$/);
 	await cite.click();
@@ -461,7 +467,7 @@ test('the downloaded copy is dressed before its script runs @folder', async ({
 });
 
 bareTest('a failed application chunk releases the stored-mode hold @online', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('scrutabor-help', '0'));
+	await page.addInitScript(() => localStorage.setItem('docenos-help', '0'));
 	await page.route('**/_app/immutable/**/*.js', (route) => route.abort());
 	await page.goto('/app/pl/orationes/pater-noster');
 
@@ -663,7 +669,7 @@ test(
 			expect(typography.titleSize).toBe(prayerTitleSize);
 			expect(typography.noteAlign).toBe('start');
 		}
-		await expect(page.locator('.motto')).toContainText('scrutabor legem tuam');
+		await expect(page.locator('.motto')).toContainText('Domine, doce nos orare');
 
 		await page.goto('/app/en');
 		await expect(page.locator('.footer-links')).toContainText(
@@ -741,15 +747,15 @@ test('pages carry canonical and hreflang alternates without query strings', asyn
 	await page.goto('/app/pl/orationes/pater-noster?w=w008');
 	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 		'href',
-		'https://scrutabor.org/app/pl/orationes/pater-noster'
+		'https://docenos.org/app/pl/orationes/pater-noster'
 	);
 	await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
 		'href',
-		'https://scrutabor.org/app/en/orationes/pater-noster'
+		'https://docenos.org/app/en/orationes/pater-noster'
 	);
 	await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute(
 		'href',
-		'https://scrutabor.org/app/en/orationes/pater-noster'
+		'https://docenos.org/app/en/orationes/pater-noster'
 	);
 	await expect(page.locator('meta[name="description"]')).toHaveAttribute(
 		'content',
@@ -796,15 +802,15 @@ test('the sitemap lists both languages of every surface @online', async ({ reque
 	const xml = await res.text();
 	// two families of surface: the landing pages at the origin root, and the
 	// book under /app
-	expect(xml).toContain('<loc>https://scrutabor.org/pl</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/en/privacy</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/app/pl/orationes/pater-noster</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/app/pl/orationes/angelus-domini</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/app/en/orationes/sub-tuum-praesidium</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/app/en/lemma</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/app/en/formularium/dominica-i-adventus</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/app/en/grammatica/pronuntiatio</loc>');
-	expect(xml).toContain('<loc>https://scrutabor.org/app/pl/bibliographia</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/pl</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/en/privacy</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/app/pl/orationes/pater-noster</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/app/pl/orationes/angelus-domini</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/app/en/orationes/sub-tuum-praesidium</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/app/en/lemma</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/app/en/formularium/dominica-i-adventus</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/app/en/grammatica/pronuntiatio</loc>');
+	expect(xml).toContain('<loc>https://docenos.org/app/pl/bibliographia</loc>');
 	expect(xml).not.toContain('/404');
 });
 
@@ -982,7 +988,7 @@ test('no title outgrows the narrowest phone, at any print size', async ({ page }
 	await page.setViewportSize({ width: 320, height: 800 });
 	await page.goto(`/app/en`);
 	await settled(page);
-	await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 	// Keep the surface under test fixed. If today has a resolved formulary,
 	// the movement also contains that day's complete interlinear Proper; its
 	// word geometry is unrelated to whether these three headings fit.

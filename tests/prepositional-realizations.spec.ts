@@ -98,7 +98,7 @@ for (const [language, text, word, gloss, members] of [
 	test(`${language} ${text} relation stays legible in both themes and print`, async ({ page }) => {
 		const { route, id } = destination(language, text, word);
 		await page.goto(route);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const button = page.locator(`button[id="${id}"]`);

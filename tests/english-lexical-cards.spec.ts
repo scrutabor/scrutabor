@@ -64,7 +64,7 @@ for (const [formulary, part, word, latin, sense] of [
 	test(`English dictionary keeps the ordinary sense of ${latin}`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 844 });
 		await page.goto(`/app/en/formularium/${formulary}?w=${formulary}-${part}.${word}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		const card = page.locator('aside');
 		await expect(card).toBeVisible();

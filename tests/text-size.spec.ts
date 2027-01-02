@@ -161,7 +161,7 @@ test('the long Mass movement name wraps only between words at the largest size',
 	page
 }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
-	await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+	await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 	for (const [path, selector] of [
 		['/app/en/ordo', '.movement-title'],
 		['/app/en/ordo/catechumenorum', '.titles h1']
@@ -191,7 +191,7 @@ test('largest print on the smallest phone still holds together', async ({ page }
 		'/app/pl/orationes/pater-noster'
 	]) {
 		await page.goto(url);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await settled(page);
 		const damage = await page.evaluate(() => ({
@@ -236,7 +236,7 @@ test('the mode words hold their row at the smallest screen and the largest print
 	await page.setViewportSize({ width: 320, height: 800 });
 	for (const lang of ['pl', 'en']) {
 		await page.goto(`/app/${lang}/ordo/praeparatio`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await settled(page);
 		const shape = await page.evaluate(() => {

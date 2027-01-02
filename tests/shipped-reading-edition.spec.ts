@@ -24,7 +24,7 @@ for (const lang of ['pl', 'en'] as const)
 		const shipped = (await response.json()).days[mass] as ProperPayload;
 		expect(shipped.day).toBe(mass);
 		expect(shipped.lang).toBe(lang);
-		await page.addInitScript(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+		await page.addInitScript(() => localStorage.setItem('docenos-role', 'sacerdos'));
 		// No route/fetch/lookup/schema mock: chooseDay's four-resource precondition must hold.
 		await page.goto(`/app/${lang}/ordo/catechumenorum?dies=2026-04-26`);
 		for (const role of ['epistola', 'evangelium'] as const) {

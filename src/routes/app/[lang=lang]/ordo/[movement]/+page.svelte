@@ -609,7 +609,7 @@
 	// The flow is the longest surface in the book and the one a reader
 	// leaves and comes back to mid-Mass — it keeps a ribbon like the rest.
 	ribbon(
-		() => `scrutabor-pos:ordo/${data.movement}`,
+		() => `docenos-pos:ordo/${data.movement}`,
 		// a deep link into a word outranks the ribbon — that reader asked
 		// for a place, the same rule the reading pages follow
 		() => {
@@ -657,7 +657,7 @@
 />
 
 <svelte:head>
-	<title>{movement ? `${movement.title} — Ordo Missæ` : 'Ordo Missæ'} — Scrutabor</title>
+	<title>{movement ? `${movement.title} — Ordo Missæ` : 'Ordo Missæ'} — Doce Nos</title>
 	<meta name="description" content={msgs.ordoDescription} />
 </svelte:head>
 

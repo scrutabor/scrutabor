@@ -127,7 +127,7 @@ for (const language of ['pl', 'en'] as const) {
 		test(`${language} Quinquagesima ${item.part} ${item.word} retains its contextual analysis @reader`, async ({
 			page
 		}) => {
-			await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+			await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 			for (const [width, theme] of [
 				[320, 'dark'],
 				[1280, 'light']

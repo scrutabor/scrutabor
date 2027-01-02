@@ -42,7 +42,7 @@ const constructions = [
 for (const { language, route, gloss, words } of constructions) {
 	test(`${language} ${route} keeps its memorial construction together`, async ({ page }) => {
 		await page.goto(`/app/${language}/${route}`);
-		await page.evaluate(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.evaluate(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.reload();
 		await setHelp(page, 1);
 		const group = page.locator('.token-group').filter({ hasText: gloss });

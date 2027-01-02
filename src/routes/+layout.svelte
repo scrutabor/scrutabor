@@ -6,6 +6,7 @@
 	import '../app.css';
 	import '../reader.css';
 	import '../reading-text.css';
+	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
 	import { watchReading } from '$lib/reading.svelte';
 	onMount(watchReading);
@@ -34,7 +35,10 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<!-- The downloaded folder already has this link in its static head. -->
+	{#if !browser || location.protocol !== 'file:'}
+		<link rel="icon" type="image/svg+xml" sizes="any" href={favicon} />
+	{/if}
 	{#each fonts as href (href)}
 		<link rel="preload" as="font" type="font/woff2" {href} crossorigin="anonymous" />
 	{/each}

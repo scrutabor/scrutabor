@@ -19,8 +19,8 @@ const part = (page: Page, id: string) => page.locator(`section.part[data-part="$
 const reference = (lang: string) => (lang === 'pl' ? /wglądu/ : /reference only/);
 async function prepare(page: Page, form = 'lecta') {
 	await page.addInitScript((form) => {
-		localStorage.setItem('scrutabor-role', 'sacerdos');
-		localStorage.setItem('scrutabor-mass-form', form);
+		localStorage.setItem('docenos-role', 'sacerdos');
+		localStorage.setItem('docenos-mass-form', form);
 	}, form);
 }
 async function retained(page: Page) {

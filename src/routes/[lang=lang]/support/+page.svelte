@@ -37,7 +37,7 @@
 			corpusIssues: 'uwagi do tekstów, przekładów i analiz',
 			corpusLink: 'zgłoszenia do tekstów',
 			publicNotice: 'Zgłoszenia na GitHubie są publiczne. Pomiń w nich dane osobowe.',
-			note: 'Scrutabor prowadzimy społecznie. Odpowiadamy w miarę możliwości.',
+			note: 'Doce Nos prowadzimy społecznie. Odpowiadamy w miarę możliwości.',
 			back: 'wróć na stronę główną'
 		}),
 		en: {
@@ -52,7 +52,7 @@
 			corpusIssues: 'corrections to the texts, translations, and analyses',
 			corpusLink: 'text and translation issues',
 			publicNotice: 'GitHub issues are public. Please leave personal details out of your report.',
-			note: 'We run Scrutabor as volunteers and reply as time allows.',
+			note: 'We run Doce Nos as volunteers and reply as time allows.',
 			back: 'go to the home page'
 		}
 	};
@@ -63,7 +63,7 @@
 <!-- jscpd:ignore-start — the opening every landing surface shares:
      head, frame, nav, heading. Scaffolding, not content. -->
 <svelte:head>
-	<title>Scrutabor — {t.title.toLowerCase()}</title>
+	<title>Doce Nos — {t.title.toLowerCase()}</title>
 	<meta name="description" content={t.description} />
 </svelte:head>
 
@@ -77,13 +77,11 @@
 		<p class="lede">{t.lede}</p>
 		<ul class="channels">
 			<li>
-				<a href="https://github.com/scrutabor/scrutabor/issues" rel="external">{t.appLink}</a>
+				<a href="https://github.com/docenos/docenos/issues" rel="external">{t.appLink}</a>
 				<span class="channel-note">{t.appIssues}</span>
 			</li>
 			<li>
-				<a href="https://github.com/scrutabor/scrutabor-corpus/issues" rel="external"
-					>{t.corpusLink}</a
-				>
+				<a href="https://github.com/docenos/docenos-corpus/issues" rel="external">{t.corpusLink}</a>
 				<span class="channel-note">{t.corpusIssues}</span>
 			</li>
 		</ul>

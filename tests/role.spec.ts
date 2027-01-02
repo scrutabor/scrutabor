@@ -38,7 +38,7 @@ test('one tap opens a silent prayer, and it stays open', async ({ page }) => {
 
 test('a server and a priest are shown everything from the start', async ({ page }) => {
 	for (const role of ['minister', 'sacerdos']) {
-		await page.addInitScript((r) => localStorage.setItem('scrutabor-role', r), role);
+		await page.addInitScript((r) => localStorage.setItem('docenos-role', r), role);
 		await page.goto(CANON);
 		await expect(page.locator('.unfold')).toHaveCount(0);
 		expect(await page.locator('.word').count(), `${role} sees the Canon`).toBeGreaterThan(300);
@@ -166,18 +166,18 @@ test('an Ordinary prayer shared with the faithful is named without a false versi
 	// A persisted viewpoint cannot change the objective attribution or the
 	// nature of the text. It only marks the reader's own part where there is
 	// a real distinction to make.
-	await page.evaluate(() => localStorage.setItem('scrutabor-role', 'sacerdos'));
+	await page.evaluate(() => localStorage.setItem('docenos-role', 'sacerdos'));
 	await page.goto('/app/pl/ordinarium/credo');
 	await expect(page.locator('.who-name').first()).toHaveText('kapłan i wierni');
 	await expect(page.locator('.verse .mark')).toHaveCount(0);
-	await page.evaluate(() => localStorage.setItem('scrutabor-role', 'minister'));
+	await page.evaluate(() => localStorage.setItem('docenos-role', 'minister'));
 	await page.goto('/app/pl/ordinarium/sanctus');
 	await expect(page.locator('.who-performance')).toHaveText(
 		'Schola śpiewa, a wierni mogą dołączyć. Kapłan odmawia ten sam tekst po cichu.'
 	);
 	await expect(page.locator('.who-name')).toHaveCount(0);
 	await expect(page.locator('.verse.answer')).toHaveCount(5);
-	await page.evaluate(() => localStorage.setItem('scrutabor-role', 'populus'));
+	await page.evaluate(() => localStorage.setItem('docenos-role', 'populus'));
 
 	// The sung Kyrie is likewise the faithful's whole Ordinary; at low Mass
 	// they have the server's alternating lines, so V./R. remain useful there.

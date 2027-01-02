@@ -27,7 +27,7 @@ const choirs = [
 
 for (const [subject, segment, id, gloss] of choirs) {
 	test(`@reader Polish ${subject} keeps the choir name and its case`, async ({ page }) => {
-		await page.addInitScript(() => localStorage.setItem('scrutabor-reading', 'largest'));
+		await page.addInitScript(() => localStorage.setItem('docenos-reading', 'largest'));
 		await page.goto(`/app/pl/ordinarium/praefatio-${subject}`);
 		await setHelp(page, 1);
 		for (const [width, theme] of [

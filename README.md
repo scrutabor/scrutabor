@@ -1,8 +1,8 @@
-# Scrutabor
+# Doce Nos
 
 _Prayer in Latin with understanding._
 
-**Live at [scrutabor.org](https://scrutabor.org).**
+[docenos.org](https://docenos.org) · _Domine, doce nos orare_ (Lk 11:1)
 
 A reading and prayer companion for Latin sacral texts — the traditional
 Roman liturgy (1962) first, the Church's common prayers next — in which
@@ -15,14 +15,14 @@ carry a narrative layer describing what is happening at the altar.
 from the prayers at the foot of the altar through the Last Gospel — plus
 the prayers after low Mass and a growing shelf of common prayers, fully
 annotated in Polish and English. The annotated data lives in
-[scrutabor-corpus](https://github.com/scrutabor/scrutabor-corpus), where
+[docenos-corpus](https://github.com/docenos/docenos-corpus), where
 every analysis carries sources, confidence, and review state.
 
 ## Site layout
 
 One origin, one build, two surfaces:
 
-- **`/`** — the landing pages (`/pl`, `/en`): what Scrutabor is, the
+- **`/`** — the landing pages (`/pl`, `/en`): what Doce Nos is, the
   offline download, and the privacy page (`/pl/privacy`, `/en/privacy`).
   The root is a language router that redirects before first paint.
 - **`/app`** — the book itself, with its own language router at `/app/`
@@ -69,7 +69,7 @@ One origin, one build, two surfaces:
   closes it, tapping outside dismisses it, and the URL always deep-links
   to the open word.
 - **A copy to keep** — `npm run build:offline` assembles the whole book
-  as a folder (and `-- --zip` as `Scrutabor.zip`) that runs from a disk
+  as a folder (and `-- --zip` as `DoceNos-v<version>.zip`) that runs from a disk
   with no server at all. Each release attaches the zip as an asset, and
   the landing links the latest release's copy directly.
 
@@ -101,6 +101,9 @@ dependencies are deliberately minimal.
 
 ### Reader data
 
+The default source is the sibling checkout `../docenos-corpus`. Set
+`DOCENOS_CORPUS` to use another local checkout.
+
 `scripts/vendor-corpus.mjs` mirrors the corpus reader edition under
 `src/lib/data/`. Shared Latin and analysis data live in the neutral base;
 `languages/<lang>/` holds a separate manifest, text layers, lexicon senses and
@@ -121,7 +124,7 @@ offline archives containing only selected languages.
 ## License
 
 [AGPL-3.0](LICENSE). The liturgical texts and annotations come from
-[scrutabor-corpus](https://github.com/scrutabor/scrutabor-corpus)
+[docenos-corpus](https://github.com/docenos/docenos-corpus)
 (CC BY-SA 4.0).
 
 ## Browser checks

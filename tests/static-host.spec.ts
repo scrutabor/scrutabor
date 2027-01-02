@@ -125,7 +125,7 @@ const tell = (page: import('@playwright/test').Page, message: string) =>
 const current = async (page: import('@playwright/test').Page) =>
 	page.evaluate(async () => {
 		const names = (await caches.keys()).filter(
-			(name) => name.startsWith('scrutabor-') && !name.endsWith('-superseded')
+			(name) => name.startsWith('docenos-') && !name.endsWith('-superseded')
 		);
 		return names[0] ?? null;
 	});
@@ -133,7 +133,7 @@ const current = async (page: import('@playwright/test').Page) =>
 const cached = (page: import('@playwright/test').Page, path: string) =>
 	page.evaluate(async (target) => {
 		const names = (await caches.keys()).filter(
-			(name) => name.startsWith('scrutabor-') && !name.endsWith('-superseded')
+			(name) => name.startsWith('docenos-') && !name.endsWith('-superseded')
 		);
 		const cache = await caches.open(names[0]);
 		return !!(await cache.match(target, { ignoreSearch: true }));
@@ -142,7 +142,7 @@ const cached = (page: import('@playwright/test').Page, path: string) =>
 /** A cache the previous edition left behind, holding what a reader opened. */
 const plantSuperseded = (page: import('@playwright/test').Page, paths: string[]) =>
 	page.evaluate(async (held) => {
-		const cache = await caches.open('scrutabor-previous-superseded');
+		const cache = await caches.open('docenos-previous-superseded');
 		for (const path of held) {
 			await cache.put(
 				path,

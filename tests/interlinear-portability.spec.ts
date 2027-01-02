@@ -19,7 +19,7 @@ for (const route of [
 			await page.route('**/_app/immutable/**/*.js', (request) => request.abort());
 			await page.goto(route);
 			for (const size of ['normal', 'largest']) {
-				await page.evaluate((value) => localStorage.setItem('scrutabor-reading', value), size);
+				await page.evaluate((value) => localStorage.setItem('docenos-reading', value), size);
 				for (const width of [320, 1280]) {
 					await page.setViewportSize({ width, height: 900 });
 					await page.goto(route);
