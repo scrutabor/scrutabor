@@ -172,3 +172,23 @@ the native reports against fresh discovery on the same revision, including the c
 selection within a full run. Each ID must pass exactly once. Successful branch checks
 record `refs/ci-stage/<SHA>`. Only complete checks also record `refs/ci-green/<SHA>`,
 required for production.
+
+### Recheck a hosted run
+
+Use a clean checkout of the tested commit, `npm ci` and the GitHub CLI. Pick a
+trusted successful run in this repository while its build is available (one day).
+Set `RUN_ID` to its Actions run ID and `BASE` to the branch tip immediately
+before the push, which may be several commits back. For a pull request use the
+base SHA of the tested merge. For a forced run (`requested`), use `BASE=--full`.
+
+```sh
+export GITHUB_SHA="$(gh run view "$RUN_ID" --json headSha --jq .headSha)"
+gh run download "$RUN_ID" -n e2e-build
+tar -xzf e2e-build.tgz
+gh run download "$RUN_ID" -p 'e2e-timings-*' -D reports
+GITHUB_ACTIONS=true node scripts/reader-checks.mjs audit "$BASE" reports
+```
+
+Keep each report in its own artifact directory. The audit uses the archived
+plan, compares the checkout to the run SHA and rediscovers the expected cases.
+Check the quality job separately. A local audit never writes deployment refs.
